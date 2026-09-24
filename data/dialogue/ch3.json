@@ -1,0 +1,9 @@
+{
+	"_comment": "Chapter 3 dialogue. The rest of Chapter 3 is filled in during Phase 4. Approved change from the Bible: Ren's last Tide Keeper line reads 'It doesn't feel like anything.' (Bible: 'It doesn't anything.').",
+	"conversations": {
+		"tide_keeper_letting_go": [
+			{ "speaker": "TIDE KEEPER", "text": "Please. It's so quiet here. It doesn't hurt." },
+			{ "speaker": "REN", "text": "I know. That's the problem. It doesn't feel like anything.", "note": "Ren kneels beside the Tide Keeper." }
+		]
+	}
+}

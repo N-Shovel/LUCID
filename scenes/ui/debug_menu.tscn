@@ -1,0 +1,81 @@
+[gd_scene load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scenes/ui/debug_menu.gd" id="1_debug"]
+
+[node name="DebugMenu" type="CanvasLayer"]
+process_mode = 3
+layer = 100
+script = ExtResource("1_debug")
+
+[node name="Panel" type="PanelContainer" parent="."]
+unique_name_in_owner = true
+anchors_preset = 9
+anchor_bottom = 1.0
+offset_left = 16.0
+offset_top = 16.0
+offset_right = 576.0
+offset_bottom = -16.0
+grow_vertical = 2
+
+[node name="Margin" type="MarginContainer" parent="Panel"]
+layout_mode = 2
+theme_override_constants/margin_left = 16
+theme_override_constants/margin_top = 16
+theme_override_constants/margin_right = 16
+theme_override_constants/margin_bottom = 16
+
+[node name="Column" type="VBoxContainer" parent="Panel/Margin"]
+layout_mode = 2
+theme_override_constants/separation = 10
+
+[node name="Title" type="Label" parent="Panel/Margin/Column"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 28
+text = "DEBUG MENU  (F1)"
+
+[node name="AreasHeader" type="Label" parent="Panel/Margin/Column"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.6, 0.55, 0.7, 1)
+text = "Jump to area"
+
+[node name="AutoAbilitiesCheck" type="CheckBox" parent="Panel/Margin/Column"]
+unique_name_in_owner = true
+layout_mode = 2
+button_pressed = true
+text = "Set abilities to match the chapter when jumping"
+
+[node name="Scroll" type="ScrollContainer" parent="Panel/Margin/Column"]
+layout_mode = 2
+size_flags_vertical = 3
+horizontal_scroll_mode = 0
+
+[node name="AreaList" type="VBoxContainer" parent="Panel/Margin/Column/Scroll"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+
+[node name="AbilitiesHeader" type="Label" parent="Panel/Margin/Column"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.6, 0.55, 0.7, 1)
+text = "Abilities (toggle on/off)"
+
+[node name="AbilityList" type="GridContainer" parent="Panel/Margin/Column"]
+unique_name_in_owner = true
+layout_mode = 2
+columns = 3
+
+[node name="Buttons" type="HBoxContainer" parent="Panel/Margin/Column"]
+layout_mode = 2
+theme_override_constants/separation = 12
+
+[node name="MainMenuButton" type="Button" parent="Panel/Margin/Column/Buttons"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+text = "Main menu"
+
+[node name="CloseButton" type="Button" parent="Panel/Margin/Column/Buttons"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+text = "Close (F1 / Esc)"

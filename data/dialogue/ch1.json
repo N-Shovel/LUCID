@@ -1,0 +1,12 @@
+{
+	"_comment": "Chapter 1 dialogue. Each conversation is a list of lines. 'vo': true = voice-over (no speaker on screen). 'note' = stage direction for the cutscene, not shown to the player. The rest of Chapter 1 is filled in during Phase 2.",
+	"conversations": {
+		"ch1_opening": [
+			{ "speaker": "REN", "text": "Just five more minutes. Then I'll practice the answers again.", "vo": true },
+			{ "speaker": "MOTE", "text": "Oh good, you're awake. Well, not AWAKE awake. That's the problem." },
+			{ "speaker": "REN", "text": "...Did my interview notes just talk?" },
+			{ "speaker": "MOTE", "text": "I'm Mote. You're dreaming, and you're stuck. Look at the town clock." },
+			{ "speaker": "MOTE", "text": "See that? That's wrong. When you notice something wrong, the dream loosens a little. Notice enough, and you can change it.", "note": "Camera looks up at the 13-hour clock before this line." }
+		]
+	}
+}

@@ -1,0 +1,70 @@
+{
+	"_comment": "The 7 Memory Fragments. Text comes from LUCID_Story_Bible.txt. 'kind' tells the journal how to present it (note, audio, photo, ...).",
+	"fragments": [
+		{
+			"id": 1,
+			"title": "Sticky Note",
+			"chapter": 1,
+			"area": "1-1",
+			"kind": "note",
+			"text": "Interview: 9:00 AM. Don't be late. Don't mess this up.",
+			"reveals": "The interview and Ren's fear of it."
+		},
+		{
+			"id": 2,
+			"title": "Broken Alarm Clock",
+			"chapter": 1,
+			"area": "1-2",
+			"kind": "audio",
+			"speaker": "REN",
+			"text": "I turned it off again. I'll just wing it tomorrow.",
+			"reveals": "Ren's habit of avoiding mornings."
+		},
+		{
+			"id": 3,
+			"title": "C- Test Paper",
+			"chapter": 2,
+			"area": "2-1",
+			"kind": "note",
+			"text": "Mara got an A in this class. Of course.",
+			"reveals": "Ren feels compared to Mara."
+		},
+		{
+			"id": 4,
+			"title": "Unsent Text",
+			"chapter": 2,
+			"area": "2-2",
+			"kind": "phone",
+			"text": "Mara: \"Can we talk?\"\nRen (draft, never sent): \"Not now.\"",
+			"reveals": "Ren avoiding Mara."
+		},
+		{
+			"id": 5,
+			"title": "Family Photo",
+			"chapter": 3,
+			"area": "3-1",
+			"kind": "photo",
+			"text": "Promise we'll always look out for each other.",
+			"reveals": "The childhood promise."
+		},
+		{
+			"id": 6,
+			"title": "Unopened Letter",
+			"chapter": 3,
+			"area": "3-2",
+			"kind": "note",
+			"text": "I'll always be proud of you. Please call me.",
+			"reveals": "Mara was always proud of Ren."
+		},
+		{
+			"id": 7,
+			"title": "Voicemail",
+			"chapter": 4,
+			"area": "4-1",
+			"kind": "audio",
+			"speaker": "MARA",
+			"text": "I saw you got the interview! I'm so proud of you. You're going to be amazing. Call me after, okay?",
+			"reveals": "Mara's support right before the interview."
+		}
+	]
+}

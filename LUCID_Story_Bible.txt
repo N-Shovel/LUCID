@@ -1,0 +1,776 @@
+================================================================================
+                    LUCID: THE FOUR DOORS OF WAKING
+                              Story Bible
+================================================================================
+
+--------------------------------------------------------------------------------
+PREMISE
+--------------------------------------------------------------------------------
+Ren Alvarez is a 20-year-old student. At 2:47 AM, the night before a
+scholarship interview they've been dreading for weeks, Ren falls asleep at
+their desk. Their phone holds three unread messages from their older sister
+Mara, whom Ren hasn't spoken to since an argument months ago.
+
+Ren wakes up inside a dream that has no exit. The dream is alive, and it
+belongs to the SOMNARCH, a masked ruler who wants Ren to sleep forever. To
+wake up, Ren must travel down through four dream layers and recover the four
+ANCHORS, pieces of the waking world that the dream has swallowed.
+
+Core twist: To wake up, you don't climb out. You go DEEPER.
+
+--------------------------------------------------------------------------------
+MAIN CHARACTERS
+--------------------------------------------------------------------------------
+REN (Protagonist)
+  Anxious, sarcastic, clever, and quick to avoid anything hard. Ren grows
+  from running away to facing things.
+
+MOTE (Guide / Companion)
+  A living origami fox made from Ren's crumpled interview notes. Cheerful and
+  blunt, with a secret: Mote is the part of Ren that still wants to wake up.
+
+THE SOMNARCH (Final Antagonist)
+  A tall figure in a porcelain mask and a robe made of blankets. It speaks
+  softly and never raises its voice, and it is Ren's own wish to hide.
+
+THE LAMPLIGHTER (Boss, Chapter 1)
+  A lanky old man with a lantern for a head. He keeps the dream in permanent
+  dusk.
+
+THE EXAMINER (Boss, Chapter 2)
+  A giant teacher-like figure made of stacked desks and red ink. It judges
+  everything Ren has ever done.
+
+THE TIDE KEEPER (Boss, Chapter 3)
+  A gentle whale-like giant who looks after the Drowned House. It doesn't
+  want to hurt Ren. It just wants Ren to stay.
+
+MARA (Memory only)
+  Ren's sister and the emotional anchor of the story. She appears only
+  through memories, voice echoes, and messages.
+
+--------------------------------------------------------------------------------
+CORE GAMEPLAY SYSTEMS
+--------------------------------------------------------------------------------
+LUCIDITY METER
+  Noticing "dream errors" fills it. Examples: a clock with 13 hours, text
+  that changes when you look away, a shadow pointing toward the light.
+  Spend Lucidity to BEND reality: raise platforms, freeze enemies, open
+  impossible doors.
+
+DROWSINESS
+  Some enemies and areas fill a Drowsiness bar. If it fills completely, Ren
+  "falls asleep deeper" and respawns at the last checkpoint. This is the
+  game's version of death.
+
+MEMORY FRAGMENTS
+  Collectibles that reveal Ren's backstory. Collecting all of them unlocks a
+  hidden epilogue scene.
+
+ANCHORS
+  One per chapter. Each one grants a permanent ability.
+
+BASE ABILITIES (from the start)
+  Move, Pulse (short-range push burst), Bend (spends Lucidity).
+
+
+================================================================================
+CHAPTER 1: THE DRIFTING TOWN
+Theme: Waking up to the fact that you're stuck
+Tone:  Eerie, curious, a little whimsical
+================================================================================
+
+OPENING CUTSCENE
+----------------
+Black screen. The sound of a ticking clock, slowing down.
+
+  REN (V.O.): Just five more minutes. Then I'll practice the answers again.
+
+The ticking stops. Ren opens their eyes on a wooden bench in a town square.
+The sky is stuck in a purple-orange dusk, and the sun hangs half-sunk and
+doesn't move. Townsfolk walk in slow circles, each repeating a single line:
+
+  BAKER:      "Almost closing time. Almost closing time."
+  OLD WOMAN:  "The morning bus is late again."
+  CHILD:      "Can I stay up a little longer?"
+
+Something rustles in Ren's jacket pocket. A crumpled paper unfolds itself
+into a small fox.
+
+  MOTE: Oh good, you're awake. Well, not AWAKE awake. That's the problem.
+  REN:  ...Did my interview notes just talk?
+  MOTE: I'm Mote. You're dreaming, and you're stuck. Look at the town clock.
+
+The camera pans up. The clock tower's face has 13 numbers, and its hands are
+melting.
+
+  MOTE: See that? That's wrong. When you notice something wrong, the dream
+        loosens a little. Notice enough, and you can change it.
+
+TUTORIAL BEGINS
+
+AREA 1-1: TOWN SQUARE
+---------------------
+Purpose: Teaches movement, looking around, and the Lucidity meter.
+
+- Mote asks Ren to find THREE dream errors in the square: the 13-hour clock,
+  a fountain flowing upward, and a signpost whose words scramble when you
+  look away.
+- Each discovery fills the Lucidity meter with a chime and a small screen
+  ripple.
+- With a full meter, Mote teaches the first BEND: turning a stack of crates
+  into stairs to reach a rooftop.
+- NPC - The Baker: If Ren talks to her three times, she breaks her loop for
+  one moment: "You're not from here. Nobody's supposed to leave." Then she
+  goes back to repeating her line.
+
+MEMORY FRAGMENT #1: A sticky note on a lamppost reads
+  "Interview: 9:00 AM. Don't be late. Don't mess this up."
+
+AREA 1-2: THE LANTERN STREETS
+-----------------------------
+Purpose: Introduces enemies and the Drowsiness mechanic.
+
+The streets leading to the clock tower are lit by floating lanterns. Between
+them, the shadows hold DROWSERS, slumped, blanket-like creatures that drift
+toward Ren and yawn. Their yawns fill the Drowsiness bar.
+
+- Combat basics: Ren can PULSE (a short-range burst that pushes enemies
+  back) and use BEND to freeze Drowsers in place.
+- Light puzzle: Drowsers can't enter lantern light. Ren has to move lanterns
+  (by Bending their poles) to make safe paths through dark alleys.
+- Mid-area scene: Ren sees a figure far off on a rooftop, tall with a
+  glowing lantern for a head, lighting new lanterns. When Ren gets closer,
+  the figure blows the lanterns OUT and the streets go dark.
+
+  MOTE: That's the Lamplighter. He's the reason it's never morning here.
+  REN:  Why would anyone want it to never be morning?
+  MOTE: (quietly) You tell me.
+
+MEMORY FRAGMENT #2: A broken alarm clock in an alley. Picking it up plays
+  Ren's voice: "I turned it off again. I'll just wing it tomorrow."
+
+AREA 1-3: THE CLOCK TOWER CLIMB
+-------------------------------
+Purpose: First platforming challenge, combining everything learned.
+
+The inside of the tower is a vertical maze of gears, pendulums, and floating
+clock faces.
+
+- Moving gears carry Ren upward. Some spin backward, and Ren must Bend them
+  to reverse direction.
+- Pendulum hazards: Swinging pendulums knock Ren off platforms.
+- Time puzzle: Near the top, three giant clock faces show different times.
+  Ren must set all three to 6:00 AM (sunrise) by Bending their hands. The
+  hint is a line of graffiti earlier in the town:
+  "Morning comes at six, if you let it."
+
+BOSS: THE LAMPLIGHTER
+---------------------
+Arena: The top of the clock tower, an open circular platform under the
+frozen dusk sky. Four large lanterns stand at the edges.
+
+  LAMPLIGHTER: (voice like a creaking door) Little sleeper. Why hurry?
+               Morning only brings the things you're afraid of. I keep the
+               evening for you. I keep it SAFE.
+  REN:         I didn't ask you to.
+  LAMPLIGHTER: You did. Every night you said "five more minutes."
+
+PHASE 1 - The Lanterns Burn
+- The Lamplighter is protected while the four lanterns are lit.
+- He throws EMBER WISPS (slow homing fireballs) and summons Drowsers.
+- Ren must reach each lantern and Bend it to put it out. Each one takes a
+  few seconds of standing still while under attack.
+- With all four out, the Lamplighter's head-lantern flickers and he is
+  vulnerable. Ren hits him with Pulse.
+
+PHASE 2 - Total Darkness
+- The Lamplighter blows out the whole sky. The arena goes pitch black except
+  for his glowing head.
+- He teleports around the platform and swings his lantern in wide arcs.
+- Ren must watch for his glow and dodge the swings. After each swing he
+  pauses to catch his breath, which is the window to attack.
+- The Drowsiness bar rises slowly throughout this phase, adding pressure.
+
+PHASE 3 - Last Light
+- The Lamplighter's head-lantern cracks. He grows desperate and tries to
+  light a huge DUSK LANTERN in the center of the arena to make the evening
+  permanent.
+- Ren must stop him before the lantern fully lights (a visible timer bar),
+  using everything: freeze him with Bend, knock him back with Pulse, and hit
+  the lantern's base.
+
+DEFEAT: The Lamplighter's lantern shatters. He kneels.
+
+  LAMPLIGHTER: You'll regret this. Mornings are cruel.
+  REN:         Maybe. But at least they're real.
+
+CLOSING CUTSCENE
+----------------
+The frozen sun starts moving again. Golden light floods the town. The
+townsfolk stop looping and look up at the sky, and the Baker smiles. In the
+middle of the clock face, a glowing object appears: Ren's own ALARM CLOCK,
+ringing.
+
+  >> ANCHOR 1 ACQUIRED: THE ALARM CLOCK
+  >> New ability: DAWNBREAK. Ren can release a burst of light that clears
+     darkness and stuns shadow enemies.
+
+Ren reaches for it. The ground starts to crack.
+
+  MOTE: Uh. Ren? The thing about dreams is that the only way out is DOWN.
+
+The tower crumbles and Ren falls into darkness.
+
+  SOMNARCH (V.O., soft and kind): Why are you running? You were sleeping
+                                  so well.
+
+
+================================================================================
+CHAPTER 2: THE ENDLESS HALLWAY
+Theme: Pressure, fear of failure, running in circles
+Tone:  Unsettling, tense, a bit of psychological horror
+================================================================================
+
+OPENING CUTSCENE
+----------------
+Ren lands hard on a checkered tile floor. The fluorescent lights hum. A long
+school hallway stretches in both directions with no end in sight. A school
+bell rings, but nobody comes.
+
+  REN:  No. No, no, no. Not this place.
+  MOTE: (climbing out of Ren's hood, a little crumpled) You know this place?
+  REN:  It's every school I've ever been in. At once.
+
+A poster on the wall reads: "YOU HAVE ONE CHANCE." When Ren looks back, it
+says: "YOU ALREADY MISSED IT."
+
+AREA 2-1: THE LOOP
+------------------
+Purpose: Introduces the loop puzzle mechanic.
+
+Whichever way Ren walks, they reach the same hallway again. Classroom doors
+lead back to where they started.
+
+- Loop rule (taught by Mote): "Each time it repeats, something changes.
+  Follow what's different."
+- Loop 1: Classroom 2-A's door is slightly open. It wasn't before. Enter it.
+- Loop 2: A locker is humming. Open it to find a hall pass with a new room
+  number.
+- Loop 3: The clock on the wall runs backward. Walk BACKWARD through the
+  hallway to reach a new section.
+- Taking a wrong turn resets the loop, and the hallway grows slightly darker
+  and more distorted each time. This builds tension without punishing the
+  player too harshly.
+
+MEMORY FRAGMENT #3: A crumpled test paper with a big red "C-" and a note in
+  Ren's handwriting: "Mara got an A in this class. Of course."
+
+AREA 2-2: THE SILENT CLASSROOM
+------------------------------
+Purpose: Introduces the Echoes, the chapter's main enemy.
+
+Ren enters a classroom full of students sitting perfectly still. They have
+no faces, only smooth skin. These are ECHOES.
+
+- Echo rule: Echoes only move when Ren ISN'T LOOKING at them. This creates
+  tense, careful navigation: keep your eyes on them while walking backward,
+  turn quickly, and move fast.
+- Some Echoes whisper things that fill Drowsiness:
+  "Why even try?"  "Everyone is better than you."
+- Puzzle: Ren needs a key from the teacher's desk at the front of the room,
+  but there are 20 Echoes between Ren and the desk. Using Dawnbreak stuns
+  all Echoes in view for several seconds, which is the tool for a mad dash.
+- Stealth route (optional): Bend the desks to create a wall, block the
+  Echoes' paths, and sneak around the edges.
+
+Mid-area scene: Written on the chalkboard in shaky handwriting:
+  "WHAT ARE YOU AFRAID OF?"
+Each time Ren looks away, a new answer appears underneath:
+  "Failing."  "Being compared."  "Disappointing them."  "Talking to her."
+
+  MOTE: Them? Her? Who's "her," Ren?
+  REN:  Nobody. Let's go.
+
+MEMORY FRAGMENT #4: A phone on a desk showing a text thread.
+  Mara: "Can we talk?"   Ren's draft reply, never sent: "Not now."
+
+AREA 2-3: THE STAIRWELL OF GRADES
+---------------------------------
+Purpose: A tense escape and platforming sequence.
+
+A staircase leads upward, with each step marked by a letter grade. Stepping
+on low grades (D, F) makes the step crumble. Stepping on high grades (A, B)
+makes them rise, but too high to jump.
+
+- Ren must find a path of Cs, the "just okay" grades, which stay stable.
+  This is the subtle message of the level: being okay is enough to move
+  forward.
+- Halfway up, the Echoes swarm from below. It becomes a chase sequence where
+  Ren must climb while occasionally turning to freeze them by looking.
+- At the top is a set of double doors marked "FINAL EXAM."
+
+BOSS: THE EXAMINER
+------------------
+Arena: A huge lecture hall. Rows of desks stretch up into darkness. In the
+center, the Examiner rises: a towering figure built from stacked desks,
+chalkboards, and dripping red ink, with a face that is a single giant grade
+circle.
+
+  EXAMINER: (booming, echoing voice) REN ALVAREZ. You are late. You are
+            unprepared. You are being graded.
+  REN:      On what?
+  EXAMINER: ON EVERYTHING.
+
+PHASE 1 - The Pop Quiz
+- The Examiner fires QUESTION MARKS, spinning projectiles that bounce off
+  walls.
+- It slams red-ink markings onto the floor, leaving temporary damage zones
+  shaped like big red Xs.
+- Weak point: Floating ANSWER SHEETS orbit the Examiner. Ren must Pulse them
+  into the Examiner's face. Each hit cracks its grade-circle face.
+
+PHASE 2 - Comparison
+- The Examiner summons an ECHO SHAPED LIKE MARA, a tall figure without a
+  face whose attacks mirror Ren's own. Whatever Ren does, it does better and
+  faster.
+- Ren can't damage the Mara-Echo directly. Pulse passes right through it.
+- Solution: Stop fighting it. If Ren stands still and lets it approach, the
+  Mara-Echo stops and does nothing. It was never attacking; Ren was only
+  seeing it as a threat. It fades away.
+  (Mote hint after ~30 seconds of failed attacks:
+   "Ren... is it actually hurting you?")
+
+PHASE 3 - The Final Question
+- The Examiner's face fully cracks. It towers over Ren and asks one question
+  over and over, getting louder each time:
+
+  EXAMINER: ARE. YOU. GOOD. ENOUGH?
+
+- The attacks become a bullet-hell storm of question marks, red ink, and
+  falling desks.
+- A prompt appears on screen with two choices: "Yes" and "No." Both are
+  traps. Picking either one makes the Examiner stronger and heals it.
+- Real solution: Ignore the prompt. Walk straight through the storm to the
+  Examiner's base, which becomes possible once Ren's Lucidity fills from
+  noticing that the question itself is the dream error, and use a
+  full-power Dawnbreak.
+
+  REN: That's not a real question. Nobody gets graded on EVERYTHING.
+
+DEFEAT: The Examiner collapses into a heap of desks and blank paper. The red
+ink drains away.
+
+CLOSING CUTSCENE
+----------------
+In the silence, a phone buzzes somewhere in the rubble. Ren digs it out.
+It's their own phone, glowing, with 3 UNREAD MESSAGES FROM MARA.
+
+  >> ANCHOR 2 ACQUIRED: THE PHONE
+  >> New ability: ECHO CALL. Ren can call out to hear distant echoes, which
+     reveal hidden paths and invisible platforms.
+
+Ren's thumb hovers over the messages without opening them.
+
+  MOTE: You're not gonna read them?
+  REN:  ...Later.
+  MOTE: You always say later.
+
+Water starts pouring in from under the doors. It rises fast, over Ren's
+knees, waist, and chest.
+
+  SOMNARCH (V.O.): Shh. You don't have to read them. You don't have to do
+                   anything. Come home.
+
+The water swallows the screen.
+
+
+================================================================================
+CHAPTER 3: THE DROWNED HOUSE
+Theme: Comfort, nostalgia, the temptation to hide
+Tone:  Beautiful, melancholy, quiet
+================================================================================
+
+OPENING CUTSCENE
+----------------
+Ren floats underwater, but they can breathe for now. Below them is a small
+two-story house with a blue door. It's Ren's childhood home. The lights
+inside are warm and yellow, and a lullaby drifts up from somewhere.
+
+  REN:  (softly) This is Grandma's house. We lived here before... before
+        everything got complicated.
+  MOTE: It's nice.
+  REN:  It was.
+
+Ren swims down to the door. It opens by itself.
+
+AREA 3-1: THE LIVING ROOM
+-------------------------
+Purpose: Introduces the Air mechanic and exploration.
+
+- AIR METER: Ren's breath slowly runs out. WARM MEMORY BUBBLES, glowing orbs
+  floating in the rooms, restore air. Most of them also play a short memory:
+  Mara teaching Ren to ride a bike, both of them building a pillow fort,
+  Grandma cooking.
+- The rooms are full of floating furniture that Ren can Bend into pathways.
+- COMFORT ZONES: Some spots are especially cozy, like the old couch or a
+  nest of blankets. Resting there refills air completely, but it also slowly
+  fills Drowsiness. Stay too long and Ren falls asleep deeper. This is the
+  chapter's central temptation, built into gameplay.
+- There are almost no enemies here. The danger is the environment and the
+  pull of wanting to stay.
+
+MEMORY FRAGMENT #5: A family photo on the mantle, Ren and Mara as kids
+  grinning at the camera. On the back:
+  "Promise we'll always look out for each other."
+
+AREA 3-2: THE HALLWAY OF DOORS
+------------------------------
+Purpose: Story-focused exploration, with the emotional turning point.
+
+Every bedroom door leads to a different memory room:
+
+1. MARA'S ROOM (age 16): Mara studying late at night. Ren (age 10) brings
+   her a glass of milk. Mara smiles: "You're the best, Ren."
+2. KITCHEN (age 14): Ren overhears their parents: "Why can't Ren be more
+   like Mara?" The room goes cold and the water darkens.
+3. THE PORCH (age 19): The argument. Mara, packing to leave for a job
+   abroad: "I'm not abandoning you. I just need you to believe in yourself
+   for once." Ren: "Easy for you to say. You're good at everything."
+   A door slams.
+
+Each room ends with Ren using ECHO CALL to hear what was said AFTER they left
+the memory, the parts Ren never heard:
+- After the kitchen: Mara's voice, distant, defending Ren to their parents:
+  "Stop it. Ren's smarter than I ever was."
+- After the porch: Mara crying quietly on the steps.
+
+  REN:  She... I didn't know.
+  MOTE: You never stayed long enough to find out.
+
+MEMORY FRAGMENT #6: A letter from Mara, soggy and unopened:
+  "I'll always be proud of you. Please call me."
+
+AREA 3-3: MOTE'S CONFESSION
+---------------------------
+Purpose: The big reveal.
+
+Ren reaches the stairs to the attic. Mote suddenly stops and looks at their
+own paper body, which is starting to go soft and dissolve in the water.
+
+  MOTE: Ren. I need to tell you something. I'm not a guide. I'm you.
+  REN:  What?
+  MOTE: I'm made of your interview notes, right? The things you wrote down
+        because you WANTED to go. I'm the part of you that still wants
+        tomorrow to happen. That's why I'm getting weaker the deeper we go.
+  REN:  Then who's the Somnarch?
+  MOTE: (pause) Also you. The part that's tired. The part that thinks if you
+        never wake up, nothing can go wrong.
+
+Gameplay change: From here on, Mote is too weak to give hints. The HUD
+elements Mote controlled (hint arrows, enemy warnings) dim.
+
+BOSS: THE TIDE KEEPER
+---------------------
+Arena: The attic, which is the only room with an air pocket at the top. A
+huge, gentle, whale-like creature with soft glowing eyes and barnacles shaped
+like family photos fills the flooded space below.
+
+  TIDE KEEPER: (slow, warm voice, like a grandparent) Little one. You came
+               home. Stay. The water is warm. Nobody expects anything from
+               you here.
+  REN:         I can't. I have to wake up.
+  TIDE KEEPER: Why? Out there, you're alone. In here, you're safe.
+
+THIS IS A NON-VIOLENT BOSS. REN NEVER ATTACKS THE TIDE KEEPER DIRECTLY.
+
+PHASE 1 - The Warm Current
+- The Tide Keeper doesn't attack. Instead it sends slow COMFORT CURRENTS that
+  pull Ren toward cozy spots and fill Drowsiness.
+- Objective: Find the house's four DRAINS (bathtub, kitchen sink, basement
+  grate, rain gutter) and Bend them open. Each drain lowers the water level.
+- As the water drops, the Tide Keeper grows sadder, and its lullaby shifts
+  into a minor key.
+
+PHASE 2 - The Pleading
+- The Tide Keeper conjures MEMORY ILLUSIONS: Grandma calling Ren to dinner,
+  Mara (age 16) asking if Ren wants to play. Walking toward them heals the
+  Keeper and raises the water again.
+- Ren must walk PAST the memories, with slow deliberate movement against the
+  pull. The controls become slightly heavy here.
+- Echo Call reveals which paths are real and which are illusions.
+
+PHASE 3 - Letting Go
+- With the water nearly drained, the Tide Keeper lies on the floor,
+  struggling to breathe.
+
+  TIDE KEEPER: Please. It's so quiet here. It doesn't hurt.
+  REN:         (kneeling beside it) I know. That's the problem. It doesn't
+               anything.
+
+- Final interaction: Ren places a hand on the Tide Keeper.
+  Prompt: "Say goodbye."
+  The Tide Keeper closes its eyes, and its body becomes gentle rain that
+  falls upward into the sky.
+
+CLOSING CUTSCENE
+----------------
+The house is dry and quiet. On the attic floor where the Tide Keeper lay, a
+small brass key glows. It's the FRONT DOOR KEY Ren's grandmother gave them.
+
+  >> ANCHOR 3 ACQUIRED: THE FRONT DOOR KEY
+  >> New ability: UNLOCK. Ren can open "sealed" dream doors and shortcuts,
+     and reveal a door out of any room.
+
+Mote is barely holding together now, soggy and half-unfolded.
+
+  MOTE: Only one more. I can't come with you the rest of the way.
+  REN:  Yes, you can. I'll carry you.
+  MOTE: (small laugh) You'll carry me anyway. You always have. Just don't
+        forget me when you wake up.
+
+Mote dissolves into paper scraps that float into Ren's pocket. Ren uses the
+key on the attic ceiling, and a door appears. It opens onto a starry void,
+with an upside-down tower hanging from nothing.
+
+
+================================================================================
+CHAPTER 4: THE THRONE OF SLEEP
+Theme: Facing yourself, accepting fear, choosing to move forward
+Tone:  Epic, surreal, emotional
+================================================================================
+
+OPENING CUTSCENE
+----------------
+Ren stands at the "top" of an inverted tower. It hangs downward into an
+endless galaxy of drifting stars, pillows, clocks, and fragments of every
+layer they've passed through. Far below, a faint soft light glows: the
+Throne.
+
+  REN: (to the empty pocket) Okay. Down it is.
+
+As Ren takes the first step, the whole tower shudders. Pieces break off and
+fall.
+
+  SOMNARCH (V.O.): You broke my lamps. You silenced my teacher. You drowned
+                   my home. And still I'm not angry. Come down, Ren. Let's
+                   talk.
+
+AREA 4-1: THE COLLAPSING DESCENT
+--------------------------------
+Purpose: A fast, intense level that remixes every past chapter.
+
+Each floor of the inverted tower is built from a previous layer, now falling
+apart:
+
+- FLOOR OF DUSK (Ch. 1 remix): Pitch-black streets full of Drowsers. Use
+  DAWNBREAK to light the way through. Some lanterns relight themselves, so
+  Ren has to be fast.
+- FLOOR OF LOOPS (Ch. 2 remix): A hallway that loops AND collapses. Ren must
+  spot the loop difference quickly, before the floor falls away. Echoes
+  return in larger numbers.
+- FLOOR OF WATER (Ch. 3 remix): Rising water with less air. Warm Memory
+  bubbles are rarer, but now they play NEW memories: Ren's own good moments.
+  Ren helping a classmate. Ren finishing a hard project. Ren writing the
+  interview notes that became Mote.
+
+  REN: (surprised) These are... mine. Good things I did.
+
+MEMORY FRAGMENT #7: A voicemail Ren never listened to. Mara:
+  "I saw you got the interview! I'm so proud of you. You're going to be
+   amazing. Call me after, okay?"
+
+AREA 4-2: THE HALL OF MASKS
+---------------------------
+Purpose: A quiet moment before the final fight, and the last story reveal.
+
+A long hall lined with porcelain masks, each showing a version of Ren:
+  Ren the Failure. Ren the Disappointment. Ren the Coward.
+  Ren the Lesser Sibling.
+
+- Walking past each mask, it speaks one of Ren's inner doubts.
+- Optional interaction: Ren can break each mask. Each one breaks with a
+  unique line:
+    "I'm not a failure. I just haven't finished yet."
+    "Maybe I did disappoint someone. I can still fix it."
+    "I was scared. I'm still scared. I'm here anyway."
+- Breaking ALL masks unlocks the TRUE ENDING requirement (see below).
+
+At the end of the hall are huge double doors carved with sleeping faces. Ren
+uses the Key.
+
+FINAL BOSS: THE SOMNARCH
+------------------------
+Arena: The Throne Room, a vast circular platform floating in space. The
+throne is made of stacked pillows, blankets, and stars. On it sits the
+SOMNARCH: tall, robed in layered blankets, wearing a smooth white porcelain
+mask.
+
+Pre-fight conversation:
+
+  SOMNARCH: Hello, Ren.
+  REN:      You're me. Mote told me.
+  SOMNARCH: (removes mask; underneath is Ren's own face, exhausted, dark
+            circles) I'm the part of you that's tired. I'm the part that
+            turned off the alarm. That didn't reply to Mara. That skipped the
+            practice. I'm not evil, Ren. I'm protecting you.
+  REN:      From what?
+  SOMNARCH: From tomorrow. If you go to that interview, you might fail. If
+            you call Mara, she might still be angry. But if you stay here...
+            nothing bad ever happens again.
+  REN:      Nothing GOOD happens either.
+  SOMNARCH: (standing slowly, voice cracking) Then I'll make you stay.
+
+PHASE 1 - The Endless Dusk (Lamplighter's power)
+- The Somnarch drains all light from the arena. Only its eyes glow.
+- It summons Drowsers in waves and throws huge DUSK ORBS that fill
+  Drowsiness quickly.
+- Strategy: Use DAWNBREAK to reveal the Somnarch's position, then attack
+  with Pulse while it's stunned.
+- Mid-phase: The Somnarch creates four giant MOON LANTERNS that keep the
+  dark going. Destroy them, just like in the Lamplighter fight but faster.
+
+  SOMNARCH: Why fight the dark? You like the dark. You stay up every night
+            just to avoid the morning.
+
+PHASE 2 - The Endless Test (Examiner's power)
+- The arena becomes a lecture hall. Question marks and red ink rain from the
+  sky.
+- The Somnarch splits into THREE COPIES, and each asks a question:
+  "What if you fail?"  "What if she doesn't forgive you?"
+  "What if you're not enough?"
+- Strategy: Only one copy is real. Use ECHO CALL to hear which voice is real
+  (it echoes differently), then attack that one.
+- Wrong guesses summon a wave of Echoes.
+
+  REN: Maybe I'll fail. Maybe she won't forgive me. I still have to FIND OUT.
+
+PHASE 3 - The Endless Sleep (Tide Keeper's power)
+- The arena floods. The Somnarch floats in the center of a huge whirlpool
+  pulling Ren toward the throne.
+- Air drains quickly, and there are no memory bubbles at first.
+- The Somnarch no longer attacks directly. Instead, it pleads, like the Tide
+  Keeper did:
+
+  SOMNARCH: Please. I'm so tired. Aren't you tired?
+
+- Strategy: Swim AGAINST the current toward the Somnarch. Memory bubbles
+  begin to appear, and they now contain ALL FOUR ANCHORS calling out:
+    - The alarm clock rings.
+    - The phone buzzes: Mara's voice saying "Ren?"
+    - The key jingles.
+    - And beneath everything, a faint rhythm: thump... thump...
+- Reaching the Somnarch triggers the final interaction.
+
+THE FINAL CHOICE
+----------------
+The water freezes in place. Ren and the Somnarch float face to face. The
+Somnarch is crying.
+
+The player gets two options:
+
+OPTION A: "Destroy it."
+  Ren attacks. The Somnarch shatters. Ren wakes up, but the ending is
+  bittersweet (see NORMAL ENDING).
+
+OPTION B: "Hold it."  (only available if all masks were broken in Area 4-2)
+  Ren pulls the Somnarch into a hug.
+
+  REN: I know you're tired. I'm tired too. You were just trying to keep me
+       safe. But I can't sleep forever. I'm scared. I'm going anyway. And
+       you're coming with me.
+
+  The Somnarch's body softens into light and sinks into Ren's chest. Mote's
+  paper scraps float out of Ren's pocket, unfold, and become whole again,
+  glowing.
+
+  MOTE: Told you we'd make it.
+
+The final Anchor appears, not as an object but as a sound filling the whole
+universe: REN'S OWN HEARTBEAT.
+
+  >> ANCHOR 4 ACQUIRED: THE HEARTBEAT
+
+The dream shatters into white light.
+
+
+================================================================================
+ENDINGS
+================================================================================
+
+NORMAL ENDING (Destroy the Somnarch)
+------------------------------------
+Ren gasps awake at their desk. 7:15 AM. The alarm is ringing. Ren gets ready
+quickly and heads to the interview, but at the door they glance at the phone
+with Mara's unread messages, hesitate, and put it in their pocket unread.
+
+Final shot: Ren walking into the interview building alone.
+
+  REN (V.O.): One thing at a time.
+
+A win, but not complete healing. Ren woke up, but didn't face everything.
+
+TRUE ENDING (Hold the Somnarch)
+-------------------------------
+Ren wakes up gently. 6:00 AM, exactly sunrise. Golden light pours through the
+window. The alarm hasn't even rung yet.
+
+Ren looks at the phone for a long moment and opens Mara's messages:
+  "Can we talk?"
+  "I'm sorry about what I said."
+  "Good luck tomorrow. I believe in you."
+
+Ren types, deletes, types again, then presses CALL.
+
+  MARA (on phone, surprised, sleepy): ...Ren?
+  REN: Hey. Sorry it's early. I just... I had a really long dream. Can we
+       talk?
+
+The camera pulls back out the window as the sun rises over the city.
+
+POST-CREDITS SCENE:
+Ren's desk, empty. The interview notes are folded neatly into the shape of a
+small paper fox. It isn't moving.
+
+It tilts its head once.
+
+Cut to black.
+
+
+================================================================================
+COLLECTIBLES SUMMARY
+================================================================================
+#  FRAGMENT             LOCATION                     REVEALS
+-- -------------------- ---------------------------- ---------------------------
+1  Sticky note          Ch.1, Town Square            The interview and Ren's
+                                                     fear of it
+2  Broken alarm clock   Ch.1, Lantern Streets        Ren's habit of avoiding
+                                                     mornings
+3  C- test paper        Ch.2, The Loop               Ren feels compared to Mara
+4  Unsent text          Ch.2, Silent Classroom       Ren avoiding Mara
+5  Family photo         Ch.3, Living Room            The childhood promise
+6  Unopened letter      Ch.3, Hallway of Doors       Mara was always proud of Ren
+7  Voicemail            Ch.4, Collapsing Descent     Mara's support right before
+                                                     the interview
+
+COLLECT ALL 7: Unlocks a hidden scene after the credits in which a letter Ren
+writes to their younger self is read over footage of each dream layer, now
+peaceful and in daylight.
+
+
+================================================================================
+ABILITIES PROGRESSION
+================================================================================
+CHAPTER  ANCHOR           ABILITY      USE
+-------  ---------------  -----------  ------------------------------------------
+Start    -                Move         Basic movement
+Start    -                Pulse        Short-range push burst
+Start    -                Bend         Reshape reality (spends Lucidity)
+1        Alarm Clock      Dawnbreak    Light burst; clears darkness, stuns enemies
+2        Phone            Echo Call    Reveals hidden paths, real vs. fake voices
+3        Front Door Key   Unlock       Opens sealed doors and shortcuts
+4        Heartbeat        (Ending)     Wakes Ren up
+
+================================================================================
+                                   END
+================================================================================

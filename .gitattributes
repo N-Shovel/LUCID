@@ -1,0 +1,12 @@
+# Normalize line endings so Godot files diff cleanly on every OS
+* text=auto eol=lf
+
+# Binary asset types
+*.png binary
+*.jpg binary
+*.ogg binary
+*.wav binary
+*.mp3 binary
+*.glb binary
+*.ttf binary
+*.otf binary

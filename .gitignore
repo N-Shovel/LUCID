@@ -1,0 +1,6 @@
+# Godot 4 cache and imported-asset data (regenerated automatically)
+.godot/
+
+# Export output
+/build/
+/android/

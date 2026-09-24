@@ -1,0 +1,125 @@
+# LUCID: The Four Doors of Waking (First-Person Game)
+
+## What we're building
+A first-person 3D story-mode game based on `LUCID_Story_Bible.txt` in the project root.
+That file is the **source of truth** for story, characters, dialogue, levels, bosses, and endings.
+Read it fully before starting any phase. Do not edit it. If something in it doesn't work in
+first-person, propose an adaptation and wait for my approval.
+
+I'm new to game development. When something has to be done in the editor (not in code),
+give me exact click-by-click steps.
+
+## Tech stack
+- **Engine:** Godot 4.x (latest stable), **GDScript** only
+- **View:** First-person 3D, mouse look, keyboard movement
+- **Rendering:** Forward+ (fall back to Mobile if performance is poor)
+- **Version control:** git; commit at the end of every phase with a clear message
+
+## Godot location
+- **Version:** Godot 4.7.2 stable (`4.7.2.stable.official.ed1daf0bf`)
+- **Console build (use for headless checks / CLI):**
+  `C:\Users\Nemo\Desktop\godot\Godot_v4.7.2-stable_win64_console.exe`
+- **Editor (GUI):** `C:\Users\Nemo\Desktop\godot\Godot_v4.7.2-stable_win64.exe`
+- Error check without opening the editor:
+  `"C:\Users\Nemo\Desktop\godot\Godot_v4.7.2-stable_win64_console.exe" --headless --path . --quit`
+
+Prefer building scenes in code or as `.tscn` text files you write yourself so I don't have to
+assemble things by hand in the editor.
+
+## Project structure
+```
+res://
+  scenes/
+    player/          # Player controller, camera, HUD
+    chapters/ch1/    # One folder per chapter (ch1..ch4)
+    bosses/
+    enemies/
+    ui/              # Menus, dialogue box, pause, endings
+  scripts/
+    autoload/        # GameState, DialogueManager, AudioManager, SaveManager
+    systems/         # Lucidity, Drowsiness, Air, abilities
+  data/
+    dialogue/        # Dialogue as JSON, one file per chapter
+    fragments.json   # The 7 Memory Fragments
+  assets/            # Downloaded free assets (see below)
+```
+
+## Assets
+- All assets live in `assets/` and are listed in `assets/ASSETS.md` with their license.
+- Read `assets/ASSETS.md` before using anything, and pick assets by file name.
+- Only use assets that are already in the folder. Don't download anything.
+- If a needed asset is missing, build a **placeholder** (CSG shapes or primitive meshes with a
+  distinct color and a Label3D name) and add a line to `assets/NEEDED.md` describing what I
+  should find (e.g. "Lantern-head character, low-poly, 3D").
+- Keep placeholders easy to swap: one scene per character or prop, so replacing the mesh
+  doesn't break scripts.
+
+## First-person adaptation of the mechanics
+- **Noticing dream errors (Lucidity):** Raycast from the camera center. Looking at an object in the
+  `dream_error` group for ~1 second marks it noticed, fills Lucidity, plays a chime and a screen ripple.
+- **Bend:** Objects in the `bendable` group glow when aimed at. Hold `E` to spend Lucidity and trigger
+  that object's bend (become stairs, rotate, freeze, open a drain, and so on). Each bendable defines its own effect.
+- **Pulse:** `Left Click`, a short-range cone that pushes enemies back.
+- **Drowsiness:** A 0–100 bar. As it rises, add vignette, blur, and slower movement. At 100, fade to
+  black and respawn at the last checkpoint ("fell asleep deeper").
+- **Echoes (Ch. 2):** They move only when they are NOT visible to the player. Use a camera
+  frustum check plus a line-of-sight raycast. This is the key horror mechanic, so make it feel right.
+- **Air (Ch. 3):** Drains while underwater and is refilled by Warm Memory bubbles. Use swim
+  movement (Space up, Ctrl down).
+- **Dawnbreak (`Q`, after Ch. 1):** A light burst that stuns shadow enemies and clears darkness.
+- **Echo Call (`F`, after Ch. 2):** A sound pulse that reveals hidden platforms and marks the real voice.
+- **Unlock (after Ch. 3):** Interact with sealed doors.
+- **Mote:** A small paper fox that floats near the player's view and speaks through the dialogue box.
+
+## Controls
+WASD move · Mouse look · Space jump/swim up · Ctrl crouch/swim down · Shift sprint ·
+E interact/Bend · Left Click Pulse · Q Dawnbreak · F Echo Call · Tab fragments journal · Esc pause
+
+## Build phases
+Work **one phase at a time**. At the end of each phase:
+1. Make sure the project runs with no errors.
+2. Update the debug menu (see "Debug menu" below) for every area built in this phase.
+3. Commit to git.
+4. Tell me what was built, how to test it (which scene to run, what to try), and what's placeholder.
+5. **Stop and wait for my approval** before starting the next phase.
+
+- **Phase 0 — Setup:** Godot project, folder structure, input map, autoloads, main menu → start game,
+  F1 debug menu.
+- **Phase 1 — Player & core systems:** First-person controller, HUD (Lucidity, Drowsiness, Air bars),
+  dialogue box and DialogueManager reading JSON, interaction raycast, checkpoint and respawn,
+  a small test room showing every system.
+- **Phase 2 — Chapter 1: The Drifting Town:** Areas 1-1 to 1-3, Drowsers, the Lamplighter boss
+  (3 phases), cutscenes as simple camera moves plus dialogue, Anchor 1 and Dawnbreak.
+- **Phase 3 — Chapter 2: The Endless Hallway:** Loop system, Echoes, Stairwell of Grades,
+  the Examiner (including the Mara-Echo and the Yes/No trap), Anchor 2 and Echo Call.
+- **Phase 4 — Chapter 3: The Drowned House:** Swimming and Air, comfort zones, memory rooms,
+  Mote's confession, the Tide Keeper (non-violent), Anchor 3 and Unlock.
+- **Phase 5 — Chapter 4: The Throne of Sleep:** Collapsing Descent remix floors, Hall of Masks,
+  the Somnarch (3 phases), the final choice, and both endings.
+- **Phase 6 — Wrap-up:** Memory Fragments journal, collect-all-7 bonus scene, save/load,
+  settings (mouse sensitivity, volume), credits screen generated from `assets/ASSETS.md`.
+  Also draft the collect-all-7 letter as `data/letter_draft.txt` for my review before using it.
+
+## Debug menu (F1)
+- `scenes/ui/debug_menu.tscn`, autoloaded as `DebugMenu`. Only exists in debug builds
+  (`OS.is_debug_build()`), so it deletes itself in release exports.
+- Lets me jump to any chapter/area and toggle abilities on/off, so I can test later chapters
+  without replaying. Jumping can auto-set abilities to what the player has at that chapter.
+- The area list is read from `data/areas.json`. **Every phase:** when an area is built, set its
+  `"scene"` path there (empty = placeholder scene). If a phase adds something worth jumping to or
+  toggling (a boss phase, a checkpoint, fragments collected, all masks broken, an ending),
+  add it to the debug menu in that same phase.
+
+## Approved adaptations
+- All first-person fixes in section 2 of `PHASE0_PROPOSAL.txt` are approved. Follow them when
+  building each chapter.
+- Tide Keeper, Phase 3: Ren's line is "I know. That's the problem. It doesn't feel like anything."
+  (the Bible says "It doesn't anything."). It's already in `data/dialogue/ch3.json`; don't edit the Bible.
+
+## Rules
+- Keep scope realistic for a solo beginner: simple animations, built-in navigation
+  (NavigationAgent3D) for enemies, no complex rigging.
+- Put all dialogue in `data/dialogue/*.json` rather than in scripts, so the story can be edited without code.
+- Use signals and the GameState autoload instead of hard-coded references between scenes.
+- Comment non-obvious code, since I'm learning from it.
+- If a phase gets too big, split it and tell me.

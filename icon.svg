@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="128" height="128" viewBox="0 0 128 128">
+  <!-- Placeholder icon: a half-sunk dusk sun over a dark horizon -->
+  <rect width="128" height="128" rx="20" fill="#2a1840"/>
+  <circle cx="64" cy="78" r="30" fill="#f2a65a"/>
+  <rect x="0" y="78" width="128" height="50" fill="#1a0f2a"/>
+  <rect x="20" y="86" width="88" height="4" rx="2" fill="#f2a65a" opacity="0.5"/>
+</svg>
