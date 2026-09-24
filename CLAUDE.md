@@ -111,8 +111,44 @@ Work **one phase at a time**. At the end of each phase:
   add it to the debug menu in that same phase.
 
 ## Approved adaptations
-- All first-person fixes in section 2 of `PHASE0_PROPOSAL.txt` are approved. Follow them when
-  building each chapter.
+These first-person changes to the Story Bible are approved. Follow them when building each chapter.
+
+**Controls and core systems**
+- **E does two jobs:** TAP E = interact (talk, pick up, Unlock). HOLD E = Bend. The on-screen prompt
+  shows which one applies to the aimed-at object.
+- **Clock hands (Ch. 1 time puzzle):** aim at a clock face and hold E; the hands spin and snap to the
+  nearest hour on release. The face glows gold at 6:00.
+- **First-person platforming** (gears, pendulums, grade stairs): blob shadow under the player,
+  coyote time (short jump grace after leaving a ledge), jump buffering, close-together checkpoints.
+  Grade letters are large and printed on the front of each step.
+- **Mote in view:** small, bobbing in the lower-right, fades out while aiming at something bendable
+  or noticeable.
+- **Mote-controlled HUD:** a hint arrow and edge-of-screen enemy warnings, built in Phases 1–2, so that
+  Ch. 3 (Mote's confession) has something to dim.
+
+**Combat and enemies**
+- **Lamplighter Phase 2 swings:** 1-second spatial "whoosh" sound plus a glowing floor arc before each
+  swing; swings slow enough to step out of.
+- **Examiner "bullet-hell":** every projectile comes from the Examiner's direction, glows, and moves
+  slowly. Fewer but bigger threats.
+- **Answer sheets:** any sheet caught in the Pulse cone flies at the Examiner automatically.
+- **Dawnbreak vs. Echoes:** Echoes count as affected; every Echo in view is stunned.
+- **Full-power Dawnbreak:** a Dawnbreak used while the Lucidity bar is full. Spends the whole bar and
+  does extra damage.
+- **Echo Call (Somnarch Phase 2):** the real copy's voice uses 3D positional audio AND shows a visible
+  ripple.
+
+**Story beats and scenes**
+- **Examiner Yes/No trap:** "YES" and "NO" are two huge glowing panels in the world (no mouse cursor).
+  Choosing one (aim + E) is the trap. A floating "ARE YOU GOOD ENOUGH?" on the Examiner's face is a
+  `dream_error`: noticing it fills Lucidity.
+- **Loop 3, "walk BACKWARD":** means pressing S (moving away from where you're looking). Mote hints it
+  if the player is stuck.
+- **Cutscenes:** camera stays in Ren's eyes, turned by scripted moves (look up at the clock, lower to
+  kneel). Only the True Ending's "pull back out the window" is a free camera shot, never showing Ren's
+  face. The Somnarch's unmasking is the first time the player sees Ren's face.
+
+**Text changes**
 - Tide Keeper, Phase 3: Ren's line is "I know. That's the problem. It doesn't feel like anything."
   (the Bible says "It doesn't anything."). It's already in `data/dialogue/ch3.json`; don't edit the Bible.
 

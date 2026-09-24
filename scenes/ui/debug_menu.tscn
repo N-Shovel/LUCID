@@ -1,6 +1,14 @@
-[gd_scene load_steps=2 format=3]
+[gd_scene load_steps=5 format=3]
 
 [ext_resource type="Script" path="res://scenes/ui/debug_menu.gd" id="1_debug"]
+[ext_resource type="Texture2D" path="res://scenes/ui/icons/checkbox_off.svg" id="2_off"]
+[ext_resource type="Texture2D" path="res://scenes/ui/icons/checkbox_on.svg" id="3_on"]
+
+; The default theme's empty checkbox is nearly invisible on the dark panel,
+; so the panel uses its own clearly-outlined icons (inherited by all children).
+[sub_resource type="Theme" id="Theme_debug"]
+CheckBox/icons/unchecked = ExtResource("2_off")
+CheckBox/icons/checked = ExtResource("3_on")
 
 [node name="DebugMenu" type="CanvasLayer"]
 process_mode = 3
@@ -9,6 +17,7 @@ script = ExtResource("1_debug")
 
 [node name="Panel" type="PanelContainer" parent="."]
 unique_name_in_owner = true
+theme = SubResource("Theme_debug")
 anchors_preset = 9
 anchor_bottom = 1.0
 offset_left = 16.0
