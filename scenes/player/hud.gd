@@ -1,12 +1,15 @@
 extends CanvasLayer
 ## The in-game HUD: Lucidity / Drowsiness / Air bars, crosshair, action prompt,
-## messages, fragment pickups, screen effects, and the fade for falling asleep.
+## objective, messages, fragment pickups, screen effects, the fade for falling
+## asleep, and letterbox bars during cutscenes.
 ## Lives inside the player scene and reads the player's meters directly.
 
 ## Drowsiness below this ratio has no visual effect yet.
 const DROWSY_EFFECT_START := 0.3
 const MESSAGE_SECONDS := 2.5
 const FRAGMENT_SECONDS := 6.0
+## Height of each black cutscene bar (the HUD is laid out for 1920x1080).
+const LETTERBOX_HEIGHT := 110.0
 
 @export var player: CharacterBody3D
 
@@ -25,10 +28,17 @@ const FRAGMENT_SECONDS := 6.0
 @onready var fragment_text: Label = %FragmentText
 @onready var fade: ColorRect = %Fade
 @onready var fade_label: Label = %FadeLabel
+@onready var objective_label: Label = %ObjectiveLabel
+@onready var letterbox_top: ColorRect = %LetterboxTop
+@onready var letterbox_bottom: ColorRect = %LetterboxBottom
+## Everything that's hidden while a cutscene plays.
+@onready var _gameplay_nodes: Array[CanvasItem] = [%Bars, %Crosshair, %PromptLabel, %ObjectiveLabel, %HintArrow, %EnemyWarnings]
 
 var _target: Dictionary = {}
 var _message_tween: Tween
 var _fragment_tween: Tween
+var _cutscene_tween: Tween
+var _fade_tween: Tween
 
 
 func _ready() -> void:
@@ -50,12 +60,17 @@ func _ready() -> void:
 	player.respawned.connect(_on_respawned)
 	GameState.message.connect(show_message)
 	GameState.fragment_collected.connect(_on_fragment_collected)
+	GameState.objective_changed.connect(_on_objective_changed)
+	player.cutscene_changed.connect(_on_cutscene_changed)
 
 	ripple.visible = false
 	message_label.modulate.a = 0.0
 	fragment_panel.modulate.a = 0.0
 	fade.color.a = 0.0
 	fade_label.modulate.a = 0.0
+	letterbox_top.offset_bottom = 0.0
+	letterbox_bottom.offset_top = 0.0
+	_on_objective_changed(GameState.objective)
 	_refresh_prompt()
 
 
@@ -129,6 +144,35 @@ func _on_fragment_collected(fragment_id: int) -> void:
 	_fragment_tween.tween_property(fragment_panel, "modulate:a", 1.0, 0.4)
 	_fragment_tween.tween_interval(FRAGMENT_SECONDS)
 	_fragment_tween.tween_property(fragment_panel, "modulate:a", 0.0, 0.8)
+
+
+func _on_objective_changed(text: String) -> void:
+	objective_label.text = "" if text.is_empty() else "> " + text
+	objective_label.visible = not text.is_empty()
+
+
+# --- Cutscenes and fades ------------------------------------------------------
+
+## Bars slide in and the gameplay HUD fades out while a cutscene has control.
+func _on_cutscene_changed(active: bool) -> void:
+	if _cutscene_tween:
+		_cutscene_tween.kill()
+	_cutscene_tween = create_tween().set_parallel().set_trans(Tween.TRANS_SINE)
+	var bar_height := LETTERBOX_HEIGHT if active else 0.0
+	_cutscene_tween.tween_property(letterbox_top, "offset_bottom", bar_height, 0.6)
+	_cutscene_tween.tween_property(letterbox_bottom, "offset_top", -bar_height, 0.6)
+	for node in _gameplay_nodes:
+		_cutscene_tween.tween_property(node, "modulate:a", 0.0 if active else 1.0, 0.4)
+
+
+## Fade the screen to black (alpha 1) or back (alpha 0). Cutscenes can
+## `await hud.fade_to(...).finished`. seconds = 0 changes it instantly.
+func fade_to(alpha: float, seconds: float) -> Tween:
+	if _fade_tween:
+		_fade_tween.kill()
+	_fade_tween = create_tween()
+	_fade_tween.tween_property(fade, "color:a", alpha, maxf(seconds, 0.001))
+	return _fade_tween
 
 
 func _on_fell_asleep() -> void:

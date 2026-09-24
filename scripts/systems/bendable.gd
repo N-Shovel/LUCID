@@ -5,6 +5,11 @@ extends Node
 ## This base class handles the glow, cost and "used up" state. Each kind of Bend is
 ## a script that extends this one and overrides _do_bend() (see bend_rearrange.gd,
 ## bend_move.gd, bend_freeze.gd). Place it as a direct child of the prop.
+##
+## CONTINUOUS bends (continuous = true, e.g. bend_spin.gd for clock hands) work
+## differently: instead of completing once after bend_time, they run for as long
+## as E is held. Lucidity is spent once when the hold starts. Subclasses override
+## _hold_tick(delta) and _hold_released().
 
 signal bent
 
@@ -16,6 +21,8 @@ signal bent
 @export var one_shot := true
 ## Shown on screen as "[Hold E] <prompt>".
 @export var prompt := "Bend"
+## Runs while E is held instead of completing once (see the top of this file).
+@export var continuous := false
 
 var used := false
 
@@ -41,6 +48,32 @@ func bend() -> void:
 
 ## Override this in a subclass: what actually happens when the Bend completes.
 func _do_bend() -> void:
+	pass
+
+
+# --- Continuous bends (called by the aim ray) ----------------------------------
+
+func hold_started() -> void:
+	used = true
+	AudioManager.play_sound("bend")
+
+
+func hold_tick(delta: float) -> void:
+	_hold_tick(delta)
+
+
+func hold_released() -> void:
+	_hold_released()
+	bent.emit()
+
+
+## Override: called every frame while E is held.
+func _hold_tick(_delta: float) -> void:
+	pass
+
+
+## Override: called once when E is let go (or the player looks away).
+func _hold_released() -> void:
 	pass
 
 

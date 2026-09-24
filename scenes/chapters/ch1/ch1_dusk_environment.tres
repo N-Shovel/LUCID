@@ -1,0 +1,31 @@
+[gd_resource type="Environment" format=3]
+
+; Chapter 1 sky: stuck in a purple-orange dusk. The sun disc comes from each
+; area's DirectionalLight3D ("Sun"), set just above the horizon so it looks half-sunk.
+; Shared by areas 1-1 and 1-2. Scripts that change it at runtime should
+; duplicate() it first (area_1_2.gd does).
+
+[sub_resource type="ProceduralSkyMaterial" id="SkyMat_dusk"]
+sky_top_color = Color(0.2, 0.11, 0.36, 1)
+sky_horizon_color = Color(0.98, 0.55, 0.36, 1)
+sky_curve = 0.12
+ground_bottom_color = Color(0.08, 0.06, 0.12, 1)
+ground_horizon_color = Color(0.6, 0.36, 0.4, 1)
+sun_angle_max = 12.0
+sun_curve = 0.08
+
+[sub_resource type="Sky" id="Sky_dusk"]
+sky_material = SubResource("SkyMat_dusk")
+
+[resource]
+background_mode = 2
+sky = SubResource("Sky_dusk")
+ambient_light_source = 3
+ambient_light_energy = 0.85
+tonemap_mode = 2
+glow_enabled = true
+fog_enabled = true
+fog_light_color = Color(0.5, 0.32, 0.45, 1)
+fog_density = 0.005
+; Low sky fog, so the dusk gradient and the sun stay visible.
+fog_sky_affect = 0.15

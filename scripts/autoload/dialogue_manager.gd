@@ -63,6 +63,11 @@ func has_conversation(conversation_id: String) -> bool:
 	return _conversations.has(conversation_id)
 
 
+## The raw lines of a conversation (e.g. for an NPC's speech bubble). Empty if unknown.
+func get_lines(conversation_id: String) -> Array:
+	return _conversations.get(conversation_id, [])
+
+
 func is_active() -> bool:
 	return not _active_id.is_empty()
 
@@ -89,6 +94,13 @@ func start(conversation_id: String, blocking: bool = true) -> void:
 	_blocking = blocking
 	dialogue_started.emit(conversation_id, blocking)
 	advance()
+
+
+## End the current conversation right away (e.g. when the area changes).
+func stop() -> void:
+	if is_active():
+		_line_index = _active_lines.size()
+		advance()
 
 
 ## Show the next line, or finish the conversation if there are no more.

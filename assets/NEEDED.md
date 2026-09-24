@@ -38,10 +38,28 @@ Status key: **[placeholder]** = something in the game stands in for it now.
 - [upcoming] Footstep sounds (stone, wood, tile) and swimming/splash sounds.
 
 ## Phase 2: Chapter 1, The Drifting Town
-- [upcoming] Low-poly town kit: houses, rooftops, benches, lampposts (.glb).
-- [upcoming] Clock tower, or clock faces and gears as separate pieces (.glb).
-- [upcoming] Lantern-head character (the Lamplighter), low-poly, 3D.
-- [upcoming] Blanket-like ghost creature (Drowser), low-poly, 3D. (The test room uses a purple capsule.)
-- [upcoming] Simple low-poly villager characters (baker, old woman, child). (The test room uses an orange capsule.)
-- [upcoming] Dusk skybox (purple-orange sunset).
+- [placeholder] Low-poly town kit: houses, rooftops, doors, windows (.glb). (Now: `scenes/props/town_house.tscn`, colored boxes with prism roofs.)
+- [placeholder] Wooden park bench, low-poly 3D. (Now: two brown boxes in area 1-1.)
+- [placeholder] Clock tower exterior, low-poly 3D. (Now: a tall box with a prism roof in area 1-1.)
+- [placeholder] Clock face with separate hour and minute hands (.glb), so the hands can still turn in code. (Now: `scenes/props/clock_face.tscn`, disc + Label3D numbers + box hands.)
+- [placeholder] Big brass gear, low-poly 3D, plus a small platform/cog piece to ride on. (Now: `scenes/props/gear_lift.tscn`, disc + box teeth + orange boxes.)
+- [placeholder] Clock pendulum (rod + round bob), low-poly 3D. (Now: `scenes/props/pendulum.tscn`.)
+- [placeholder] Floating paper lantern, low-poly 3D. (Now: glowing cylinder, `scenes/props/floating_lantern.tscn`.)
+- [placeholder] Mailbox and small street lamp (for the "wrong shadow" dream error). (Now: boxes, `scenes/props/wrong_shadow.tscn`.)
+- [placeholder] Stone staircase piece (for the stairs hanging upside down). (Now: boxes, `scenes/props/upside_down_stairs.tscn`.)
+- [placeholder] Lantern-head character (the Lamplighter), low-poly, 3D. Tall and thin, long arms, a lantern for a head. No rig needed; arms can be separate pieces. (Now: `scenes/bosses/lamplighter.tscn`.)
+- [placeholder] Blanket-like ghost creature (Drowser), low-poly, 3D. (Now: purple cone with a hood and slit eyes, `scenes/enemies/drowser.tscn`.)
+- [placeholder] Simple low-poly villager characters: baker, old woman, child. (Now: colored capsules, `scenes/props/npc_placeholder.tscn`.)
+- [placeholder] Wall graffiti texture or decal reading "Morning comes at six, if you let it." (Now: a Label3D on the alley wall in area 1-2.)
+- [placeholder] Dusk skybox (purple-orange sunset). (Now: Godot's procedural sky, `scenes/chapters/ch1/ch1_dusk_environment.tres`; fine to keep if you like it.)
+- [placeholder] Sound effects (.ogg) in `assets/audio/sfx/`, same drop-in rule as Phase 1:
+  - `tick.ogg`: a single clock tick (the opening plays it slower and slower)
+  - `yawn.ogg`: a soft, drawn-out yawn (Drowsers)
+  - `blow_out.ogg`: a big breath snuffing out flames (the Lamplighter)
+  - `whoosh.ogg`: something heavy swinging past (pendulums)
+  - `gear.ogg`: a heavy mechanical clunk (a gear reversing)
+  - `unfold.ogg`: paper rustling and unfolding (Mote appears)
+  - `snap.ogg`: a small mechanical click (clock hands settling on an hour)
+  - `door.ogg`: a deep rumble/grind (the tower opening up after the time puzzle)
 - [upcoming] Eerie town music and boss music (.ogg).
+- [upcoming] Footstep sounds on cobblestone and wood.

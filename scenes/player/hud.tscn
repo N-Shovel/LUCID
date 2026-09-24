@@ -5,6 +5,7 @@
 [ext_resource type="Shader" path="res://scenes/player/shaders/ripple.gdshader" id="3_ripple"]
 [ext_resource type="Script" path="res://scenes/player/crosshair.gd" id="4_cross"]
 [ext_resource type="Script" path="res://scenes/player/hint_arrow.gd" id="5_hint"]
+[ext_resource type="Script" path="res://scenes/player/enemy_warnings.gd" id="6_warn"]
 
 [sub_resource type="ShaderMaterial" id="Mat_drowsy"]
 shader = ExtResource("2_drowsy")
@@ -113,6 +114,7 @@ grow_vertical = 2
 mouse_filter = 2
 
 [node name="HintArrow" type="Control" parent="."]
+unique_name_in_owner = true
 layout_mode = 3
 anchors_preset = 15
 anchor_right = 1.0
@@ -121,6 +123,17 @@ grow_horizontal = 2
 grow_vertical = 2
 mouse_filter = 2
 script = ExtResource("5_hint")
+
+[node name="EnemyWarnings" type="Control" parent="."]
+unique_name_in_owner = true
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+script = ExtResource("6_warn")
 
 [node name="Crosshair" type="Control" parent="."]
 unique_name_in_owner = true
@@ -155,7 +168,17 @@ grow_vertical = 2
 label_settings = SubResource("Label_shadowed")
 horizontal_alignment = 1
 
+[node name="ObjectiveLabel" type="Label" parent="."]
+unique_name_in_owner = true
+offset_left = 32.0
+offset_top = 28.0
+offset_right = 900.0
+offset_bottom = 64.0
+theme_override_colors/font_color = Color(0.98, 0.93, 0.78, 1)
+label_settings = SubResource("Label_shadowed")
+
 [node name="Bars" type="VBoxContainer" parent="."]
+unique_name_in_owner = true
 anchors_preset = 2
 anchor_top = 1.0
 anchor_bottom = 1.0
@@ -273,6 +296,27 @@ layout_mode = 2
 theme_override_font_sizes/font_size = 24
 horizontal_alignment = 1
 autowrap_mode = 3
+
+[node name="LetterboxTop" type="ColorRect" parent="."]
+unique_name_in_owner = true
+anchors_preset = 10
+anchor_right = 1.0
+offset_bottom = 0.0
+grow_horizontal = 2
+mouse_filter = 2
+color = Color(0, 0, 0, 1)
+
+[node name="LetterboxBottom" type="ColorRect" parent="."]
+unique_name_in_owner = true
+anchors_preset = 12
+anchor_top = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_top = 0.0
+grow_horizontal = 2
+grow_vertical = 0
+mouse_filter = 2
+color = Color(0, 0, 0, 1)
 
 [node name="Fade" type="ColorRect" parent="."]
 unique_name_in_owner = true

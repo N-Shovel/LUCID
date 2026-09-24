@@ -4,6 +4,7 @@ extends Node3D
 ## - Bobs gently.
 ## - Fades out while you're aiming at something bendable or noticeable.
 ## - Hops when it speaks in dialogue.
+## - Can be hidden, then appear() unfolds it (the Ch. 1 opening, where Ren meets Mote).
 ##
 ## Mote sits only 0.3 m in front of the camera (scaled down to look the same size).
 ## That's inside the player's collision capsule, so it can't poke into walls.
@@ -17,6 +18,8 @@ var _target_alpha := 1.0
 var _hop := 0.0
 var _materials: Array[StandardMaterial3D] = []
 @onready var _base_position := position
+@onready var _base_scale := scale
+@onready var _base_yaw := rotation.y
 
 
 func _ready() -> void:
@@ -39,6 +42,23 @@ func _process(delta: float) -> void:
 	_alpha = move_toward(_alpha, _target_alpha, delta * 4.0)
 	for material in _materials:
 		material.albedo_color.a = _alpha
+
+
+## Hide Mote instantly (before the Ch. 1 opening introduces it).
+func hide_instantly() -> void:
+	visible = false
+
+
+## Unfold from a crumpled speck into the fox: grows and spins into place.
+func appear() -> void:
+	visible = true
+	scale = _base_scale * 0.05
+	rotation.y = _base_yaw - PI
+	AudioManager.play_sound("unfold")
+	var tween := create_tween().set_parallel().set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+	tween.tween_property(self, "scale", _base_scale, 0.9)
+	tween.tween_property(self, "rotation:y", _base_yaw, 0.9)
+	await tween.finished
 
 
 func _on_aim_target_changed(target: Dictionary) -> void:

@@ -13,6 +13,8 @@ var _material := StandardMaterial3D.new()
 
 
 func _ready() -> void:
+	# The debug menu lists every checkpoint in the area for teleporting.
+	add_to_group("checkpoint")
 	_material.emission_enabled = true
 	flame.material_override = _material
 	body_entered.connect(_on_body_entered)

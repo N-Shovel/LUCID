@@ -1,27 +1,44 @@
 extends StaticBody3D
-## A clock face that builds its own numbers. With hours = 13 it's the Ch. 1 dream
-## error; with 12 it's a normal clock (the Ch. 1 time puzzle will reuse this).
-## The face points along +Z (toward the viewer).
+## A clock face that builds its own numbers. The face points along +Z (toward the viewer).
+## - hours = 13: the Ch. 1 dream error (clock_13.tscn).
+## - tick_speed below 0: a clock running backward (another dream error in the tower).
+## - With a BendSpin child: the Ch. 1 time puzzle. Hold E to spin the hands; on
+##   release they snap to the nearest hour. The face glows gold at `target_hour`.
 ## PLACEHOLDER look: flat disc, Label3D numbers, box hands.
 
-@export_range(1, 24) var hours := 13
+## Emitted after the hands snap to an hour (the time puzzle listens to this).
+signal settled(hour: int)
+
+const FACE_COLOR := Color(0.95, 0.9, 0.78)
+const GOLD := Color(1.0, 0.78, 0.3)
+
+@export_range(1, 24) var hours := 12
 @export var radius := 1.2
 ## Where the hands point, in hours (e.g. 6.0 = six o'clock).
 @export var shown_time := 3.25:
 	set(value):
 		shown_time = value
 		_update_hands()
+## Hours per second the hands move by themselves. Negative = runs backward.
+@export var tick_speed := 0.0
+## The face glows gold while it shows this hour. -1 = never.
+@export var target_hour := -1
+
+var _face_material: StandardMaterial3D
+var _snap_tween: Tween
 
 @onready var numbers: Node3D = $Numbers
 @onready var hour_hand: Node3D = $HourHand
 @onready var minute_hand: Node3D = $MinuteHand
+@onready var face: MeshInstance3D = $Face
 
 
 func _ready() -> void:
 	for i in range(1, hours + 1):
 		var label := Label3D.new()
 		label.text = str(i)
-		label.font_size = 72
+		# Smaller numbers when there are extra hours, so they don't overlap.
+		label.font_size = 72 if hours <= 12 else 60
 		label.outline_size = 10
 		label.modulate = Color(0.15, 0.1, 0.2)
 		label.outline_modulate = Color(0.95, 0.9, 0.8)
@@ -29,7 +46,59 @@ func _ready() -> void:
 		var angle := TAU * i / hours
 		label.position = Vector3(sin(angle), cos(angle), 0.0) * radius * 0.8 + Vector3(0, 0, 0.06)
 		numbers.add_child(label)
+	# Every copy of this scene shares one face material; give this one its own
+	# so glowing one clock doesn't light up all of them.
+	_face_material = StandardMaterial3D.new()
+	_face_material.albedo_color = FACE_COLOR
+	face.set_surface_override_material(0, _face_material)
 	_update_hands()
+	_update_glow()
+
+
+func _process(delta: float) -> void:
+	if tick_speed != 0.0:
+		shown_time += tick_speed * delta
+
+
+## Move the hands forward by `hours_delta` (BendSpin calls this while E is held).
+func spin(hours_delta: float) -> void:
+	if _snap_tween:
+		_snap_tween.kill()
+	shown_time += hours_delta
+	_update_glow()
+
+
+## Click the hands to the nearest whole hour.
+func snap() -> void:
+	var hour := roundf(shown_time)
+	if _snap_tween:
+		_snap_tween.kill()
+	_snap_tween = create_tween().set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+	_snap_tween.tween_property(self, "shown_time", hour, 0.25)
+	_snap_tween.tween_callback(func():
+		AudioManager.play_sound("snap")
+		_update_glow()
+		settled.emit(current_hour()))
+
+
+## The hour the hands point at, from 1 to `hours` (12, not 0, at the top).
+func current_hour() -> int:
+	var hour := posmod(int(roundf(shown_time)), hours)
+	return hours if hour == 0 else hour
+
+
+func is_at_target() -> bool:
+	return target_hour > 0 and is_equal_approx(shown_time, roundf(shown_time)) and current_hour() == target_hour
+
+
+func _update_glow() -> void:
+	if _face_material == null:
+		return
+	var glowing := is_at_target()
+	_face_material.albedo_color = GOLD if glowing else FACE_COLOR
+	_face_material.emission_enabled = glowing
+	_face_material.emission = GOLD
+	_face_material.emission_energy_multiplier = 1.5
 
 
 func _update_hands() -> void:

@@ -1,8 +1,10 @@
-[gd_scene load_steps=10 format=3]
+[gd_scene load_steps=12 format=3]
 
 [ext_resource type="Script" path="res://scenes/props/lantern_post.gd" id="1_post"]
 [ext_resource type="Script" path="res://scripts/systems/interactable.gd" id="2_inter"]
 [ext_resource type="Script" path="res://scripts/systems/bend_move.gd" id="3_move"]
+[ext_resource type="Script" path="res://scripts/systems/light_zone.gd" id="4_zone"]
+[ext_resource type="Script" path="res://scripts/systems/lantern_glow.gd" id="5_glow"]
 
 [sub_resource type="CylinderShape3D" id="Shape_pole"]
 height = 3.4
@@ -30,7 +32,7 @@ top_radius = 0.3
 bottom_radius = 0.35
 height = 0.2
 
-; PLACEHOLDER lantern post.
+; PLACEHOLDER lantern post. LightZone (at the base) = the pool of light Drowsers avoid.
 [node name="LanternPost" type="StaticBody3D"]
 collision_layer = 8
 collision_mask = 0
@@ -79,3 +81,12 @@ script = ExtResource("3_move")
 lucidity_cost = 10.0
 one_shot = false
 prompt = "Move lantern"
+
+[node name="LightZone" type="Node3D" parent="."]
+script = ExtResource("4_zone")
+
+[node name="LanternGlow" type="Node" parent="." node_paths=PackedStringArray("light", "glow_mesh", "zone")]
+script = ExtResource("5_glow")
+light = NodePath("../Light")
+glow_mesh = NodePath("../Lantern")
+zone = NodePath("../LightZone")

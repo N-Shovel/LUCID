@@ -1,0 +1,45 @@
+[gd_scene load_steps=7 format=3]
+
+[ext_resource type="Script" path="res://scenes/props/floating_lantern.gd" id="1_float"]
+[ext_resource type="Script" path="res://scripts/systems/light_zone.gd" id="2_zone"]
+[ext_resource type="Script" path="res://scripts/systems/lantern_glow.gd" id="3_glow"]
+
+[sub_resource type="CylinderMesh" id="Mesh_paper"]
+top_radius = 0.22
+bottom_radius = 0.28
+height = 0.55
+radial_segments = 8
+
+[sub_resource type="StandardMaterial3D" id="Mat_glow"]
+albedo_color = Color(1, 0.8, 0.45, 1)
+emission_enabled = true
+emission = Color(1, 0.62, 0.3, 1)
+emission_energy_multiplier = 2.0
+
+; PLACEHOLDER floating paper lantern. Origin on the ground (where its LightZone
+; circle is drawn); the script lifts the Lantern node to `height`.
+[node name="FloatingLantern" type="Node3D"]
+script = ExtResource("1_float")
+
+[node name="Lantern" type="Node3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3.5, 0)
+
+[node name="Paper" type="MeshInstance3D" parent="Lantern"]
+cast_shadow = 0
+mesh = SubResource("Mesh_paper")
+surface_material_override/0 = SubResource("Mat_glow")
+
+[node name="Light" type="OmniLight3D" parent="Lantern"]
+light_color = Color(1, 0.72, 0.4, 1)
+light_energy = 1.8
+omni_range = 6.0
+
+[node name="LightZone" type="Node3D" parent="."]
+script = ExtResource("2_zone")
+radius = 4.0
+
+[node name="LanternGlow" type="Node" parent="." node_paths=PackedStringArray("light", "glow_mesh", "zone")]
+script = ExtResource("3_glow")
+light = NodePath("../Lantern/Light")
+glow_mesh = NodePath("../Lantern/Paper")
+zone = NodePath("../LightZone")

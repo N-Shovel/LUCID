@@ -18,6 +18,14 @@ static func create(sound_name: String) -> AudioStream:
 		"pickup":     stream = _tones([659.3, 987.8, 1318.5], 0.8) # memory fragment
 		"checkpoint": stream = _tones([523.3, 784.0], 0.7)
 		"bubble":     stream = _sweep(500.0, 1300.0, 0.18)         # air bubble popped
+		"tick":       stream = _tones([2200.0], 0.05)              # clock tick
+		"yawn":       stream = _sweep(330.0, 150.0, 0.9)           # a Drowser yawns
+		"blow_out":   stream = _noise_burst(0.7)                   # lanterns blown out
+		"whoosh":     stream = _noise_burst(0.45)                  # a pendulum swings past
+		"gear":       stream = _tones([98.0, 103.0], 0.35)         # gears clunk into reverse
+		"unfold":     stream = _sweep(700.0, 1500.0, 0.35)         # Mote unfolds
+		"snap":       stream = _tones([1400.0], 0.08)              # clock hands click to an hour
+		"door":       stream = _sweep(120.0, 60.0, 1.2)            # something heavy opens
 		_:
 			return null
 	return stream

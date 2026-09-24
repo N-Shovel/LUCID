@@ -1,0 +1,510 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scenes/chapters/ch1/area_1_3.gd" id="1_area_1_3"]
+[ext_resource type="PackedScene" path="res://scenes/player/player.tscn" id="2_player"]
+[ext_resource type="PackedScene" path="res://scenes/props/gear_lift.tscn" id="3_gear_lift"]
+[ext_resource type="PackedScene" path="res://scenes/props/pendulum.tscn" id="4_pendulum"]
+[ext_resource type="PackedScene" path="res://scenes/props/clock_face.tscn" id="5_clock_face"]
+[ext_resource type="PackedScene" path="res://scenes/props/scramble_sign.tscn" id="6_scramble_s"]
+[ext_resource type="PackedScene" path="res://scenes/props/checkpoint.tscn" id="7_checkpoint"]
+[ext_resource type="PackedScene" path="res://scenes/props/area_exit.tscn" id="8_area_exit"]
+[ext_resource type="PackedScene" path="res://scenes/props/story_trigger.tscn" id="9_story_trig"]
+[ext_resource type="Script" path="res://scripts/systems/hint_marker.gd" id="10_hint_marke"]
+[ext_resource type="Script" path="res://scripts/systems/dream_error.gd" id="11_dream_erro"]
+[ext_resource type="Script" path="res://scripts/systems/bend_spin.gd" id="12_bend_spin"]
+[ext_resource type="Shader" path="res://scenes/props/materials/placeholder_grid.gdshader" id="13_placeholde"]
+
+[sub_resource type="ShaderMaterial" id="Mat_stone"]
+render_priority = 0
+shader = ExtResource("13_placeholde")
+shader_parameter/base_color = Color(0.34, 0.29, 0.34, 1)
+shader_parameter/line_color = Color(0.41, 0.35, 0.41, 1)
+shader_parameter/cell_size = 1
+shader_parameter/line_width = 0.03
+
+[sub_resource type="ShaderMaterial" id="Mat_floor"]
+render_priority = 0
+shader = ExtResource("13_placeholde")
+shader_parameter/base_color = Color(0.4, 0.3, 0.24, 1)
+shader_parameter/line_color = Color(0.48, 0.37, 0.3, 1)
+shader_parameter/cell_size = 1
+shader_parameter/line_width = 0.03
+
+[sub_resource type="ShaderMaterial" id="Mat_ledge"]
+render_priority = 0
+shader = ExtResource("13_placeholde")
+shader_parameter/base_color = Color(0.46, 0.34, 0.24, 1)
+shader_parameter/line_color = Color(0.56, 0.42, 0.3, 1)
+shader_parameter/cell_size = 1
+shader_parameter/line_width = 0.03
+
+[sub_resource type="ShaderMaterial" id="Mat_dark"]
+render_priority = 0
+shader = ExtResource("13_placeholde")
+shader_parameter/base_color = Color(0.08, 0.06, 0.1, 1)
+shader_parameter/line_color = Color(0.12, 0.09, 0.14, 1)
+shader_parameter/cell_size = 1
+shader_parameter/line_width = 0.03
+
+; Inside the tower: dark, warm, a little hazy.
+[sub_resource type="Environment" id="Env_tower"]
+background_mode = 1
+background_color = Color(0.04, 0.03, 0.06, 1)
+ambient_light_source = 2
+ambient_light_color = Color(0.62, 0.48, 0.42, 1)
+ambient_light_energy = 0.55
+tonemap_mode = 2
+glow_enabled = true
+fog_enabled = true
+fog_light_color = Color(0.1, 0.07, 0.1, 1)
+fog_density = 0.012
+
+[sub_resource type="BoxShape3D" id="Shape_plank"]
+size = Vector3(2, 0.3, 1.2)
+
+[sub_resource type="BoxMesh" id="Mesh_plank"]
+size = Vector3(2, 0.3, 1.2)
+
+[sub_resource type="StandardMaterial3D" id="Mat_plank"]
+albedo_color = Color(0.85, 0.65, 0.3, 1)
+metallic = 0.6
+roughness = 0.4
+emission_enabled = true
+emission = Color(1, 0.7, 0.3, 1)
+emission_energy_multiplier = 0.4
+
+; Area 1-3: The Clock Tower Climb. Built from placeholders (see assets/NEEDED.md).
+; Inside of the tower: 24 x 24 m, -Z is north. The north half is an open shaft
+; (fall in = fall asleep); the route climbs around the walls:
+;   L0   y 0     Entry floor (south). Gear A (forward) rises from the shaft: step on
+;                at the gap in the railing, ride to the top.
+;   L1   y 3.65  Balcony -> west walkway (two pendulums) -> north walkway.
+;                Gear B turns BACKWARD (grinding teeth at the bottom): Bend it.
+;   L2   y 7.15  North walkway (scrambling sign) -> floating clock-face stepping
+;                stones down the east side (one pendulum).
+;   L3   y 8.7   East ledge. Gear C turns backward too: Bend it, ride it up.
+;   L4   y 11.7  Landing with the time puzzle: three big clocks (south wall, west
+;                wall, floating over the shaft). Set all to 6:00. Planks rise over
+;                the shaft to the door at the top (y 16.25) -> the boss (Phase 2b).
+; The backward-running clock (dream error) floats in the shaft near Gear B.
+[node name="Area_1_3" type="Node3D"]
+script = ExtResource("1_area_1_3")
+
+[node name="WorldEnvironment" type="WorldEnvironment" parent="."]
+environment = SubResource("Env_tower")
+
+[node name="Level" type="CSGCombiner3D" parent="."]
+use_collision = true
+
+[node name="WallWest" type="CSGBox3D" parent="Level"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -12.5, 10, 0)
+size = Vector3(1, 50, 26)
+material = SubResource("Mat_stone")
+
+[node name="WallEast" type="CSGBox3D" parent="Level"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 12.5, 10, 0)
+size = Vector3(1, 50, 26)
+material = SubResource("Mat_stone")
+
+[node name="WallNorth" type="CSGBox3D" parent="Level"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 10, -12.5)
+size = Vector3(26, 50, 1)
+material = SubResource("Mat_stone")
+
+[node name="WallSouth" type="CSGBox3D" parent="Level"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 10, 12.5)
+size = Vector3(26, 50, 1)
+material = SubResource("Mat_stone")
+
+[node name="Ceiling" type="CSGBox3D" parent="Level"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 35.5, 0)
+size = Vector3(26, 1, 26)
+material = SubResource("Mat_stone")
+
+[node name="ShaftBottom" type="CSGBox3D" parent="Level"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -14.5, 0)
+size = Vector3(24, 1, 24)
+material = SubResource("Mat_dark")
+
+[node name="L0_Floor" type="CSGBox3D" parent="Level"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.5, 8)
+size = Vector3(24, 1, 8)
+material = SubResource("Mat_floor")
+
+[node name="L0_RailingWest" type="CSGBox3D" parent="Level"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -7.5, 0.5, 4.15)
+size = Vector3(9, 1, 0.3)
+material = SubResource("Mat_ledge")
+
+[node name="L0_RailingEast" type="CSGBox3D" parent="Level"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6, 0.5, 4.15)
+size = Vector3(12, 1, 0.3)
+material = SubResource("Mat_ledge")
+
+[node name="L1_Balcony" type="CSGBox3D" parent="Level"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6.95, 3.4, 5)
+size = Vector3(6.1, 0.5, 2)
+material = SubResource("Mat_ledge")
+
+[node name="L1_WestWalk" type="CSGBox3D" parent="Level"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -9, 3.4, -3)
+size = Vector3(2, 0.5, 18)
+material = SubResource("Mat_ledge")
+
+[node name="L1_NorthWalk" type="CSGBox3D" parent="Level"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -5, 3.4, -11)
+size = Vector3(10, 0.5, 2)
+material = SubResource("Mat_ledge")
+
+[node name="L2_NorthWalk" type="CSGBox3D" parent="Level"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6.45, 6.9, -11)
+size = Vector3(11.1, 0.5, 2)
+material = SubResource("Mat_ledge")
+
+[node name="L3_EastLedge" type="CSGBox3D" parent="Level"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 10.5, 8.45, 7.875)
+size = Vector3(3, 0.5, 8.25)
+material = SubResource("Mat_ledge")
+
+[node name="L4_LandingWest" type="CSGBox3D" parent="Level"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -3, 11.45, 8)
+size = Vector3(18, 0.5, 8)
+material = SubResource("Mat_floor")
+
+[node name="L4_LandingEast" type="CSGBox3D" parent="Level"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 10.5, 11.45, 8)
+size = Vector3(3, 0.5, 8)
+material = SubResource("Mat_floor")
+
+[node name="TopPlatform" type="CSGBox3D" parent="Level"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -3, 16, -9.75)
+size = Vector3(6, 0.5, 4.5)
+material = SubResource("Mat_floor")
+
+; Warm lamps along the route (the shaft stays dark).
+[node name="Lights" type="Node3D" parent="."]
+
+[node name="Lamp1" type="OmniLight3D" parent="Lights"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3.5, 8)
+light_color = Color(1, 0.72, 0.45, 1)
+light_energy = 1.6
+omni_range = 12
+
+[node name="Lamp2" type="OmniLight3D" parent="Lights"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -9, 7, 1)
+light_color = Color(1, 0.72, 0.45, 1)
+light_energy = 1.4
+omni_range = 10
+
+[node name="Lamp3" type="OmniLight3D" parent="Lights"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5, 10, -11)
+light_color = Color(1, 0.72, 0.45, 1)
+light_energy = 1.4
+omni_range = 10
+
+[node name="Lamp4" type="OmniLight3D" parent="Lights"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 9.5, 11.5, -3)
+light_color = Color(1, 0.72, 0.45, 1)
+light_energy = 1.2
+omni_range = 9
+
+[node name="Lamp5" type="OmniLight3D" parent="Lights"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 10.5, 10.8, 8)
+light_color = Color(1, 0.72, 0.45, 1)
+light_energy = 1
+omni_range = 7
+
+[node name="Lamp6" type="OmniLight3D" parent="Lights"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4, 15, 8)
+light_color = Color(1, 0.72, 0.45, 1)
+light_energy = 1.6
+omni_range = 12
+
+[node name="Lamp7" type="OmniLight3D" parent="Lights"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6, 15, 8)
+light_color = Color(1, 0.72, 0.45, 1)
+light_energy = 1.2
+omni_range = 10
+
+[node name="Lamp8" type="OmniLight3D" parent="Lights"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -3, 19, -9)
+light_color = Color(1, 0.72, 0.45, 1)
+light_energy = 1.4
+omni_range = 9
+
+[node name="GrinderGlow" type="OmniLight3D" parent="Lights"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2, 1.5, -8.5)
+light_color = Color(1, 0.3, 0.15, 1)
+light_energy = 1.2
+omni_range = 5
+
+; Platforms stick out in front of each gear (its +Z side).
+[node name="Gears" type="Node3D" parent="."]
+
+; Forward: step on from L0 at the railing gap, ride up to the L1 balcony.
+[node name="GearA" parent="Gears" instance=ExtResource("3_gear_lift")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -5, 0, 1.5)
+
+; Backward: faces north, boarded from the L1 north walkway. Bend it, then ride up to L2.
+[node name="GearB" parent="Gears" instance=ExtResource("3_gear_lift")]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 2, 3.5, -7.5)
+backward = true
+grinder = true
+
+; Backward: faces east, boarded from L3. Bend it, then ride up to L4.
+[node name="GearC" parent="Gears" instance=ExtResource("3_gear_lift")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 6.5, 8.55, 7.9)
+radius = 3
+backward = true
+grinder = true
+
+[node name="Pendulums" type="Node3D" parent="."]
+
+[node name="WestWalkA" parent="Pendulums" instance=ExtResource("4_pendulum")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -9, 8.65, 0)
+amplitude = 35
+period = 3
+
+[node name="WestWalkB" parent="Pendulums" instance=ExtResource("4_pendulum")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -9, 8.65, -5)
+amplitude = 35
+period = 3
+phase = 0.5
+
+[node name="Stones" parent="Pendulums" instance=ExtResource("4_pendulum")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 9.5, 13, -1.8)
+amplitude = 30
+period = 3.4
+phase = 0.25
+
+; Clock faces lying flat. Tops rise 0.35 m per stone.
+[node name="SteppingStones" type="Node3D" parent="."]
+
+[node name="Stone1" parent="SteppingStones" instance=ExtResource("5_clock_face")]
+transform = Transform3D(1, 0, 0, 0, 0, 1, 0, -1, 0, 9.5, 7.25, -7.8)
+shown_time = 1.5
+
+[node name="Label3D" parent="SteppingStones/Stone1"]
+visible = false
+
+[node name="Stone2" parent="SteppingStones" instance=ExtResource("5_clock_face")]
+transform = Transform3D(1, 0, 0, 0, 0, 1, 0, -1, 0, 9.5, 7.6, -4.8)
+shown_time = 4.2
+
+[node name="Label3D" parent="SteppingStones/Stone2"]
+visible = false
+
+[node name="Stone3" parent="SteppingStones" instance=ExtResource("5_clock_face")]
+transform = Transform3D(1, 0, 0, 0, 0, 1, 0, -1, 0, 9.5, 7.95, -1.8)
+shown_time = 6.9
+
+[node name="Label3D" parent="SteppingStones/Stone3"]
+visible = false
+
+[node name="Stone4" parent="SteppingStones" instance=ExtResource("5_clock_face")]
+transform = Transform3D(1, 0, 0, 0, 0, 1, 0, -1, 0, 9.5, 8.3, 1.2)
+shown_time = 9.6
+
+[node name="Label3D" parent="SteppingStones/Stone4"]
+visible = false
+
+; Dream error: runs backward (tick_speed below 0).
+[node name="BackwardClock" parent="." instance=ExtResource("5_clock_face")]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, -2, 6.5, -3)
+tick_speed = -1.5
+
+[node name="Label3D" parent="BackwardClock"]
+text = "Clock (running backward)"
+
+[node name="DreamError" type="Node" parent="BackwardClock"]
+script = ExtResource("11_dream_erro")
+mote_line = "ch1_noticed_backward_clock"
+
+[node name="TowerSign" parent="." instance=ExtResource("6_scramble_s")]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 11.3, 7.15, -11)
+text = "THIS WAY UP"
+
+[node name="DreamError" parent="TowerSign"]
+mote_line = "ch1_noticed_tower_sign"
+
+[node name="TimePuzzle" type="Node3D" parent="."]
+
+; Hold E to spin the hands (BendSpin child). Gold at 6:00.
+[node name="Clocks" type="Node3D" parent="TimePuzzle"]
+
+[node name="ClockSouth" parent="TimePuzzle/Clocks" instance=ExtResource("5_clock_face")]
+transform = Transform3D(-1.6, 0, 0, 0, 1.6, 0, 0, 0, -1.6, -6, 14.8, 11.85)
+shown_time = 2
+target_hour = 6
+
+[node name="Label3D" parent="TimePuzzle/Clocks/ClockSouth"]
+text = "Clock"
+
+[node name="Spin" type="Node" parent="TimePuzzle/Clocks/ClockSouth"]
+script = ExtResource("12_bend_spin")
+lucidity_cost = 5
+max_range = 18
+prompt = "Turn the hands"
+
+[node name="ClockWest" parent="TimePuzzle/Clocks" instance=ExtResource("5_clock_face")]
+transform = Transform3D(0, 0, 1.6, 0, 1.6, 0, -1.6, 0, 0, -11.85, 14.8, 8)
+shown_time = 9
+target_hour = 6
+
+[node name="Label3D" parent="TimePuzzle/Clocks/ClockWest"]
+text = "Clock"
+
+[node name="Spin" type="Node" parent="TimePuzzle/Clocks/ClockWest"]
+script = ExtResource("12_bend_spin")
+lucidity_cost = 5
+max_range = 18
+prompt = "Turn the hands"
+
+[node name="ClockShaft" parent="TimePuzzle/Clocks" instance=ExtResource("5_clock_face")]
+transform = Transform3D(1.6, 0, 0, 0, 1.6, 0, 0, 0, 1.6, 3, 15, 2.5)
+shown_time = 11
+target_hour = 6
+
+[node name="Label3D" parent="TimePuzzle/Clocks/ClockShaft"]
+text = "Clock"
+
+[node name="Spin" type="Node" parent="TimePuzzle/Clocks/ClockShaft"]
+script = ExtResource("12_bend_spin")
+lucidity_cost = 5
+max_range = 18
+prompt = "Turn the hands"
+
+; Floating planks up to the door. Hidden until the puzzle is solved (see area_1_3.gd).
+[node name="Planks" type="Node3D" parent="TimePuzzle"]
+
+[node name="Plank1" type="StaticBody3D" parent="TimePuzzle/Planks"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -3, 12.2, 2.9)
+collision_mask = 0
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="TimePuzzle/Planks/Plank1"]
+shape = SubResource("Shape_plank")
+
+[node name="Mesh" type="MeshInstance3D" parent="TimePuzzle/Planks/Plank1"]
+mesh = SubResource("Mesh_plank")
+surface_material_override/0 = SubResource("Mat_plank")
+
+[node name="Plank2" type="StaticBody3D" parent="TimePuzzle/Planks"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -3, 12.85, 1.3)
+collision_mask = 0
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="TimePuzzle/Planks/Plank2"]
+shape = SubResource("Shape_plank")
+
+[node name="Mesh" type="MeshInstance3D" parent="TimePuzzle/Planks/Plank2"]
+mesh = SubResource("Mesh_plank")
+surface_material_override/0 = SubResource("Mat_plank")
+
+[node name="Plank3" type="StaticBody3D" parent="TimePuzzle/Planks"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -3, 13.5, -0.3)
+collision_mask = 0
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="TimePuzzle/Planks/Plank3"]
+shape = SubResource("Shape_plank")
+
+[node name="Mesh" type="MeshInstance3D" parent="TimePuzzle/Planks/Plank3"]
+mesh = SubResource("Mesh_plank")
+surface_material_override/0 = SubResource("Mat_plank")
+
+[node name="Plank4" type="StaticBody3D" parent="TimePuzzle/Planks"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -3, 14.15, -1.9)
+collision_mask = 0
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="TimePuzzle/Planks/Plank4"]
+shape = SubResource("Shape_plank")
+
+[node name="Mesh" type="MeshInstance3D" parent="TimePuzzle/Planks/Plank4"]
+mesh = SubResource("Mesh_plank")
+surface_material_override/0 = SubResource("Mat_plank")
+
+[node name="Plank5" type="StaticBody3D" parent="TimePuzzle/Planks"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -3, 14.8, -3.5)
+collision_mask = 0
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="TimePuzzle/Planks/Plank5"]
+shape = SubResource("Shape_plank")
+
+[node name="Mesh" type="MeshInstance3D" parent="TimePuzzle/Planks/Plank5"]
+mesh = SubResource("Mesh_plank")
+surface_material_override/0 = SubResource("Mat_plank")
+
+[node name="Plank6" type="StaticBody3D" parent="TimePuzzle/Planks"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -3, 15.45, -5.1)
+collision_mask = 0
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="TimePuzzle/Planks/Plank6"]
+shape = SubResource("Shape_plank")
+
+[node name="Mesh" type="MeshInstance3D" parent="TimePuzzle/Planks/Plank6"]
+mesh = SubResource("Mesh_plank")
+surface_material_override/0 = SubResource("Mat_plank")
+
+[node name="Plank7" type="StaticBody3D" parent="TimePuzzle/Planks"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -3, 16.1, -6.7)
+collision_mask = 0
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="TimePuzzle/Planks/Plank7"]
+shape = SubResource("Shape_plank")
+
+[node name="Mesh" type="MeshInstance3D" parent="TimePuzzle/Planks/Plank7"]
+mesh = SubResource("Mesh_plank")
+surface_material_override/0 = SubResource("Mat_plank")
+
+[node name="CheckpointL1" parent="." instance=ExtResource("7_checkpoint")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -7, 3.65, 5)
+
+[node name="CheckpointL2" parent="." instance=ExtResource("7_checkpoint")]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 4, 7.15, -11)
+
+[node name="CheckpointL3" parent="." instance=ExtResource("7_checkpoint")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 10.5, 8.7, 10)
+
+[node name="CheckpointL4" parent="." instance=ExtResource("7_checkpoint")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -3, 11.7, 9)
+
+; The door to the top of the tower.
+[node name="AreaExit" parent="." instance=ExtResource("8_area_exit")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -3, 16.25, -10.5)
+next_area = "1-boss"
+
+[node name="Hints" type="Node3D" parent="."]
+
+[node name="Gear" type="Marker3D" parent="Hints"]
+script = ExtResource("10_hint_marke")
+
+[node name="Exit" type="Marker3D" parent="Hints"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -3, 18, -10.5)
+script = ExtResource("10_hint_marke")
+
+[node name="Triggers" type="Node3D" parent="."]
+
+[node name="Pendulums" parent="Triggers" instance=ExtResource("9_story_trig")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -9, 3.65, 4.5)
+size = Vector3(2, 2, 3)
+ambient_conversation = "ch1_pendulums"
+
+; West end of the L1 north walkway.
+[node name="GearB" parent="Triggers" instance=ExtResource("9_story_trig")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6, 3.65, -11)
+size = Vector3(6, 2, 2)
+
+[node name="GearC" parent="Triggers" instance=ExtResource("9_story_trig")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 10.5, 8.7, 7)
+size = Vector3(3, 2, 5)
+
+; Arriving on L4.
+[node name="Puzzle" parent="Triggers" instance=ExtResource("9_story_trig")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 11.7, 8)
+size = Vector3(24, 3, 8)
+
+[node name="Top" parent="Triggers" instance=ExtResource("9_story_trig")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -3, 16.25, -8.5)
+size = Vector3(6, 2, 2)
+ambient_conversation = "ch1_tower_top"
+
+[node name="Player" parent="." instance=ExtResource("2_player")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 10)

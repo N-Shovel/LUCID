@@ -28,6 +28,8 @@ var _notice_timer := 0.0
 var _hold_time := -1.0
 var _bend_timer := 0.0
 var _bending := false
+## The continuous bend being held right now (clock hands), or null.
+var _holding: Bendable = null
 
 
 func _physics_process(delta: float) -> void:
@@ -84,7 +86,8 @@ func _set_target(new_target: Dictionary) -> void:
 
 func _update_noticing(delta: float) -> void:
 	var dream_error: DreamError = target.get("dream_error")
-	if dream_error == null or dream_error.is_noticed:
+	# A cutscene turning the camera toward something doesn't count as noticing it.
+	if dream_error == null or dream_error.is_noticed or player.is_in_cutscene():
 		return
 	_notice_timer += delta
 	notice_progress.emit(_notice_timer / dream_error.notice_time)
@@ -138,6 +141,15 @@ func _update_bend(bendable: Bendable, delta: float) -> void:
 			return
 		_bending = true
 		_bend_timer = 0.0
+		if bendable.continuous:
+			# Pay once up front, then it keeps going until E is released.
+			lucidity.try_spend(bendable.lucidity_cost)
+			_holding = bendable
+			bendable.hold_started()
+	if bendable.continuous:
+		bendable.hold_tick(delta)
+		bend_progress.emit(1.0)
+		return
 	_bend_timer += delta
 	bend_progress.emit(_bend_timer / bendable.bend_time)
 	if _bend_timer >= bendable.bend_time:
@@ -150,6 +162,12 @@ func _update_bend(bendable: Bendable, delta: float) -> void:
 func _cancel_use() -> void:
 	if _bending:
 		bend_progress.emit(0.0)
+	if _holding:
+		# Clear first: hold_released() can change what the ray targets.
+		var released := _holding
+		_holding = null
+		if is_instance_valid(released):
+			released.hold_released()
 	_bending = false
 	_bend_timer = 0.0
 	_hold_time = -1.0

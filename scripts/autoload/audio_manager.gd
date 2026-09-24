@@ -46,6 +46,14 @@ const SOUND_FILES := {
 	"pickup": "res://assets/audio/sfx/pickup.ogg",
 	"checkpoint": "res://assets/audio/sfx/checkpoint.ogg",
 	"bubble": "res://assets/audio/sfx/bubble.ogg",
+	"tick": "res://assets/audio/sfx/tick.ogg",
+	"yawn": "res://assets/audio/sfx/yawn.ogg",
+	"blow_out": "res://assets/audio/sfx/blow_out.ogg",
+	"whoosh": "res://assets/audio/sfx/whoosh.ogg",
+	"gear": "res://assets/audio/sfx/gear.ogg",
+	"unfold": "res://assets/audio/sfx/unfold.ogg",
+	"snap": "res://assets/audio/sfx/snap.ogg",
+	"door": "res://assets/audio/sfx/door.ogg",
 }
 
 
@@ -55,18 +63,22 @@ var _placeholder_cache: Dictionary = {}
 
 ## Play a sound by name, e.g. AudioManager.play_sound("chime").
 func play_sound(sound_name: String) -> void:
-	var path: String = SOUND_FILES.get(sound_name, "")
-	var stream: AudioStream = null
-	if not path.is_empty() and ResourceLoader.exists(path):
-		stream = load(path)
-	else:
-		if not _placeholder_cache.has(sound_name):
-			_placeholder_cache[sound_name] = PlaceholderSounds.create(sound_name)
-		stream = _placeholder_cache[sound_name]
+	var stream := _get_sound(sound_name)
 	if stream:
 		play_sfx(stream)
-	else:
+
+
+## The real file for a sound name if it exists, otherwise its placeholder beep.
+func _get_sound(sound_name: String) -> AudioStream:
+	var path: String = SOUND_FILES.get(sound_name, "")
+	if not path.is_empty() and ResourceLoader.exists(path):
+		return load(path)
+	if not _placeholder_cache.has(sound_name):
+		_placeholder_cache[sound_name] = PlaceholderSounds.create(sound_name)
+	var stream: AudioStream = _placeholder_cache[sound_name]
+	if stream == null:
 		push_warning("AudioManager: no sound named '%s'" % sound_name)
+	return stream
 
 
 ## Play a non-positional sound (UI clicks, the Lucidity chime).
@@ -76,6 +88,24 @@ func play_sfx(stream: AudioStream, bus: String = "SFX") -> void:
 	player.stream = stream
 	player.bus = bus
 	add_child(player)
+	player.finished.connect(player.queue_free)
+	player.play()
+
+
+## Play a named sound from a point in the world, so it gets louder as you get
+## closer and comes from the right direction (pendulum whooshes, Drowser yawns).
+func play_sound_at(sound_name: String, position: Vector3, volume_db: float = 0.0) -> void:
+	var stream := _get_sound(sound_name)
+	if stream == null:
+		return
+	var player := AudioStreamPlayer3D.new()
+	player.stream = stream
+	player.bus = "SFX"
+	player.volume_db = volume_db
+	player.unit_size = 4.0
+	# The autoload isn't in the 3D world, so add the player to the current scene.
+	get_tree().current_scene.add_child(player)
+	player.global_position = position
 	player.finished.connect(player.queue_free)
 	player.play()
 

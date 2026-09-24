@@ -11,6 +11,8 @@ signal fragment_collected(fragment_id: int)
 signal checkpoint_set(area_id: String, position: Vector3)
 ## Short on-screen notices ("Checkpoint", "Not enough Lucidity"). The HUD shows them.
 signal message(text: String)
+## The current goal shown in the top-left of the HUD ("" hides it).
+signal objective_changed(text: String)
 
 const AREAS_PATH := "res://data/areas.json"
 const FRAGMENTS_PATH := "res://data/fragments.json"
@@ -44,8 +46,17 @@ var mote_hud_strength: float = 1.0
 # Settings (a settings screen edits these in Phase 6).
 var mouse_sensitivity: float = 0.0025
 
+## Story progress: anything that should only happen once. Name flags after the
+## area they belong to, "<area id>:<beat>", e.g. "1-1:opening".
+var flags: Dictionary = {}
+var objective: String = ""
+## Lucidity carries over between areas (the player node is rebuilt in each area).
+var player_lucidity: float = 0.0
+
 ## Debug menu cheat: Drowsiness and Air never go against you.
 var debug_invincible := false
+## Debug menu option: skip story cutscenes (their end result still happens).
+var debug_skip_cutscenes := false
 
 ## Loaded from areas.json: an Array of chapter Dictionaries.
 var chapters: Array = []
@@ -72,6 +83,9 @@ func reset() -> void:
 	checkpoint_position = Vector3.ZERO
 	checkpoint_yaw = 0.0
 	mote_hud_strength = 1.0
+	flags.clear()
+	player_lucidity = 0.0
+	set_objective("")
 
 
 func new_game() -> void:
@@ -123,6 +137,9 @@ func go_to_area(area_id: String) -> void:
 		return
 	current_area = area_id
 	current_chapter = area["chapter"]
+	set_objective("")
+	# A Mote comment from the last area shouldn't carry on into this one.
+	DialogueManager.stop()
 	var scene_path: String = area["scene"]
 	if scene_path.is_empty():
 		scene_path = PLACEHOLDER_AREA_SCENE
@@ -183,3 +200,22 @@ func set_checkpoint(position: Vector3, yaw: float = 0.0) -> void:
 
 func show_message(text: String) -> void:
 	message.emit(text)
+
+
+func set_objective(text: String) -> void:
+	objective = text
+	objective_changed.emit(text)
+
+
+func set_flag(flag: String, value: bool = true) -> void:
+	flags[flag] = value
+
+
+func has_flag(flag: String) -> bool:
+	return flags.get(flag, false)
+
+
+func clear_flags_with_prefix(prefix: String) -> void:
+	for flag in flags.keys():
+		if String(flag).begins_with(prefix):
+			flags.erase(flag)

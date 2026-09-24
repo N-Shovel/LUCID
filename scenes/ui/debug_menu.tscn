@@ -53,6 +53,11 @@ layout_mode = 2
 button_pressed = true
 text = "Set abilities to match the chapter when jumping"
 
+[node name="SkipCutscenesCheck" type="CheckBox" parent="Panel/Margin/Column"]
+unique_name_in_owner = true
+layout_mode = 2
+text = "Skip story cutscenes"
+
 [node name="Scroll" type="ScrollContainer" parent="Panel/Margin/Column"]
 layout_mode = 2
 size_flags_vertical = 3
@@ -105,6 +110,16 @@ text = "Fall asleep (test respawn)"
 unique_name_in_owner = true
 layout_mode = 2
 text = "No Drowsiness / Air loss"
+
+[node name="CheckpointsHeader" type="Label" parent="Panel/Margin/Column"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.6, 0.55, 0.7, 1)
+text = "Teleport to checkpoint (this area)"
+
+[node name="CheckpointList" type="GridContainer" parent="Panel/Margin/Column"]
+unique_name_in_owner = true
+layout_mode = 2
+columns = 2
 
 [node name="Buttons" type="HBoxContainer" parent="Panel/Margin/Column"]
 layout_mode = 2

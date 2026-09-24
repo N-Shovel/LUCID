@@ -1,5 +1,6 @@
 extends CanvasLayer
-## F1 debug menu: jump to any chapter/area and toggle abilities.
+## F1 debug menu: jump to any chapter/area, toggle abilities, skip cutscenes,
+## and teleport to any checkpoint in the current area.
 ##
 ## Autoloaded, so it exists on top of every scene. It deletes itself in
 ## release exports (OS.is_debug_build() is false there), so players never see it.
@@ -14,6 +15,8 @@ extends CanvasLayer
 @onready var close_button: Button = %CloseButton
 @onready var player_tools: GridContainer = %PlayerTools
 @onready var invincible_check: CheckBox = %InvincibleCheck
+@onready var skip_cutscenes_check: CheckBox = %SkipCutscenesCheck
+@onready var checkpoint_list: GridContainer = %CheckpointList
 
 ## ability name -> its CheckBox, so we can keep them in sync with GameState.
 var _ability_checks: Dictionary = {}
@@ -37,6 +40,7 @@ func _ready() -> void:
 		close()
 		_with_player(func(p): p.fall_asleep()))
 	invincible_check.toggled.connect(func(on: bool): GameState.debug_invincible = on)
+	skip_cutscenes_check.toggled.connect(func(on: bool): GameState.debug_skip_cutscenes = on)
 
 
 # _input (not _unhandled_input) so F1 works even while a button has focus.
@@ -63,6 +67,8 @@ func open() -> void:
 	for button in player_tools.get_children():
 		button.disabled = _get_player() == null
 	invincible_check.set_pressed_no_signal(GameState.debug_invincible)
+	skip_cutscenes_check.set_pressed_no_signal(GameState.debug_skip_cutscenes)
+	_build_checkpoint_buttons()
 
 
 func close() -> void:
@@ -96,10 +102,40 @@ func _build_ability_toggles() -> void:
 		_ability_checks[ability] = check
 
 
+## One button per checkpoint in the current scene (rebuilt every time the menu opens).
+func _build_checkpoint_buttons() -> void:
+	for child in checkpoint_list.get_children():
+		child.queue_free()
+	var checkpoints := get_tree().get_nodes_in_group("checkpoint")
+	checkpoints.sort_custom(func(a, b): return a.name.naturalnocasecmp_to(b.name) < 0)
+	for checkpoint in checkpoints:
+		var button := Button.new()
+		button.text = checkpoint.name
+		button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		button.pressed.connect(_teleport_to.bind(checkpoint))
+		checkpoint_list.add_child(button)
+	if checkpoints.is_empty():
+		var none := Label.new()
+		none.text = "(none in this scene)"
+		checkpoint_list.add_child(none)
+
+
+func _teleport_to(checkpoint: Node3D) -> void:
+	close()
+	_with_player(func(p):
+		p.global_position = checkpoint.global_position
+		p.rotation.y = checkpoint.global_rotation.y
+		p.velocity = Vector3.ZERO
+		GameState.set_checkpoint(checkpoint.global_position, checkpoint.global_rotation.y))
+
+
 func _jump_to_area(area_id: String, chapter: int) -> void:
 	if auto_abilities_check.button_pressed:
 		# Give the abilities the player would normally have by this chapter.
 		GameState.grant_abilities_for_chapter(chapter)
+	# Story beats in an area use flags named "<area id>:<beat>". Clearing them
+	# means jumping to an area replays its cutscenes (unless skipping is on).
+	GameState.clear_flags_with_prefix(area_id + ":")
 	_was_paused = false  # A fresh area should never start paused.
 	close()
 	GameState.go_to_area(area_id)

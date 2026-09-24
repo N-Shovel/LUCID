@@ -9,6 +9,8 @@ extends CharacterBody3D
 signal fell_asleep
 ## Back at the checkpoint: the HUD fades back in.
 signal respawned
+## A cutscene took or gave back control. The HUD shows letterbox bars.
+signal cutscene_changed(active: bool)
 
 @export_group("Movement")
 @export var walk_speed := 4.5
@@ -27,6 +29,10 @@ signal respawned
 @export var jump_buffer_time := 0.12
 ## Falling below this height counts as falling asleep.
 @export var fall_limit := -30.0
+## Dropping farther than this many meters in one fall also counts as falling
+## asleep, so a missed jump in a tall level (the clock tower) sends you back to
+## the checkpoint right away. 0 = off. Level scripts set it.
+@export var max_fall_height := 0.0
 
 @export_group("Crouch")
 @export var stand_height := 1.8
@@ -48,6 +54,8 @@ signal respawned
 
 ## Extra slow-down other systems can set (e.g. the heavy pull near the Tide Keeper).
 var speed_multiplier := 1.0
+## Added to the normal eye height. Cutscenes lower it to sit or kneel.
+var eye_offset := 0.0
 ## Set by the water volume each frame; read by the HUD.
 var head_underwater := false
 var is_swimming := false
@@ -57,6 +65,11 @@ var _coyote_left := 0.0
 var _jump_buffer_left := 0.0
 var _crouching := false
 var _asleep := false
+var _in_cutscene := false
+## Seconds left during which a knockback ignores movement keys.
+var _knockback_left := 0.0
+## Height of the last ground we stood on (for max_fall_height).
+var _fall_start_y := 0.0
 var _water_volumes: Array[Area3D] = []
 
 @onready var head: Node3D = $Head
@@ -67,6 +80,8 @@ var _water_volumes: Array[Area3D] = []
 @onready var drowsiness: Drowsiness = $Drowsiness
 @onready var air: Air = $Air
 @onready var pulse: Pulse = $Pulse
+@onready var hud: CanvasLayer = $HUD
+@onready var mote: Node3D = $Head/Camera3D/Mote
 @onready var _capsule: CapsuleShape3D = collision_shape.shape
 @onready var _base_fov: float = camera.fov
 
@@ -80,18 +95,44 @@ func _ready() -> void:
 	collision_shape.shape = _capsule
 	_set_body_height(stand_height)
 	drowsiness.filled.connect(fall_asleep)
+	# Lucidity carries over from the previous area.
+	lucidity.value = GameState.player_lucidity
 	# Wherever the area starts you is the first checkpoint.
 	GameState.set_checkpoint(global_position, rotation.y)
+	_fall_start_y = global_position.y
 
 
-## False while dialogue, a respawn, or (later) a cutscene has control.
+func _exit_tree() -> void:
+	GameState.player_lucidity = lucidity.value
+
+
+## False while dialogue, a respawn, or a cutscene has control.
 func can_act() -> bool:
-	return not _asleep and not DialogueManager.is_blocking()
+	return not _asleep and not _in_cutscene and not DialogueManager.is_blocking()
+
+
+## Cutscenes call this to take away (true) or give back (false) control.
+func set_cutscene_mode(active: bool) -> void:
+	_in_cutscene = active
+	if active:
+		velocity = Vector3.ZERO
+	cutscene_changed.emit(active)
+
+
+func is_in_cutscene() -> bool:
+	return _in_cutscene
+
+
+## Pendulums and other hazards shove the player. Movement keys are ignored briefly
+## so the hit actually carries you (off the platform, usually).
+func apply_knockback(impulse: Vector3) -> void:
+	velocity = impulse
+	_knockback_left = 0.35
 
 
 func _unhandled_input(event: InputEvent) -> void:
 	# Mouse look: turn the whole body left/right, tilt only the head up/down.
-	if event is InputEventMouseMotion and Input.mouse_mode == Input.MOUSE_MODE_CAPTURED and not _asleep:
+	if event is InputEventMouseMotion and Input.mouse_mode == Input.MOUSE_MODE_CAPTURED and not _asleep and not _in_cutscene:
 		rotate_y(-event.relative.x * GameState.mouse_sensitivity)
 		head.rotate_x(-event.relative.y * GameState.mouse_sensitivity)
 		head.rotation.x = clampf(head.rotation.x, deg_to_rad(-89.0), deg_to_rad(89.0))
@@ -112,7 +153,16 @@ func _physics_process(delta: float) -> void:
 		_walk(delta)
 	move_and_slide()
 	_update_crouch(delta)
-	if global_position.y < fall_limit:
+	_check_fall()
+
+
+func _check_fall() -> void:
+	if _asleep:
+		return
+	if is_on_floor() or is_swimming:
+		_fall_start_y = global_position.y
+	var fell_too_far := max_fall_height > 0.0 and _fall_start_y - global_position.y > max_fall_height
+	if global_position.y < fall_limit or fell_too_far:
 		fall_asleep()
 
 
@@ -132,6 +182,10 @@ func _walk(delta: float) -> void:
 		velocity.y = jump_velocity
 		_jump_buffer_left = 0.0
 		_coyote_left = 0.0
+
+	if _knockback_left > 0.0:
+		_knockback_left -= delta
+		return
 
 	var input := _move_input()
 	# transform.basis turns "forward on the keyboard" into "forward where I'm facing".
@@ -185,7 +239,7 @@ func _can_stand_up() -> bool:
 func _set_body_height(height: float) -> void:
 	_capsule.height = height
 	collision_shape.position.y = height / 2.0
-	head.position.y = height - eye_depth
+	head.position.y = height - eye_depth + eye_offset
 
 
 # --- Swimming ----------------------------------------------------------------
@@ -249,6 +303,7 @@ func fall_asleep() -> void:
 	# Wait for the HUD's fade to black, then move back to the checkpoint.
 	await get_tree().create_timer(1.6).timeout
 	global_position = GameState.checkpoint_position
+	_fall_start_y = global_position.y
 	rotation.y = GameState.checkpoint_yaw
 	head.rotation.x = 0.0
 	velocity = Vector3.ZERO

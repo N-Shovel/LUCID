@@ -1,0 +1,93 @@
+[gd_scene load_steps=12 format=3]
+
+[ext_resource type="Script" path="res://scripts/systems/dream_error.gd" id="1_error"]
+
+[sub_resource type="BoxMesh" id="Mesh_post"]
+size = Vector3(0.12, 1.1, 0.12)
+
+[sub_resource type="BoxMesh" id="Mesh_box"]
+size = Vector3(0.5, 0.45, 0.35)
+
+[sub_resource type="StandardMaterial3D" id="Mat_red"]
+albedo_color = Color(0.6, 0.15, 0.18, 1)
+
+[sub_resource type="BoxMesh" id="Mesh_lamp_pole"]
+size = Vector3(0.1, 2.4, 0.1)
+
+[sub_resource type="StandardMaterial3D" id="Mat_iron"]
+albedo_color = Color(0.18, 0.16, 0.2, 1)
+
+[sub_resource type="SphereMesh" id="Mesh_bulb"]
+radius = 0.18
+height = 0.36
+
+[sub_resource type="StandardMaterial3D" id="Mat_bulb"]
+albedo_color = Color(1, 0.85, 0.55, 1)
+emission_enabled = true
+emission = Color(1, 0.75, 0.4, 1)
+emission_energy_multiplier = 2.0
+
+[sub_resource type="PlaneMesh" id="Mesh_shadow"]
+size = Vector2(2.6, 0.55)
+
+[sub_resource type="StandardMaterial3D" id="Mat_shadow"]
+transparency = 1
+shading_mode = 0
+albedo_color = Color(0, 0, 0, 0.75)
+
+[sub_resource type="BoxShape3D" id="Shape_aim"]
+size = Vector3(3.4, 1.4, 1.2)
+
+; PLACEHOLDER dream error: a mailbox whose shadow points TOWARD the lamp beside it
+; (shadows should point away from light). Collision is layer 8 ("aim_only" = 128):
+; the aim ray can notice it, the player walks through the shadow.
+[node name="WrongShadow" type="StaticBody3D"]
+collision_layer = 128
+collision_mask = 0
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.9, 0.7, 0)
+shape = SubResource("Shape_aim")
+
+[node name="Post" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.55, 0)
+mesh = SubResource("Mesh_post")
+surface_material_override/0 = SubResource("Mat_iron")
+
+[node name="Mailbox" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.3, 0)
+mesh = SubResource("Mesh_box")
+surface_material_override/0 = SubResource("Mat_red")
+
+[node name="LampPole" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.4, 1.2, 0)
+mesh = SubResource("Mesh_lamp_pole")
+surface_material_override/0 = SubResource("Mat_iron")
+
+[node name="Bulb" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.4, 2.5, 0)
+cast_shadow = 0
+mesh = SubResource("Mesh_bulb")
+surface_material_override/0 = SubResource("Mat_bulb")
+
+[node name="Light" type="OmniLight3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.4, 2.5, 0)
+light_color = Color(1, 0.75, 0.45, 1)
+light_energy = 1.2
+omni_range = 4.0
+
+[node name="Shadow" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.3, 0.03, 0)
+cast_shadow = 0
+mesh = SubResource("Mesh_shadow")
+surface_material_override/0 = SubResource("Mat_shadow")
+
+[node name="Label3D" type="Label3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.1, 0)
+billboard = 1
+text = "Shadow (points toward the light)"
+font_size = 32
+outline_size = 8
+
+[node name="DreamError" type="Node" parent="."]
+script = ExtResource("1_error")

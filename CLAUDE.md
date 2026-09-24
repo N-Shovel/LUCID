@@ -61,6 +61,24 @@ res://
 - **Dialogue:** `DialogueManager.start(id)` is blocking (player stops, E/Click/Space advances);
   `DialogueManager.start(id, false)` is ambient (auto-advances, for Mote's comments).
 
+## Code conventions (added in Phase 2a)
+- **More components:** `LightZone` (pool of lantern light, group `light_zone`: Drowsers can't enter
+  it), `LanternGlow` (lantern on/off), `HintMarker` (a Marker3D Mote's arrow points at while `active`).
+  Continuous Bends (`continuous = true`, e.g. `BendSpin` for clock hands) run while E is held;
+  `BendReverse` calls the parent's `reverse()`.
+- **Groups (new):** `light_zone`, `checkpoint` (the debug menu teleports to these).
+- **Cutscenes:** use the `Cutscene` helpers (`begin`, `look_at`, `say`, `wait`, `end`) with `await`.
+  Every cutscene checks `GameState.debug_skip_cutscenes` and jumps to its end result.
+- **Story flags:** `GameState.set_flag("<area id>:<beat>")`, e.g. `"1-1:opening"`. Jumping to an
+  area from the debug menu clears that area's flags so its cutscenes replay.
+- **Area scripts** own their story flow (objectives via `GameState.set_objective`, hints, triggers).
+  Reusable pieces: `story_trigger.tscn` (fires `triggered` once), `area_exit.tscn` (next area).
+- **Enemy navigation:** put the level's solid boxes under a `NavigationRegion3D` and call
+  `NavBaker.bake(region)` when the area loads (no manual baking).
+- **Tests (headless):** `tests/load_all.gd` (every script/scene loads) and one play-through test per
+  phase, e.g. `--headless --fixed-fps 60 --path . -s res://tests/phase2a_test.gd`.
+  `tests/screenshots.gd` (needs a window) renders views of the Chapter 1 areas.
+
 ## Assets
 - All assets live in `assets/` and are listed in `assets/ASSETS.md` with their license.
 - Read `assets/ASSETS.md` before using anything, and pick assets by file name.
@@ -105,8 +123,10 @@ Work **one phase at a time**. At the end of each phase:
 - **Phase 1 — Player & core systems:** First-person controller, HUD (Lucidity, Drowsiness, Air bars),
   dialogue box and DialogueManager reading JSON, interaction raycast, checkpoint and respawn,
   a small test room showing every system.
-- **Phase 2 — Chapter 1: The Drifting Town:** Areas 1-1 to 1-3, Drowsers, the Lamplighter boss
-  (3 phases), cutscenes as simple camera moves plus dialogue, Anchor 1 and Dawnbreak.
+- **Phase 2 — Chapter 1: The Drifting Town** (split in two):
+  - **2a:** Areas 1-1 to 1-3, Drowsers, cutscenes as simple camera moves plus dialogue
+    (opening, Lamplighter sighting), light puzzle, gears, pendulums, clock-face time puzzle.
+  - **2b:** the Lamplighter boss (3 phases), closing cutscene, Anchor 1 and Dawnbreak.
 - **Phase 3 — Chapter 2: The Endless Hallway:** Loop system, Echoes, Stairwell of Grades,
   the Examiner (including the Mara-Echo and the Yes/No trap), Anchor 2 and Echo Call.
 - **Phase 4 — Chapter 3: The Drowned House:** Swimming and Air, comfort zones, memory rooms,
