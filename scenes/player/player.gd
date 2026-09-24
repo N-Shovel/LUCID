@@ -1,0 +1,266 @@
+extends CharacterBody3D
+## First-person player: walking, sprinting, crouching, jumping, swimming, mouse look,
+## Pulse, and "falling asleep deeper" (respawning at the last checkpoint).
+##
+## The player's origin is at its FEET. Other scenes find the player through the
+## "player" group rather than a direct reference.
+
+## Drowsiness filled up: the HUD fades to black.
+signal fell_asleep
+## Back at the checkpoint: the HUD fades back in.
+signal respawned
+
+@export_group("Movement")
+@export var walk_speed := 4.5
+@export var sprint_speed := 7.0
+@export var crouch_speed := 2.2
+@export var jump_velocity := 5.5
+## Multiplies the project's gravity. Above 1 feels less floaty.
+@export var gravity_scale := 1.8
+## How quickly you reach full speed on the ground (higher = snappier).
+@export var ground_acceleration := 12.0
+## Steering while in the air (lower = more committed jumps).
+@export var air_acceleration := 3.0
+## Seconds after walking off a ledge during which a jump still works.
+@export var coyote_time := 0.12
+## Seconds a jump press is remembered before landing.
+@export var jump_buffer_time := 0.12
+## Falling below this height counts as falling asleep.
+@export var fall_limit := -30.0
+
+@export_group("Crouch")
+@export var stand_height := 1.8
+@export var crouch_height := 1.0
+## Distance from the top of the head down to the eyes.
+@export var eye_depth := 0.2
+
+@export_group("Swimming")
+@export var swim_speed := 3.5
+@export var swim_sprint_speed := 5.5
+## How quickly swimming speed changes (water resistance).
+@export var water_drag := 4.0
+## Upward speed when jumping out of the water at the surface.
+@export var water_exit_velocity := 8.0
+
+@export_group("Drowsiness")
+## Movement speed multiplier when Drowsiness is full.
+@export var drowsy_speed_multiplier := 0.5
+
+## Extra slow-down other systems can set (e.g. the heavy pull near the Tide Keeper).
+var speed_multiplier := 1.0
+## Set by the water volume each frame; read by the HUD.
+var head_underwater := false
+var is_swimming := false
+
+var _gravity: float = ProjectSettings.get_setting("physics/3d/default_gravity")
+var _coyote_left := 0.0
+var _jump_buffer_left := 0.0
+var _crouching := false
+var _asleep := false
+var _water_volumes: Array[Area3D] = []
+
+@onready var head: Node3D = $Head
+@onready var camera: Camera3D = $Head/Camera3D
+@onready var aim: RayCast3D = $Head/Camera3D/AimRay
+@onready var collision_shape: CollisionShape3D = $CollisionShape3D
+@onready var lucidity: Lucidity = $Lucidity
+@onready var drowsiness: Drowsiness = $Drowsiness
+@onready var air: Air = $Air
+@onready var pulse: Pulse = $Pulse
+@onready var _capsule: CapsuleShape3D = collision_shape.shape
+@onready var _base_fov: float = camera.fov
+
+
+func _ready() -> void:
+	add_to_group("player")
+	Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
+	# Each shape resource is shared between copies of a scene; make ours unique
+	# so crouching doesn't resize some other player's capsule.
+	_capsule = _capsule.duplicate()
+	collision_shape.shape = _capsule
+	_set_body_height(stand_height)
+	drowsiness.filled.connect(fall_asleep)
+	# Wherever the area starts you is the first checkpoint.
+	GameState.set_checkpoint(global_position, rotation.y)
+
+
+## False while dialogue, a respawn, or (later) a cutscene has control.
+func can_act() -> bool:
+	return not _asleep and not DialogueManager.is_blocking()
+
+
+func _unhandled_input(event: InputEvent) -> void:
+	# Mouse look: turn the whole body left/right, tilt only the head up/down.
+	if event is InputEventMouseMotion and Input.mouse_mode == Input.MOUSE_MODE_CAPTURED and not _asleep:
+		rotate_y(-event.relative.x * GameState.mouse_sensitivity)
+		head.rotate_x(-event.relative.y * GameState.mouse_sensitivity)
+		head.rotation.x = clampf(head.rotation.x, deg_to_rad(-89.0), deg_to_rad(89.0))
+	# Clicking back into the window after alt-tab re-captures the mouse.
+	elif event is InputEventMouseButton and event.pressed and Input.mouse_mode != Input.MOUSE_MODE_CAPTURED:
+		Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
+		get_viewport().set_input_as_handled()
+	elif event.is_action_pressed("pulse") and can_act():
+		if pulse.try_pulse():
+			_fov_kick()
+
+
+func _physics_process(delta: float) -> void:
+	_update_water_state()
+	if is_swimming:
+		_swim(delta)
+	else:
+		_walk(delta)
+	move_and_slide()
+	_update_crouch(delta)
+	if global_position.y < fall_limit:
+		fall_asleep()
+
+
+# --- Walking -----------------------------------------------------------------
+
+func _walk(delta: float) -> void:
+	if is_on_floor():
+		_coyote_left = coyote_time
+	else:
+		_coyote_left -= delta
+		velocity.y -= _gravity * gravity_scale * delta
+
+	_jump_buffer_left -= delta
+	if Input.is_action_just_pressed("jump") and can_act():
+		_jump_buffer_left = jump_buffer_time
+	if _jump_buffer_left > 0.0 and _coyote_left > 0.0 and not _crouching:
+		velocity.y = jump_velocity
+		_jump_buffer_left = 0.0
+		_coyote_left = 0.0
+
+	var input := _move_input()
+	# transform.basis turns "forward on the keyboard" into "forward where I'm facing".
+	var direction := (transform.basis * Vector3(input.x, 0.0, input.y)).normalized()
+	var target := direction * _current_speed(input)
+	var accel := ground_acceleration if is_on_floor() else air_acceleration
+	# exp() makes the smoothing the same at any frame rate.
+	var blend := 1.0 - exp(-accel * delta)
+	velocity.x = lerpf(velocity.x, target.x, blend)
+	velocity.z = lerpf(velocity.z, target.z, blend)
+
+
+func _move_input() -> Vector2:
+	if not can_act():
+		return Vector2.ZERO
+	return Input.get_vector("move_left", "move_right", "move_forward", "move_back")
+
+
+func _current_speed(input: Vector2) -> float:
+	var speed := walk_speed
+	if _crouching:
+		speed = crouch_speed
+	elif Input.is_action_pressed("sprint") and input.y < 0.0:
+		speed = sprint_speed
+	return speed * _drowsy_multiplier() * speed_multiplier
+
+
+## Heavier legs as Drowsiness rises (barely noticeable at first, strong near full).
+func _drowsy_multiplier() -> float:
+	return lerpf(1.0, drowsy_speed_multiplier, pow(drowsiness.ratio(), 1.5))
+
+
+# --- Crouching ---------------------------------------------------------------
+
+func _update_crouch(delta: float) -> void:
+	var wants_crouch := Input.is_action_pressed("crouch") and can_act() and not is_swimming
+	if wants_crouch:
+		_crouching = true
+	elif _crouching and _can_stand_up():
+		_crouching = false
+	var target_height := crouch_height if _crouching else stand_height
+	_set_body_height(move_toward(_capsule.height, target_height, 6.0 * delta))
+
+
+func _can_stand_up() -> bool:
+	# Would moving up by the missing height hit a ceiling?
+	var missing := stand_height - _capsule.height
+	return not test_move(global_transform, Vector3.UP * missing)
+
+
+func _set_body_height(height: float) -> void:
+	_capsule.height = height
+	collision_shape.position.y = height / 2.0
+	head.position.y = height - eye_depth
+
+
+# --- Swimming ----------------------------------------------------------------
+
+## Water volumes call these when the player enters/leaves them.
+func enter_water(volume: Area3D) -> void:
+	if not volume in _water_volumes:
+		_water_volumes.append(volume)
+
+
+func exit_water(volume: Area3D) -> void:
+	_water_volumes.erase(volume)
+
+
+func _update_water_state() -> void:
+	var surface := -INF
+	for volume in _water_volumes:
+		surface = maxf(surface, volume.get_surface_y())
+	var chest_y := global_position.y + 1.2
+	is_swimming = chest_y < surface
+	head_underwater = camera.global_position.y < surface
+	air.underwater = head_underwater
+
+
+func _swim(delta: float) -> void:
+	var input := _move_input()
+	# Swim toward where the camera looks (so looking down + W dives).
+	var direction := camera.global_basis * Vector3(input.x, 0.0, input.y)
+	if can_act():
+		direction += Vector3.UP * Input.get_axis("crouch", "jump")
+	direction = direction.limit_length(1.0)
+	var speed := swim_sprint_speed if Input.is_action_pressed("sprint") else swim_speed
+	var target := direction * speed * _drowsy_multiplier() * speed_multiplier
+	velocity = velocity.lerp(target, 1.0 - exp(-water_drag * delta))
+
+	var surface := -INF
+	for volume in _water_volumes:
+		surface = maxf(surface, volume.get_surface_y())
+	var head_near_surface := camera.global_position.y > surface - 0.4
+	if head_near_surface and Input.is_action_just_pressed("jump") and can_act():
+		# Jump out of the water onto a ledge.
+		velocity.y = water_exit_velocity
+	elif camera.global_position.y > surface + 0.25 and velocity.y > 0.0:
+		# Float at the surface instead of bouncing in and out of the water.
+		velocity.y = 0.0
+
+
+## Called by Warm Memory bubbles.
+func refill_air(amount: float) -> void:
+	air.add(amount)
+
+
+# --- Falling asleep and respawning ---------------------------------------------
+
+func fall_asleep() -> void:
+	if _asleep:
+		return
+	_asleep = true
+	velocity = Vector3.ZERO
+	fell_asleep.emit()
+	# Wait for the HUD's fade to black, then move back to the checkpoint.
+	await get_tree().create_timer(1.6).timeout
+	global_position = GameState.checkpoint_position
+	rotation.y = GameState.checkpoint_yaw
+	head.rotation.x = 0.0
+	velocity = Vector3.ZERO
+	drowsiness.value = 0.0
+	air.value = air.max_value
+	await get_tree().create_timer(0.4).timeout
+	_asleep = false
+	respawned.emit()
+
+
+## A quick widen-and-return of the view so Pulse feels like a push.
+func _fov_kick() -> void:
+	var tween := create_tween()
+	tween.tween_property(camera, "fov", _base_fov + 6.0, 0.06)
+	tween.tween_property(camera, "fov", _base_fov, 0.25)

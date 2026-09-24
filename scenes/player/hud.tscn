@@ -1,0 +1,303 @@
+[gd_scene load_steps=16 format=3]
+
+[ext_resource type="Script" path="res://scenes/player/hud.gd" id="1_hud"]
+[ext_resource type="Shader" path="res://scenes/player/shaders/drowsy.gdshader" id="2_drowsy"]
+[ext_resource type="Shader" path="res://scenes/player/shaders/ripple.gdshader" id="3_ripple"]
+[ext_resource type="Script" path="res://scenes/player/crosshair.gd" id="4_cross"]
+[ext_resource type="Script" path="res://scenes/player/hint_arrow.gd" id="5_hint"]
+
+[sub_resource type="ShaderMaterial" id="Mat_drowsy"]
+shader = ExtResource("2_drowsy")
+shader_parameter/strength = 0.0
+shader_parameter/tint = Color(0.1, 0.04, 0.16, 1)
+
+[sub_resource type="ShaderMaterial" id="Mat_ripple"]
+shader = ExtResource("3_ripple")
+shader_parameter/progress = 0.0
+shader_parameter/amplitude = 0.015
+
+[sub_resource type="StyleBoxFlat" id="Style_bar_bg"]
+bg_color = Color(0.05, 0.03, 0.08, 0.7)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(1, 1, 1, 0.25)
+corner_radius_top_left = 6
+corner_radius_top_right = 6
+corner_radius_bottom_right = 6
+corner_radius_bottom_left = 6
+
+[sub_resource type="StyleBoxFlat" id="Style_lucidity"]
+bg_color = Color(0.95, 0.75, 0.35, 1)
+corner_radius_top_left = 6
+corner_radius_top_right = 6
+corner_radius_bottom_right = 6
+corner_radius_bottom_left = 6
+
+[sub_resource type="StyleBoxFlat" id="Style_drowsiness"]
+bg_color = Color(0.6, 0.4, 0.88, 1)
+corner_radius_top_left = 6
+corner_radius_top_right = 6
+corner_radius_bottom_right = 6
+corner_radius_bottom_left = 6
+
+[sub_resource type="StyleBoxFlat" id="Style_air"]
+bg_color = Color(0.45, 0.82, 0.95, 1)
+corner_radius_top_left = 6
+corner_radius_top_right = 6
+corner_radius_bottom_right = 6
+corner_radius_bottom_left = 6
+
+[sub_resource type="StyleBoxFlat" id="Style_fragment"]
+bg_color = Color(0.07, 0.04, 0.11, 0.85)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+border_color = Color(0.98, 0.93, 0.78, 0.6)
+corner_radius_top_left = 10
+corner_radius_top_right = 10
+corner_radius_bottom_right = 10
+corner_radius_bottom_left = 10
+content_margin_left = 24.0
+content_margin_top = 16.0
+content_margin_right = 24.0
+content_margin_bottom = 16.0
+
+[sub_resource type="LabelSettings" id="Label_shadowed"]
+font_size = 24
+outline_size = 6
+outline_color = Color(0, 0, 0, 0.75)
+
+[sub_resource type="LabelSettings" id="Label_bar"]
+font_size = 20
+outline_size = 5
+outline_color = Color(0, 0, 0, 0.75)
+
+[node name="HUD" type="CanvasLayer"]
+layer = 10
+script = ExtResource("1_hud")
+
+[node name="DrowsyEffect" type="ColorRect" parent="."]
+unique_name_in_owner = true
+material = SubResource("Mat_drowsy")
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+
+[node name="UnderwaterTint" type="ColorRect" parent="."]
+unique_name_in_owner = true
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+color = Color(0.1, 0.35, 0.5, 0.3)
+
+[node name="BackBufferCopy" type="BackBufferCopy" parent="."]
+copy_mode = 2
+
+[node name="Ripple" type="ColorRect" parent="."]
+unique_name_in_owner = true
+material = SubResource("Mat_ripple")
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+
+[node name="HintArrow" type="Control" parent="."]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+script = ExtResource("5_hint")
+
+[node name="Crosshair" type="Control" parent="."]
+unique_name_in_owner = true
+layout_mode = 3
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -32.0
+offset_top = -32.0
+offset_right = 32.0
+offset_bottom = 32.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+script = ExtResource("4_cross")
+
+[node name="PromptLabel" type="Label" parent="."]
+unique_name_in_owner = true
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -600.0
+offset_top = 48.0
+offset_right = 600.0
+offset_bottom = 88.0
+grow_horizontal = 2
+grow_vertical = 2
+label_settings = SubResource("Label_shadowed")
+horizontal_alignment = 1
+
+[node name="Bars" type="VBoxContainer" parent="."]
+anchors_preset = 2
+anchor_top = 1.0
+anchor_bottom = 1.0
+offset_left = 32.0
+offset_top = -150.0
+offset_right = 492.0
+offset_bottom = -32.0
+grow_vertical = 0
+mouse_filter = 2
+theme_override_constants/separation = 10
+alignment = 2
+
+[node name="LucidityRow" type="HBoxContainer" parent="Bars"]
+layout_mode = 2
+mouse_filter = 2
+
+[node name="Label" type="Label" parent="Bars/LucidityRow"]
+custom_minimum_size = Vector2(150, 0)
+layout_mode = 2
+text = "Lucidity"
+label_settings = SubResource("Label_bar")
+
+[node name="LucidityBar" type="ProgressBar" parent="Bars/LucidityRow"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(300, 20)
+layout_mode = 2
+size_flags_vertical = 4
+mouse_filter = 2
+theme_override_styles/background = SubResource("Style_bar_bg")
+theme_override_styles/fill = SubResource("Style_lucidity")
+show_percentage = false
+
+[node name="DrowsinessRow" type="HBoxContainer" parent="Bars"]
+layout_mode = 2
+mouse_filter = 2
+
+[node name="Label" type="Label" parent="Bars/DrowsinessRow"]
+custom_minimum_size = Vector2(150, 0)
+layout_mode = 2
+text = "Drowsiness"
+label_settings = SubResource("Label_bar")
+
+[node name="DrowsinessBar" type="ProgressBar" parent="Bars/DrowsinessRow"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(300, 20)
+layout_mode = 2
+size_flags_vertical = 4
+mouse_filter = 2
+theme_override_styles/background = SubResource("Style_bar_bg")
+theme_override_styles/fill = SubResource("Style_drowsiness")
+show_percentage = false
+
+[node name="AirRow" type="HBoxContainer" parent="Bars"]
+unique_name_in_owner = true
+layout_mode = 2
+mouse_filter = 2
+
+[node name="Label" type="Label" parent="Bars/AirRow"]
+custom_minimum_size = Vector2(150, 0)
+layout_mode = 2
+text = "Air"
+label_settings = SubResource("Label_bar")
+
+[node name="AirBar" type="ProgressBar" parent="Bars/AirRow"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(300, 20)
+layout_mode = 2
+size_flags_vertical = 4
+mouse_filter = 2
+theme_override_styles/background = SubResource("Style_bar_bg")
+theme_override_styles/fill = SubResource("Style_air")
+show_percentage = false
+
+[node name="MessageLabel" type="Label" parent="."]
+unique_name_in_owner = true
+anchors_preset = 5
+anchor_left = 0.5
+anchor_right = 0.5
+offset_left = -500.0
+offset_top = 110.0
+offset_right = 500.0
+offset_bottom = 150.0
+grow_horizontal = 2
+label_settings = SubResource("Label_shadowed")
+horizontal_alignment = 1
+
+[node name="FragmentPanel" type="PanelContainer" parent="."]
+unique_name_in_owner = true
+anchors_preset = 5
+anchor_left = 0.5
+anchor_right = 0.5
+offset_left = -450.0
+offset_top = 170.0
+offset_right = 450.0
+offset_bottom = 290.0
+grow_horizontal = 2
+mouse_filter = 2
+theme_override_styles/panel = SubResource("Style_fragment")
+
+[node name="Column" type="VBoxContainer" parent="FragmentPanel"]
+layout_mode = 2
+mouse_filter = 2
+
+[node name="FragmentTitle" type="Label" parent="FragmentPanel/Column"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_colors/font_color = Color(0.98, 0.93, 0.78, 1)
+theme_override_font_sizes/font_size = 26
+horizontal_alignment = 1
+
+[node name="FragmentText" type="Label" parent="FragmentPanel/Column"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(840, 0)
+layout_mode = 2
+theme_override_font_sizes/font_size = 24
+horizontal_alignment = 1
+autowrap_mode = 3
+
+[node name="Fade" type="ColorRect" parent="."]
+unique_name_in_owner = true
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+color = Color(0, 0, 0, 0)
+
+[node name="FadeLabel" type="Label" parent="."]
+unique_name_in_owner = true
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -500.0
+offset_top = -30.0
+offset_right = 500.0
+offset_bottom = 30.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_colors/font_color = Color(0.82, 0.76, 0.9, 1)
+theme_override_font_sizes/font_size = 36
+text = "You fell asleep deeper..."
+horizontal_alignment = 1

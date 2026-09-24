@@ -1,0 +1,32 @@
+{
+	"_comment": "Dialogue for the Phase 1 test room only (not part of the story).",
+	"conversations": {
+		"test_mote_welcome": [
+			{ "speaker": "MOTE", "text": "Welcome to the test room. Everything here is pretend. Well, more pretend than usual." },
+			{ "speaker": "MOTE", "text": "Things that feel wrong are dream errors. Keep your eyes on one and the dream loosens." }
+		],
+		"test_noticed_clock": [
+			{ "speaker": "MOTE", "text": "Thirteen hours. See? Wrong." }
+		],
+		"test_noticed_fountain": [
+			{ "speaker": "MOTE", "text": "Water doesn't fall up. Usually." }
+		],
+		"test_noticed_sign": [
+			{ "speaker": "MOTE", "text": "Words that won't sit still. Classic dream." }
+		],
+		"test_baker_loop": [
+			{ "speaker": "BAKER", "text": "Almost closing time. Almost closing time." }
+		],
+		"test_baker_break": [
+			{ "speaker": "BAKER", "text": "Almost closing ti-" },
+			{ "speaker": "BAKER", "text": "You're not from here. Nobody's supposed to leave." },
+			{ "speaker": "BAKER", "text": "Almost closing time." }
+		],
+		"test_lantern_look": [
+			{ "speaker": "MOTE", "text": "A lantern. Hold E and you could move it, if you've got the Lucidity." }
+		],
+		"test_bubble_memory": [
+			{ "speaker": "MARA", "text": "Pedal, Ren! I've got you. I'm not letting go." }
+		]
+	}
+}

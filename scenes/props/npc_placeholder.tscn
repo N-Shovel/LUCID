@@ -1,0 +1,48 @@
+[gd_scene load_steps=7 format=3]
+
+[ext_resource type="Script" path="res://scenes/props/npc_placeholder.gd" id="1_npc"]
+[ext_resource type="Script" path="res://scripts/systems/interactable.gd" id="2_inter"]
+
+[sub_resource type="CapsuleShape3D" id="Shape_npc"]
+radius = 0.4
+height = 1.7
+
+[sub_resource type="CapsuleMesh" id="Mesh_npc"]
+radius = 0.4
+height = 1.7
+
+[sub_resource type="BoxMesh" id="Mesh_nose"]
+size = Vector3(0.12, 0.12, 0.2)
+
+[sub_resource type="StandardMaterial3D" id="Mat_nose"]
+albedo_color = Color(0.15, 0.1, 0.2, 1)
+
+; PLACEHOLDER character. Faces -Z (the little box "nose" shows which way).
+[node name="NPC" type="StaticBody3D"]
+collision_layer = 8
+collision_mask = 0
+script = ExtResource("1_npc")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.85, 0)
+shape = SubResource("Shape_npc")
+
+[node name="Body" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.85, 0)
+mesh = SubResource("Mesh_npc")
+
+[node name="Nose" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.45, -0.42)
+mesh = SubResource("Mesh_nose")
+surface_material_override/0 = SubResource("Mat_nose")
+
+[node name="Label3D" type="Label3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.05, 0)
+billboard = 1
+text = "NPC"
+font_size = 40
+outline_size = 8
+
+[node name="Interactable" type="Node" parent="."]
+script = ExtResource("2_inter")
+prompt = "Talk"

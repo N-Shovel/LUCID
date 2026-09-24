@@ -73,6 +73,39 @@ unique_name_in_owner = true
 layout_mode = 2
 columns = 3
 
+[node name="PlayerHeader" type="Label" parent="Panel/Margin/Column"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.6, 0.55, 0.7, 1)
+text = "Player (only when a player is in the scene)"
+
+[node name="PlayerTools" type="GridContainer" parent="Panel/Margin/Column"]
+unique_name_in_owner = true
+layout_mode = 2
+columns = 2
+
+[node name="FillLucidityButton" type="Button" parent="Panel/Margin/Column/PlayerTools"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+text = "Fill Lucidity"
+
+[node name="ClearDrowsinessButton" type="Button" parent="Panel/Margin/Column/PlayerTools"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+text = "Clear Drowsiness"
+
+[node name="FillDrowsinessButton" type="Button" parent="Panel/Margin/Column/PlayerTools"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+text = "Fall asleep (test respawn)"
+
+[node name="InvincibleCheck" type="CheckBox" parent="Panel/Margin/Column/PlayerTools"]
+unique_name_in_owner = true
+layout_mode = 2
+text = "No Drowsiness / Air loss"
+
 [node name="Buttons" type="HBoxContainer" parent="Panel/Margin/Column"]
 layout_mode = 2
 theme_override_constants/separation = 12

@@ -1,0 +1,67 @@
+[gd_scene load_steps=6 format=3]
+
+[ext_resource type="Script" path="res://scenes/player/mote.gd" id="1_mote"]
+
+; PLACEHOLDER Mote: folded-paper look made of prisms. Swap the meshes for a real
+; paper-fox model later; mote.gd doesn't care what the meshes are.
+[sub_resource type="StandardMaterial3D" id="Mat_paper"]
+transparency = 1
+depth_draw_mode = 1
+albedo_color = Color(0.96, 0.94, 0.86, 1)
+roughness = 0.9
+
+[sub_resource type="StandardMaterial3D" id="Mat_ink"]
+transparency = 1
+depth_draw_mode = 1
+albedo_color = Color(0.15, 0.12, 0.2, 1)
+
+[sub_resource type="PrismMesh" id="Mesh_prism"]
+material = SubResource("Mat_paper")
+size = Vector3(1, 1, 1)
+
+[sub_resource type="BoxMesh" id="Mesh_eye"]
+material = SubResource("Mat_ink")
+size = Vector3(0.045, 0.05, 0.02)
+
+[node name="Mote" type="Node3D"]
+script = ExtResource("1_mote")
+
+[node name="Body" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.22, 0, 0, 0, 0.18, 0, 0, 0, 0.36, 0, 0, 0)
+cast_shadow = 0
+mesh = SubResource("Mesh_prism")
+
+[node name="Head" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.2, 0, 0, 0, 0.16, 0, 0, 0, 0.16, 0, 0.1, -0.2)
+cast_shadow = 0
+mesh = SubResource("Mesh_prism")
+
+[node name="EarLeft" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.07, 0, 0, 0, 0.1, 0, 0, 0, 0.04, -0.06, 0.22, -0.2)
+cast_shadow = 0
+mesh = SubResource("Mesh_prism")
+
+[node name="EarRight" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.07, 0, 0, 0, 0.1, 0, 0, 0, 0.04, 0.06, 0.22, -0.2)
+cast_shadow = 0
+mesh = SubResource("Mesh_prism")
+
+[node name="Snout" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.08, 0, 0, 0, 0, 0.08, 0, -0.08, 0, 0, 0.07, -0.33)
+cast_shadow = 0
+mesh = SubResource("Mesh_prism")
+
+[node name="Tail" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.1, 0, 0, 0, 0.1, -0.12, 0, 0.1, 0.12, 0, 0.1, 0.22)
+cast_shadow = 0
+mesh = SubResource("Mesh_prism")
+
+[node name="EyeLeft" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.05, 0.13, -0.285)
+cast_shadow = 0
+mesh = SubResource("Mesh_eye")
+
+[node name="EyeRight" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.05, 0.13, -0.285)
+cast_shadow = 0
+mesh = SubResource("Mesh_eye")

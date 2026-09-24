@@ -9,8 +9,11 @@ signal area_changed(area_id: String)
 signal ability_changed(ability: String, enabled: bool)
 signal fragment_collected(fragment_id: int)
 signal checkpoint_set(area_id: String, position: Vector3)
+## Short on-screen notices ("Checkpoint", "Not enough Lucidity"). The HUD shows them.
+signal message(text: String)
 
 const AREAS_PATH := "res://data/areas.json"
+const FRAGMENTS_PATH := "res://data/fragments.json"
 const MAIN_MENU_SCENE := "res://scenes/ui/main_menu.tscn"
 ## Used for any area whose "scene" is still empty in areas.json.
 const PLACEHOLDER_AREA_SCENE := "res://scenes/chapters/placeholder_area.tscn"
@@ -31,13 +34,28 @@ var masks_broken: Array[String] = []
 ## Where the player respawns after "falling asleep deeper".
 var checkpoint_area: String = ""
 var checkpoint_position: Vector3 = Vector3.ZERO
+## Which way the player faces after respawning (rotation around the Y axis, radians).
+var checkpoint_yaw: float = 0.0
+
+## How visible Mote's HUD help is (hint arrow, enemy warnings). 1 = normal.
+## Lowered in Ch. 3 after Mote's confession.
+var mote_hud_strength: float = 1.0
+
+# Settings (a settings screen edits these in Phase 6).
+var mouse_sensitivity: float = 0.0025
+
+## Debug menu cheat: Drowsiness and Air never go against you.
+var debug_invincible := false
 
 ## Loaded from areas.json: an Array of chapter Dictionaries.
 var chapters: Array = []
+## Loaded from fragments.json: fragment id -> fragment Dictionary.
+var fragments: Dictionary = {}
 
 
 func _ready() -> void:
 	_load_areas()
+	_load_fragments()
 	reset()
 
 
@@ -52,6 +70,8 @@ func reset() -> void:
 	masks_broken.clear()
 	checkpoint_area = ""
 	checkpoint_position = Vector3.ZERO
+	checkpoint_yaw = 0.0
+	mote_hud_strength = 1.0
 
 
 func new_game() -> void:
@@ -71,6 +91,15 @@ func _load_areas() -> void:
 		push_error("GameState: %s is not valid JSON" % AREAS_PATH)
 		return
 	chapters = data["chapters"]
+
+
+func _load_fragments() -> void:
+	var data = JSON.parse_string(FileAccess.get_file_as_string(FRAGMENTS_PATH))
+	if data == null or not data.has("fragments"):
+		push_error("GameState: %s is not valid JSON" % FRAGMENTS_PATH)
+		return
+	for fragment in data["fragments"]:
+		fragments[int(fragment["id"])] = fragment
 
 
 ## Returns the area Dictionary for an id like "1-2" (plus its chapter number),
@@ -140,7 +169,17 @@ func collect_fragment(fragment_id: int) -> void:
 	fragment_collected.emit(fragment_id)
 
 
-func set_checkpoint(position: Vector3) -> void:
+## The fragment's data from fragments.json (title, text, ...), or {} if unknown.
+func get_fragment(fragment_id: int) -> Dictionary:
+	return fragments.get(fragment_id, {})
+
+
+func set_checkpoint(position: Vector3, yaw: float = 0.0) -> void:
 	checkpoint_area = current_area
 	checkpoint_position = position
+	checkpoint_yaw = yaw
 	checkpoint_set.emit(checkpoint_area, position)
+
+
+func show_message(text: String) -> void:
+	message.emit(text)

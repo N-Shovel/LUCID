@@ -1,0 +1,41 @@
+[gd_scene load_steps=5 format=3]
+
+[ext_resource type="Script" path="res://scenes/enemies/test_dummy.gd" id="1_dummy"]
+[ext_resource type="Script" path="res://scripts/systems/bend_freeze.gd" id="2_freeze"]
+
+[sub_resource type="CapsuleShape3D" id="Shape_dummy"]
+radius = 0.5
+height = 1.6
+
+[sub_resource type="CapsuleMesh" id="Mesh_dummy"]
+radius = 0.55
+height = 1.5
+
+; PLACEHOLDER Drowser stand-in (test room only).
+; Layer 3 ("enemy" = 4), collides with the world (1).
+[node name="TestDummy" type="CharacterBody3D"]
+collision_layer = 4
+collision_mask = 1
+script = ExtResource("1_dummy")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.8, 0)
+shape = SubResource("Shape_dummy")
+
+[node name="Body" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.75, 0)
+mesh = SubResource("Mesh_dummy")
+
+[node name="Label3D" type="Label3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.9, 0)
+billboard = 1
+text = "Drowser (test dummy)"
+font_size = 36
+outline_size = 8
+
+[node name="Freeze" type="Node" parent="."]
+script = ExtResource("2_freeze")
+lucidity_cost = 15.0
+bend_time = 0.4
+one_shot = false
+prompt = "Freeze"

@@ -1,0 +1,24 @@
+[gd_scene load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://scenes/props/water_volume.gd" id="1_water"]
+
+; PLACEHOLDER water surface: translucent blue, visible from above and below.
+[sub_resource type="StandardMaterial3D" id="Mat_water"]
+transparency = 1
+cull_mode = 2
+albedo_color = Color(0.25, 0.55, 0.75, 0.55)
+metallic_specular = 0.8
+roughness = 0.1
+
+; Layer 5 ("water" = 16), watches layer 2 ("player").
+[node name="WaterVolume" type="Area3D"]
+collision_layer = 16
+collision_mask = 2
+monitorable = false
+script = ExtResource("1_water")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="."]
+
+[node name="Surface" type="MeshInstance3D" parent="."]
+cast_shadow = 0
+material_override = SubResource("Mat_water")

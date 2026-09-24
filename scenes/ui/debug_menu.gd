@@ -12,6 +12,8 @@ extends CanvasLayer
 @onready var auto_abilities_check: CheckBox = %AutoAbilitiesCheck
 @onready var main_menu_button: Button = %MainMenuButton
 @onready var close_button: Button = %CloseButton
+@onready var player_tools: GridContainer = %PlayerTools
+@onready var invincible_check: CheckBox = %InvincibleCheck
 
 ## ability name -> its CheckBox, so we can keep them in sync with GameState.
 var _ability_checks: Dictionary = {}
@@ -29,6 +31,12 @@ func _ready() -> void:
 	GameState.ability_changed.connect(_on_ability_changed)
 	main_menu_button.pressed.connect(_on_main_menu_pressed)
 	close_button.pressed.connect(close)
+	%FillLucidityButton.pressed.connect(func(): _with_player(func(p): p.lucidity.value = p.lucidity.max_value))
+	%ClearDrowsinessButton.pressed.connect(func(): _with_player(func(p): p.drowsiness.value = 0.0))
+	%FillDrowsinessButton.pressed.connect(func():
+		close()
+		_with_player(func(p): p.fall_asleep()))
+	invincible_check.toggled.connect(func(on: bool): GameState.debug_invincible = on)
 
 
 # _input (not _unhandled_input) so F1 works even while a button has focus.
@@ -51,6 +59,10 @@ func open() -> void:
 	get_tree().paused = true
 	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
 	panel.visible = true
+	# Player tools only make sense when there's a player to act on.
+	for button in player_tools.get_children():
+		button.disabled = _get_player() == null
+	invincible_check.set_pressed_no_signal(GameState.debug_invincible)
 
 
 func close() -> void:
@@ -97,6 +109,17 @@ func _on_main_menu_pressed() -> void:
 	_was_paused = false
 	close()
 	GameState.go_to_main_menu()
+
+
+func _get_player() -> Node:
+	return get_tree().get_first_node_in_group("player")
+
+
+## Run `action` on the player, if there is one in the current scene.
+func _with_player(action: Callable) -> void:
+	var player := _get_player()
+	if player:
+		action.call(player)
 
 
 func _on_ability_changed(ability: String, enabled: bool) -> void:

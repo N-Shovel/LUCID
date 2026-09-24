@@ -2,6 +2,13 @@
 	"_comment": "Registry of every playable area. GameState loads this; the F1 debug menu lists it. When an area gets built, fill in its 'scene' path. An empty 'scene' loads the placeholder area scene. 'phase' is the build phase that creates it.",
 	"chapters": [
 		{
+			"number": 0,
+			"title": "Development",
+			"areas": [
+				{ "id": "0-test", "name": "Test Room (every core system)", "scene": "res://scenes/chapters/test_room/test_room.tscn", "phase": 1 }
+			]
+		},
+		{
 			"number": 1,
 			"title": "The Drifting Town",
 			"areas": [

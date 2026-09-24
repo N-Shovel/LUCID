@@ -1,0 +1,45 @@
+[gd_scene load_steps=5 format=3]
+
+[ext_resource type="Script" path="res://scenes/props/memory_bubble.gd" id="1_bubble"]
+
+[sub_resource type="SphereShape3D" id="Shape_bubble"]
+radius = 0.7
+
+[sub_resource type="StandardMaterial3D" id="Mat_bubble"]
+transparency = 1
+albedo_color = Color(1, 0.75, 0.4, 0.6)
+emission_enabled = true
+emission = Color(1, 0.65, 0.3, 1)
+emission_energy_multiplier = 1.5
+rim_enabled = true
+
+[sub_resource type="SphereMesh" id="Mesh_bubble"]
+material = SubResource("Mat_bubble")
+radius = 0.4
+height = 0.8
+
+; Trigger layer 7 (64), watches the player (2).
+[node name="MemoryBubble" type="Area3D"]
+collision_layer = 64
+collision_mask = 2
+monitorable = false
+script = ExtResource("1_bubble")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="."]
+shape = SubResource("Shape_bubble")
+
+[node name="Orb" type="MeshInstance3D" parent="."]
+cast_shadow = 0
+mesh = SubResource("Mesh_bubble")
+
+[node name="Light" type="OmniLight3D" parent="."]
+light_color = Color(1, 0.7, 0.4, 1)
+light_energy = 0.8
+omni_range = 3.0
+
+[node name="Label3D" type="Label3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.7, 0)
+billboard = 1
+text = "Warm Memory"
+font_size = 28
+outline_size = 6

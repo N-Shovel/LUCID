@@ -1,0 +1,77 @@
+class_name PlaceholderSounds
+## Generates simple synthesized beeps so every system has audible feedback before
+## real sound files exist. AudioManager uses these only when the real file for a
+## sound name is missing, so dropping in real files needs no code changes.
+## (AudioManager keeps the generated sounds, so each is only built once.)
+
+const MIX_RATE := 22050
+
+
+## Returns a new generated sound, or null if there's no placeholder with that name.
+static func create(sound_name: String) -> AudioStream:
+	var stream: AudioStream
+	match sound_name:
+		"chime":      stream = _tones([880.0, 1318.5], 0.9)       # noticing a dream error
+		"bend":       stream = _sweep(260.0, 820.0, 0.45)          # a Bend completes
+		"fail":       stream = _tones([164.0, 174.0], 0.25)        # can't afford / not allowed
+		"pulse":      stream = _noise_burst(0.28)                  # Pulse whoosh
+		"pickup":     stream = _tones([659.3, 987.8, 1318.5], 0.8) # memory fragment
+		"checkpoint": stream = _tones([523.3, 784.0], 0.7)
+		"bubble":     stream = _sweep(500.0, 1300.0, 0.18)         # air bubble popped
+		_:
+			return null
+	return stream
+
+
+# A few sine tones at once, fading out (a soft bell).
+static func _tones(frequencies: Array, seconds: float) -> AudioStreamWAV:
+	var count := int(seconds * MIX_RATE)
+	var samples := PackedFloat32Array()
+	samples.resize(count)
+	for i in count:
+		var t := float(i) / MIX_RATE
+		var fade := exp(-4.0 * t / seconds)
+		var s := 0.0
+		for f in frequencies:
+			s += sin(TAU * f * t)
+		samples[i] = s / frequencies.size() * fade * 0.5
+	return _to_wav(samples)
+
+
+# One tone sliding from one pitch to another.
+static func _sweep(from_hz: float, to_hz: float, seconds: float) -> AudioStreamWAV:
+	var count := int(seconds * MIX_RATE)
+	var samples := PackedFloat32Array()
+	samples.resize(count)
+	var phase := 0.0
+	for i in count:
+		var progress := float(i) / count
+		phase += TAU * lerpf(from_hz, to_hz, progress) / MIX_RATE
+		samples[i] = sin(phase) * (1.0 - progress) * 0.4
+	return _to_wav(samples)
+
+
+# Filtered noise that fades out (a whoosh).
+static func _noise_burst(seconds: float) -> AudioStreamWAV:
+	var count := int(seconds * MIX_RATE)
+	var samples := PackedFloat32Array()
+	samples.resize(count)
+	var smoothed := 0.0
+	for i in count:
+		var progress := float(i) / count
+		smoothed = lerpf(smoothed, randf_range(-1.0, 1.0), 0.15)
+		samples[i] = smoothed * sin(PI * progress) * 0.9
+	return _to_wav(samples)
+
+
+static func _to_wav(samples: PackedFloat32Array) -> AudioStreamWAV:
+	var bytes := PackedByteArray()
+	bytes.resize(samples.size() * 2)
+	for i in samples.size():
+		bytes.encode_s16(i * 2, int(clampf(samples[i], -1.0, 1.0) * 32767.0))
+	var wav := AudioStreamWAV.new()
+	wav.format = AudioStreamWAV.FORMAT_16_BITS
+	wav.mix_rate = MIX_RATE
+	wav.stereo = false
+	wav.data = bytes
+	return wav

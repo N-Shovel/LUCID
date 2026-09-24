@@ -1,0 +1,60 @@
+[gd_scene load_steps=8 format=3]
+
+[ext_resource type="Script" path="res://scenes/props/scramble_sign.gd" id="1_sign"]
+[ext_resource type="Script" path="res://scripts/systems/dream_error.gd" id="2_error"]
+
+[sub_resource type="BoxShape3D" id="Shape_sign"]
+size = Vector3(2.4, 3, 0.3)
+
+[sub_resource type="BoxMesh" id="Mesh_post"]
+size = Vector3(0.15, 2.4, 0.15)
+
+[sub_resource type="StandardMaterial3D" id="Mat_wood"]
+albedo_color = Color(0.4, 0.28, 0.2, 1)
+
+[sub_resource type="BoxMesh" id="Mesh_board"]
+size = Vector3(2.4, 0.7, 0.08)
+
+[sub_resource type="StandardMaterial3D" id="Mat_board"]
+albedo_color = Color(0.85, 0.78, 0.6, 1)
+
+; PLACEHOLDER signpost. The board faces +Z.
+[node name="ScrambleSign" type="StaticBody3D"]
+collision_layer = 8
+collision_mask = 0
+script = ExtResource("1_sign")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.5, 0)
+shape = SubResource("Shape_sign")
+
+[node name="Post" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.2, 0)
+mesh = SubResource("Mesh_post")
+surface_material_override/0 = SubResource("Mat_wood")
+
+[node name="Board" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.5, 0.1)
+mesh = SubResource("Mesh_board")
+surface_material_override/0 = SubResource("Mat_board")
+
+[node name="Label3D" type="Label3D" parent="Board"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0.05)
+modulate = Color(0.15, 0.1, 0.2, 1)
+text = "TOWN SQUARE"
+font_size = 64
+outline_size = 0
+
+[node name="VisibleOnScreenNotifier3D" type="VisibleOnScreenNotifier3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.5, 0.1)
+aabb = AABB(-1.2, -0.35, -0.1, 2.4, 0.7, 0.2)
+
+[node name="NameLabel" type="Label3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3.3, 0)
+billboard = 1
+text = "Signpost (scrambles when you look away)"
+font_size = 32
+outline_size = 8
+
+[node name="DreamError" type="Node" parent="."]
+script = ExtResource("2_error")

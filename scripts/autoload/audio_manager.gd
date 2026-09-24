@@ -36,6 +36,39 @@ func stop_music() -> void:
 	tween.tween_callback(_music_player.stop)
 
 
+## Named sounds used by game systems. When a real file is added to assets/, put its
+## path here. Until then (or if the file is missing) a synthesized placeholder plays.
+const SOUND_FILES := {
+	"chime": "res://assets/audio/sfx/chime.ogg",
+	"bend": "res://assets/audio/sfx/bend.ogg",
+	"fail": "res://assets/audio/sfx/fail.ogg",
+	"pulse": "res://assets/audio/sfx/pulse.ogg",
+	"pickup": "res://assets/audio/sfx/pickup.ogg",
+	"checkpoint": "res://assets/audio/sfx/checkpoint.ogg",
+	"bubble": "res://assets/audio/sfx/bubble.ogg",
+}
+
+
+## Placeholder sounds already generated this session (name -> AudioStream).
+var _placeholder_cache: Dictionary = {}
+
+
+## Play a sound by name, e.g. AudioManager.play_sound("chime").
+func play_sound(sound_name: String) -> void:
+	var path: String = SOUND_FILES.get(sound_name, "")
+	var stream: AudioStream = null
+	if not path.is_empty() and ResourceLoader.exists(path):
+		stream = load(path)
+	else:
+		if not _placeholder_cache.has(sound_name):
+			_placeholder_cache[sound_name] = PlaceholderSounds.create(sound_name)
+		stream = _placeholder_cache[sound_name]
+	if stream:
+		play_sfx(stream)
+	else:
+		push_warning("AudioManager: no sound named '%s'" % sound_name)
+
+
 ## Play a non-positional sound (UI clicks, the Lucidity chime).
 ## The player node deletes itself when the sound ends.
 func play_sfx(stream: AudioStream, bus: String = "SFX") -> void:

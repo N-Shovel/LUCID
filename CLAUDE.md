@@ -32,17 +32,34 @@ res://
   scenes/
     player/          # Player controller, camera, HUD
     chapters/ch1/    # One folder per chapter (ch1..ch4)
+    chapters/test_room/  # Phase 1 test room (debug only)
     bosses/
     enemies/
+    props/           # One scene per reusable prop (checkpoint, water, clock, crates...)
     ui/              # Menus, dialogue box, pause, endings
   scripts/
     autoload/        # GameState, DialogueManager, AudioManager, SaveManager
     systems/         # Lucidity, Drowsiness, Air, abilities
   data/
     dialogue/        # Dialogue as JSON, one file per chapter
+    areas.json       # Every area + its scene path (debug menu reads this)
     fragments.json   # The 7 Memory Fragments
   assets/            # Downloaded free assets (see below)
 ```
+
+## Code conventions (established in Phase 1)
+- **Components:** `DreamError`, `Interactable` and `Bendable` (and its subclasses `BendRearrange`,
+  `BendMove`, `BendFreeze`) are nodes placed as direct children of a prop. The aim ray checks the hit
+  collider and up to 3 of its parents for them. A new kind of Bend = a new script extending `Bendable`
+  that overrides `_do_bend()`.
+- **Groups:** `player`, `enemy`, `pulse_target` (has `apply_pulse(impulse)`), `mote_hint`
+  (has `get_hint_position()`), `dream_error`, `bendable`, `interactable`.
+- **Physics layers:** 1 world, 2 player, 3 enemy, 4 interactable, 5 water, 6 projectile, 7 trigger,
+  8 aim_only (the aim ray hits it, the player walks through it).
+- **Sounds:** `AudioManager.play_sound("name")`. Real file paths go in `AudioManager.SOUND_FILES`;
+  until a file exists, a synthesized placeholder beep plays.
+- **Dialogue:** `DialogueManager.start(id)` is blocking (player stops, E/Click/Space advances);
+  `DialogueManager.start(id, false)` is ambient (auto-advances, for Mote's comments).
 
 ## Assets
 - All assets live in `assets/` and are listed in `assets/ASSETS.md` with their license.
