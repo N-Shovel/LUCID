@@ -2,7 +2,8 @@ extends Node3D
 ## Mote, the paper fox, floating in the lower-right of the view.
 ## Placeholder origami fox built from simple shapes (see assets/NEEDED.md).
 ## - Bobs gently.
-## - Fades out while you're aiming at something bendable or noticeable.
+## - Fades out while you're aiming at something bendable or noticeable, and
+##   hides completely while the Dream Lens is up.
 ## - Hops when it speaks in dialogue.
 ## - Can be hidden, then appear() unfolds it (the Ch. 1 opening, where Ren meets Mote).
 ##
@@ -10,6 +11,8 @@ extends Node3D
 ## That's inside the player's collision capsule, so it can't poke into walls.
 
 @export var aim: RayCast3D
+## Mote hides while the Dream Lens is up.
+@export var lens: DreamLens
 ## How see-through Mote gets while you aim at something (0 = invisible).
 @export var faded_alpha := 0.15
 
@@ -43,8 +46,9 @@ func _process(delta: float) -> void:
 	rotation.z = sin(t * 1.3) * 0.06
 
 	_alpha = move_toward(_alpha, _target_alpha, delta * 4.0)
+	var shown := _alpha * (1.0 - lens.amount if lens else 1.0)
 	for material in _materials:
-		material.albedo_color.a = _alpha
+		material.albedo_color.a = shown
 
 
 ## Hide Mote instantly (before the Ch. 1 opening introduces it).

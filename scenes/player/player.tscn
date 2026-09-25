@@ -1,4 +1,4 @@
-[gd_scene load_steps=16 format=3]
+[gd_scene load_steps=17 format=3]
 
 [ext_resource type="Script" path="res://scenes/player/player.gd" id="1_player"]
 [ext_resource type="Script" path="res://scenes/player/aim_ray.gd" id="2_aim"]
@@ -10,6 +10,7 @@
 [ext_resource type="PackedScene" path="res://scenes/player/mote.tscn" id="8_mote"]
 [ext_resource type="PackedScene" path="res://scenes/ui/pause_menu.tscn" id="9_pause"]
 [ext_resource type="PackedScene" path="res://scenes/ui/journal.tscn" id="10_journal"]
+[ext_resource type="Script" path="res://scripts/systems/dream_lens.gd" id="11_lens"]
 
 [sub_resource type="CapsuleShape3D" id="Shape_body"]
 radius = 0.35
@@ -52,9 +53,10 @@ script = ExtResource("2_aim")
 player = NodePath("../../..")
 lucidity = NodePath("../../../Lucidity")
 
-[node name="Mote" parent="Head/Camera3D" node_paths=PackedStringArray("aim") instance=ExtResource("8_mote")]
+[node name="Mote" parent="Head/Camera3D" node_paths=PackedStringArray("aim", "lens") instance=ExtResource("8_mote")]
 transform = Transform3D(-0.02703, 0, 0.12716, 0, 0.13, 0, -0.12716, 0, -0.02703, 0.23, -0.13, -0.32)
 aim = NodePath("../AimRay")
+lens = NodePath("../../../DreamLens")
 
 [node name="BlobShadow" type="Decal" parent="."]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.6, 0)
@@ -76,6 +78,11 @@ drowsiness = NodePath("../Drowsiness")
 
 [node name="Pulse" type="Node" parent="." node_paths=PackedStringArray("camera")]
 script = ExtResource("6_pulse")
+camera = NodePath("../Head/Camera3D")
+
+[node name="DreamLens" type="Node" parent="." node_paths=PackedStringArray("player", "camera")]
+script = ExtResource("11_lens")
+player = NodePath("..")
 camera = NodePath("../Head/Camera3D")
 
 [node name="HUD" parent="." node_paths=PackedStringArray("player") instance=ExtResource("7_hud")]

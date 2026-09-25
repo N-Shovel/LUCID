@@ -62,6 +62,9 @@ res://
   `DialogueManager.start(id, false)` is ambient (auto-advances, for Mote's comments).
 
 ## Code conventions (added in Phase 2a)
+- **Dream Lens:** `DreamLens` node on the player (`player.lens`): `amount` (0..1), `is_raised()`,
+  `is_in_use()`. Things that react to it join the group `lens_reveal` and get
+  `set_lens_amount(amount)` calls (DreamError does this for lens-only errors).
 - **More components:** `LightZone` (pool of lantern light, group `light_zone`: Drowsers can't enter
   it), `LanternGlow` (lantern on/off), `HintMarker` (a Marker3D Mote's arrow points at while `active`).
   Continuous Bends (`continuous = true`, e.g. `BendSpin` for clock hands) run while E is held;
@@ -95,7 +98,8 @@ res://
 
 ## First-person adaptation of the mechanics
 - **Noticing dream errors (Lucidity):** Raycast from the camera center. Looking at an object in the
-  `dream_error` group for ~1 second marks it noticed, fills Lucidity, plays a chime and a screen ripple.
+  `dream_error` group **through the raised Dream Lens** for ~0.6 seconds marks it noticed, fills
+  Lucidity, plays a chime and a screen ripple (see "Dream Lens" under Approved adaptations).
 - **Bend:** Objects in the `bendable` group glow when aimed at. Hold `E` to spend Lucidity and trigger
   that object's bend (become stairs, rotate, freeze, open a drain, and so on). Each bendable defines its own effect.
 - **Pulse:** `Left Click`, a short-range cone that pushes enemies back.
@@ -112,7 +116,7 @@ res://
 
 ## Controls
 WASD move · Mouse look · Space jump/swim up · Ctrl crouch/swim down · Shift sprint ·
-E interact/Bend · Left Click Pulse · Q Dawnbreak · F Echo Call · Tab journal (fragments) ·
+E interact/Bend · Left Click Pulse · Right Click (hold) Dream Lens · Q Dawnbreak · F Echo Call · Tab journal (fragments) ·
 L journal (dialogue log) · Esc pause
 
 ## Build phases
@@ -131,6 +135,7 @@ Work **one phase at a time**. At the end of each phase:
 - **Phase 2 — Chapter 1: The Drifting Town** (split in two):
   - **2a:** Areas 1-1 to 1-3, Drowsers, cutscenes as simple camera moves plus dialogue
     (opening, Lamplighter sighting), light puzzle, gears, pendulums, clock-face time puzzle.
+  - **2a.5:** the Dream Lens (see Approved adaptations): lens item, 1-1 hand-over, lens-only errors.
   - **2b:** the Lamplighter boss (3 phases), closing cutscene, Anchor 1 and Dawnbreak.
 - **Phase 3 — Chapter 2: The Endless Hallway:** Loop system, Echoes, Stairwell of Grades,
   the Examiner (including the Mara-Echo and the Yes/No trap), Anchor 2 and Echo Call.
@@ -139,7 +144,7 @@ Work **one phase at a time**. At the end of each phase:
 - **Phase 5 — Chapter 4: The Throne of Sleep:** Collapsing Descent remix floors, Hall of Masks,
   the Somnarch (3 phases), the final choice, and both endings.
 - **Phase 6 — Wrap-up:** Memory Fragments journal, collect-all-7 bonus scene, save/load,
-  settings (mouse sensitivity, volume), credits screen generated from `assets/ASSETS.md`.
+  settings (mouse sensitivity, volume, Dream Lens hold/toggle via `GameState.lens_toggle`), credits screen generated from `assets/ASSETS.md`.
   Also draft the collect-all-7 letter as `data/letter_draft.txt` for my review before using it.
 
 ## Debug menu (F1)
@@ -167,6 +172,22 @@ These first-person changes to the Story Bible are approved. Follow them when bui
   or noticeable.
 - **Mote-controlled HUD:** a hint arrow and edge-of-screen enemy warnings, built in Phases 1–2, so that
   Ch. 3 (Mote's confession) has something to dim.
+
+**Dream Lens (core item, added in Phase 2a.5)**
+- Mote folds a paper lens for Ren in the 1-1 opening, right after "See that? That's wrong...".
+  It's the `lens` ability in GameState (the debug menu can toggle it).
+- **Hold Right Click** to raise it (a toggle option comes with the Phase 6 settings): the view zooms
+  a little (FOV 75 -> 55) and a folded-paper lens frame covers the screen edges.
+- Dream errors can **only** be noticed through the raised lens (~0.6 s). Without it, the aim ray
+  and crosshair ignore them.
+- **Lens-only errors** (`DreamError.lens_only`) look normal to the naked eye; through the lens they
+  shimmer and show what's wrong, and stay that way once noticed. First one: the mailbox shadow in 1-2.
+- While the lens is up: half speed, no sprint, no Pulse. **Bend still works.** Mote hides.
+- **Echoes (Ch. 2):** their "am I visible?" check uses the camera's current FOV, so raising the
+  lens narrows the view and lets Echoes creep in from the edges.
+- Later ideas already agreed: lens Lucidity errors in boss arenas (risky to use mid-fight); in the
+  Hall of Masks the lens can show fake masks, but it must **not** identify the Somnarch's real copy
+  (that stays Echo Call's job). The lens keeps working after Mote's confession.
 
 **Combat and enemies**
 - **Lamplighter Phase 2 swings:** 1-second spatial "whoosh" sound plus a glowing floor arc before each

@@ -88,11 +88,13 @@ func _test_opening_cutscene() -> void:
 	var player: Node = area.player
 	_check(player.is_in_cutscene(), "player starts in cutscene mode")
 	_check(not player.mote.visible, "Mote is hidden before it unfolds")
+	_check(not GameState.has_ability("lens"), "no Dream Lens yet at the start of the opening")
 	await _pump_dialogue(3000, func(): return GameState.has_flag("1-1:opening"))
 	await _frames(90)
 	_check(GameState.has_flag("1-1:opening"), "opening cutscene finishes")
 	_check(not player.is_in_cutscene(), "control returns to the player")
 	_check(player.mote.visible, "Mote has appeared")
+	_check(GameState.has_ability("lens"), "Mote handed over the Dream Lens")
 	_check(is_zero_approx(player.eye_offset), "Ren stood up from the bench")
 	_check(GameState.objective == "Find the dream errors (0/3)", "objective: find the dream errors (got '%s')" % GameState.objective)
 
@@ -134,6 +136,44 @@ func _test_area_1_1() -> void:
 	var area := await _load_area("1-1")
 	var player: CharacterBody3D = area.player
 	_check(not player.is_in_cutscene(), "skip-cutscenes starts the tutorial right away")
+
+	print("
+[Lens] Dream Lens")
+	var fountain_error: DreamError = area.dream_errors[1]
+	await _place(player, Vector3(0, 0, 8), 0)
+	await Cutscene.look_at(player, Vector3(0, 1.0, 2), 0.02)
+	await _frames(90)
+	_check(not player.aim.target.has("dream_error") and not fountain_error.is_noticed, "without the lens, staring at the fountain does nothing")
+	Input.action_press("lens")
+	await _frames(20)
+	_check(player.lens.is_raised(), "holding Right Click raises the lens")
+	_check(player.camera.fov < 60.0, "the lens zooms in (FOV %.0f)" % player.camera.fov)
+	_check(player.hud.lens_frame.visible, "the lens frame is on screen")
+	_check(player.mote.lens.amount >= 0.99, "Mote hides while the lens is up")
+	_check(player.aim.target.has("dream_error"), "through the lens, the fountain is a dream error")
+	await _frames(45)
+	_check(fountain_error.is_noticed, "0.6 s through the lens notices it")
+	# Slower movement, no sprint, no Pulse while the lens is up.
+	# (On open ground on the west side of the square, heading east.)
+	player.global_position = Vector3(-9, 0, 6)
+	player.rotation.y = -PI / 2.0
+	player.velocity = Vector3.ZERO
+	Input.action_press("move_forward")
+	Input.action_press("sprint")
+	await _frames(40)
+	var lens_speed := Vector2(player.velocity.x, player.velocity.z).length()
+	_check(lens_speed < player.walk_speed * 0.6, "half speed and no sprint with the lens up (%.1f m/s)" % lens_speed)
+	var cooldown_before: float = player.pulse._cooldown_left
+	await _tap("pulse")
+	_check(is_equal_approx(player.pulse._cooldown_left, cooldown_before), "can't Pulse with the lens up")
+	Input.action_release("lens")
+	await _frames(40)
+	var normal_speed := Vector2(player.velocity.x, player.velocity.z).length()
+	_check(not player.lens.is_in_use() and absf(player.camera.fov - 75.0) < 0.5, "releasing lowers it and the zoom resets")
+	_check(normal_speed > player.walk_speed, "full speed (sprinting) again with the lens down (%.1f m/s)" % normal_speed)
+	_release_all()
+	player.lucidity.value = 0.0
+
 	for dream_error in area.dream_errors:
 		dream_error.notice()
 		player.lucidity.add(dream_error.lucidity_reward)
@@ -196,6 +236,24 @@ func _test_area_1_2() -> void:
 	var nav_polygons: int = area.navigation.navigation_mesh.get_polygon_count()
 	_check(nav_polygons > 0, "navigation mesh baked (%d polygons)" % nav_polygons)
 	await _pump_dialogue(200, func(): return not DialogueManager.is_active())
+
+	# Lens-only dream error: the shadow looks normal until the lens is up.
+	var shadow: Node = area.get_node("WrongShadow")
+	var shadow_error: DreamError = shadow.get_node("DreamError")
+	await _place(player, Vector3(3.8, 0, -15.5), 0)
+	await Cutscene.look_at(player, shadow.global_position + Vector3(-0.8, 0.3, 0), 0.02)
+	await _frames(5)
+	_check(shadow.normal_shadow.get_active_material(0).albedo_color.a > 0.7 and shadow.wrong_shadow.get_active_material(0).albedo_color.a < 0.05, "without the lens the shadow looks normal")
+	Input.action_press("lens")
+	await _frames(20)
+	_check(shadow.wrong_shadow.get_active_material(0).albedo_color.a > 0.7, "through the lens it points at the lamp")
+	_check(shadow.wrong_shadow.material_overlay != null, "and it shimmers")
+	await _frames(45)
+	Input.action_release("lens")
+	await _frames(20)
+	_check(shadow_error.is_noticed, "the lens-only error can be noticed")
+	_check(shadow.wrong_shadow.get_active_material(0).albedo_color.a > 0.7 and shadow.wrong_shadow.material_overlay == null, "once noticed it stays wrong, without the shimmer")
+	_release_all()
 
 	# A Drowser notices the player in the dark and drifts closer, yawning.
 	var drowser: Node3D = area.get_node("Drowsers/Street1")

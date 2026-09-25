@@ -1,5 +1,6 @@
 extends Node
-## The shots taken by tests/screenshots.gd: [area, file name, eye position, point to look at].
+## The shots taken by tests/screenshots.gd:
+## [area, file name, eye position, point to look at, (optional) true = Dream Lens up].
 
 const SHOTS := [
 	["1-1", "1-1_square_from_bench", Vector3(-10, 0, 8), Vector3(0, 3, 0)],
@@ -11,6 +12,9 @@ const SHOTS := [
 	["1-3", "1-3_entry", Vector3(0, 0, 11), Vector3(-3, 3, 0)],
 	["1-3", "1-3_west_walkway", Vector3(-9, 3.65, 5), Vector3(-9, 5, -8)],
 	["1-3", "1-3_puzzle_landing", Vector3(8, 11.7, 9), Vector3(-6, 14, 9)],
+	["1-1", "lens_1-1_clock", Vector3(-4, 0, 6), Vector3(0, 22, -20), true],
+	["1-2", "lens_1-2_shadow_off", Vector3(4.5, 0, -15.5), Vector3(3.2, 0.3, -19)],
+	["1-2", "lens_1-2_shadow_on", Vector3(4.5, 0, -15.5), Vector3(3.2, 0.3, -19), true],
 ]
 
 
@@ -28,10 +32,15 @@ func _ready() -> void:
 		player.velocity = Vector3.ZERO
 		await _frames(2)
 		await Cutscene.look_at(player, shot[3], 0.01)
+		if shot.size() > 4 and shot[4]:
+			Input.action_press("lens")
+			# The lens rises over real time (0.2 s), not frames.
+			await get_tree().create_timer(0.5).timeout
 		await _frames(30)
 		var image := get_viewport().get_texture().get_image()
 		image.save_png(folder.path_join(shot[1] + ".png"))
 		print("saved ", shot[1])
+		Input.action_release("lens")
 	# The journal's Dialogue Log, with whatever Mote said during the shots.
 	get_tree().get_first_node_in_group("player").get_node("Journal").open(1)
 	await _frames(10)

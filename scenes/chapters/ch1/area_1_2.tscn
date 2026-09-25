@@ -56,7 +56,8 @@ agent_max_climb = 0.25
 ; Layout (meters, -Z is north). Walk north the whole way:
 ;   z 0 to -44     LANTERN STREET, 10 m wide. Floating lanterns down the middle; dark
 ;                  alcoves between the houses hide three Drowsers. Three dream errors:
-;                  a shadow pointing at a lamp, stairs hanging off a wall, a scrambling sign.
+;                  a mailbox shadow that points at its lamp (lens-only: looks normal
+;                  without the Dream Lens), stairs hanging off a wall, a scrambling sign.
 ;   z -44 to -64   PLAZA. On the rooftops across it (8 m up) the Lamplighter lights
 ;                  lanterns. Walking into the plaza triggers the sighting cutscene.
 ;   z -64 to -105  DARK ALLEY, 8 m wide, between the two tall houses. Four lantern posts
@@ -427,6 +428,11 @@ script = ExtResource("16_hint_marke")
 [node name="DrowserIntro" parent="Triggers" instance=ExtResource("15_story_trig")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -6)
 size = Vector3(10, 3, 2)
+
+; Near the mailbox: Mote hints at the first lens-only dream error.
+[node name="LensHint" parent="Triggers" instance=ExtResource("15_story_trig")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -16)
+size = Vector3(10, 3, 4)
 
 ; Entering the plaza.
 [node name="Sighting" parent="Triggers" instance=ExtResource("15_story_trig")]

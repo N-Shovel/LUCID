@@ -80,6 +80,7 @@ var _water_volumes: Array[Area3D] = []
 @onready var drowsiness: Drowsiness = $Drowsiness
 @onready var air: Air = $Air
 @onready var pulse: Pulse = $Pulse
+@onready var lens: DreamLens = $DreamLens
 @onready var hud: CanvasLayer = $HUD
 @onready var mote: Node3D = $Head/Camera3D/Mote
 @onready var _capsule: CapsuleShape3D = collision_shape.shape
@@ -140,7 +141,7 @@ func _unhandled_input(event: InputEvent) -> void:
 	elif event is InputEventMouseButton and event.pressed and Input.mouse_mode != Input.MOUSE_MODE_CAPTURED:
 		Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
 		get_viewport().set_input_as_handled()
-	elif event.is_action_pressed("pulse") and can_act():
+	elif event.is_action_pressed("pulse") and can_act() and not lens.is_in_use():
 		if pulse.try_pulse():
 			_fov_kick()
 
@@ -208,9 +209,9 @@ func _current_speed(input: Vector2) -> float:
 	var speed := walk_speed
 	if _crouching:
 		speed = crouch_speed
-	elif Input.is_action_pressed("sprint") and input.y < 0.0:
+	elif Input.is_action_pressed("sprint") and input.y < 0.0 and not lens.is_in_use():
 		speed = sprint_speed
-	return speed * _drowsy_multiplier() * speed_multiplier
+	return speed * _drowsy_multiplier() * speed_multiplier * lens.movement_multiplier()
 
 
 ## Heavier legs as Drowsiness rises (barely noticeable at first, strong near full).
@@ -272,7 +273,7 @@ func _swim(delta: float) -> void:
 		direction += Vector3.UP * Input.get_axis("crouch", "jump")
 	direction = direction.limit_length(1.0)
 	var speed := swim_sprint_speed if Input.is_action_pressed("sprint") else swim_speed
-	var target := direction * speed * _drowsy_multiplier() * speed_multiplier
+	var target := direction * speed * _drowsy_multiplier() * speed_multiplier * lens.movement_multiplier()
 	velocity = velocity.lerp(target, 1.0 - exp(-water_drag * delta))
 
 	var surface := -INF

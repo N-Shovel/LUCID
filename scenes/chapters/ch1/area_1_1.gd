@@ -4,8 +4,9 @@ extends Node3D
 ##
 ## Story flow:
 ##   1. Opening cutscene: black screen and a slowing clock, Ren wakes on a bench,
-##      meets Mote, looks up at the 13-hour clock.
-##   2. Find the three dream errors (clock, upward fountain, scrambling sign).
+##      meets Mote, looks up at the 13-hour clock. Mote folds Ren the Dream Lens.
+##   2. Find the three dream errors through the lens (clock, upward fountain,
+##      scrambling sign).
 ##   3. Mote teaches Bend: the crates become stairs up to the shed roof.
 ##   4. Over the low wall behind the shed to the exit (-> 1-2).
 ## Optional: talk to the Baker three times; Memory Fragment #1 on a lamppost.
@@ -13,6 +14,8 @@ extends Node3D
 ## Sitting on the bench: the eyes are this much lower than standing.
 const SIT_EYE_OFFSET := -0.65
 const ERRORS_NEEDED := 3
+## If nothing has been noticed after this many seconds, Mote explains the lens again.
+const LENS_REMINDER_SECONDS := 25.0
 
 var _errors_found := 0
 var _ticking := false
@@ -45,6 +48,8 @@ func _play_opening() -> void:
 	var hud = player.hud
 	hud.fade_to(1.0, 0.0)
 	player.mote.hide_instantly()
+	# Ren doesn't have the lens yet: Mote folds it later in this cutscene.
+	GameState.set_ability("lens", false)
 	player.eye_offset = SIT_EYE_OFFSET
 	Cutscene.begin(player)
 
@@ -75,11 +80,60 @@ func _play_opening() -> void:
 	await Cutscene.wait(self, 1.0)
 	await Cutscene.say("ch1_opening_clock")
 
-	# Stand up, look ahead, and hand over control.
-	Cutscene.set_eye_height(player, 0.0, 0.8)
+	# Mote folds a Dream Lens and hands it over.
 	await Cutscene.look_level(player, 1.0)
+	await _give_lens()
+
+	# Stand up and hand over control.
+	await Cutscene.set_eye_height(player, 0.0, 0.8)
 	Cutscene.end(player)
+	GameState.show_message("Dream Lens: hold Right Click to look through it")
 	_start_tutorial()
+
+
+## A small paper lens unfolds in front of Ren's eyes, then drops out of view
+## (into Ren's hand) once Mote has explained it.
+func _give_lens() -> void:
+	var lens_prop := _make_lens_prop()
+	player.camera.add_child(lens_prop)
+	lens_prop.position = Vector3(0, -0.04, -0.45)
+	lens_prop.scale = Vector3.ONE * 0.05
+	AudioManager.play_sound("unfold")
+	var tween := create_tween().set_parallel().set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+	tween.tween_property(lens_prop, "scale", Vector3.ONE, 0.8)
+	tween.tween_property(lens_prop, "rotation:z", TAU, 0.8).from(0.0)
+	await tween.finished
+	await Cutscene.say("ch1_lens_gift")
+	var drop := create_tween().set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN)
+	drop.tween_property(lens_prop, "position", Vector3(0.12, -0.45, -0.4), 0.5)
+	await drop.finished
+	lens_prop.queue_free()
+	GameState.set_ability("lens", true)
+
+
+## PLACEHOLDER lens: a 12-sided paper rim around a pale blue "glass" disc.
+func _make_lens_prop() -> Node3D:
+	var root := Node3D.new()
+	for part in [[0.075, Color(0.97, 0.96, 0.92), 0.0], [0.058, Color(0.7, 0.85, 1.0), 0.004]]:
+		var disc := CylinderMesh.new()
+		disc.top_radius = part[0]
+		disc.bottom_radius = part[0]
+		disc.height = 0.006
+		disc.radial_segments = 12
+		var material := StandardMaterial3D.new()
+		material.albedo_color = part[1]
+		material.emission_enabled = true
+		material.emission = part[1]
+		material.emission_energy_multiplier = 0.4
+		disc.material = material
+		var mesh := MeshInstance3D.new()
+		mesh.mesh = disc
+		mesh.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		# Cylinders stand upright; turn it to face the camera.
+		mesh.rotation.x = PI / 2.0
+		mesh.position.z = part[2]
+		root.add_child(mesh)
+	return root
 
 
 ## Ticks that get further and further apart until _ticking goes false.
@@ -96,12 +150,16 @@ func _tick_slowly() -> void:
 
 func _start_tutorial() -> void:
 	GameState.set_flag("1-1:opening")
+	GameState.set_ability("lens", true)
 	player.eye_offset = 0.0
 	if crates_bend.used:
 		return
 	_update_objective()
 	await Cutscene.wait(self, 0.8)
 	DialogueManager.start("ch1_find_errors", false)
+	await Cutscene.wait(self, LENS_REMINDER_SECONDS)
+	if _errors_found == 0:
+		DialogueManager.start("ch1_lens_reminder", false)
 
 
 func _update_objective() -> void:

@@ -54,6 +54,7 @@ const SOUND_FILES := {
 	"unfold": "res://assets/audio/sfx/unfold.ogg",
 	"snap": "res://assets/audio/sfx/snap.ogg",
 	"door": "res://assets/audio/sfx/door.ogg",
+	"lens": "res://assets/audio/sfx/lens.ogg",
 }
 
 

@@ -1,7 +1,7 @@
 extends RayCast3D
 ## The player's gaze: a ray from the center of the screen.
 ## Handles everything done by LOOKING at things:
-## - Noticing: look at a DreamError for ~1 second.
+## - Noticing: look at a DreamError through the raised Dream Lens for ~0.6 s.
 ## - Interact: TAP E on an Interactable.
 ## - Bend: HOLD E on a Bendable (spends Lucidity).
 ## The HUD listens to the signals below to draw the prompt and progress rings.
@@ -55,7 +55,8 @@ func _find_target() -> Dictionary:
 		if node == null:
 			break
 		for child in node.get_children():
-			if child is DreamError and not result.has("dream_error") and not child.is_noticed and distance <= child.max_range:
+			# Dream errors only count while the Dream Lens is fully up.
+			if child is DreamError and not result.has("dream_error") and not child.is_noticed and distance <= child.max_range and player.lens.is_raised():
 				result["dream_error"] = child
 			elif child is Interactable and not result.has("interactable") and child.enabled and distance <= child.max_range:
 				result["interactable"] = child

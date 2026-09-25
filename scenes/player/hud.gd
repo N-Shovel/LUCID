@@ -29,6 +29,7 @@ const LETTERBOX_HEIGHT := 110.0
 @onready var fade: ColorRect = %Fade
 @onready var fade_label: Label = %FadeLabel
 @onready var objective_label: Label = %ObjectiveLabel
+@onready var lens_frame: ColorRect = %LensFrame
 @onready var letterbox_top: ColorRect = %LetterboxTop
 @onready var letterbox_bottom: ColorRect = %LetterboxBottom
 ## Everything that's hidden while a cutscene plays.
@@ -88,6 +89,10 @@ func _process(_delta: float) -> void:
 	drowsy = clampf(drowsy, 0.0, 1.0)
 	drowsy_effect.visible = drowsy > 0.0
 	drowsy_effect.material.set_shader_parameter("strength", drowsy)
+
+	# Dream Lens frame fades in with the lens.
+	lens_frame.visible = player.lens.amount > 0.0
+	lens_frame.material.set_shader_parameter("amount", player.lens.amount)
 
 	underwater_tint.visible = player.head_underwater
 	air_row.visible = player.head_underwater or not player.air.is_full()

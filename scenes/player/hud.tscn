@@ -1,4 +1,4 @@
-[gd_scene load_steps=16 format=3]
+[gd_scene load_steps=18 format=3]
 
 [ext_resource type="Script" path="res://scenes/player/hud.gd" id="1_hud"]
 [ext_resource type="Shader" path="res://scenes/player/shaders/drowsy.gdshader" id="2_drowsy"]
@@ -6,11 +6,16 @@
 [ext_resource type="Script" path="res://scenes/player/crosshair.gd" id="4_cross"]
 [ext_resource type="Script" path="res://scenes/player/hint_arrow.gd" id="5_hint"]
 [ext_resource type="Script" path="res://scenes/player/enemy_warnings.gd" id="6_warn"]
+[ext_resource type="Shader" path="res://scenes/player/shaders/lens_frame.gdshader" id="7_lens"]
 
 [sub_resource type="ShaderMaterial" id="Mat_drowsy"]
 shader = ExtResource("2_drowsy")
 shader_parameter/strength = 0.0
 shader_parameter/tint = Color(0.1, 0.04, 0.16, 1)
+
+[sub_resource type="ShaderMaterial" id="Mat_lens"]
+shader = ExtResource("7_lens")
+shader_parameter/amount = 0.0
 
 [sub_resource type="ShaderMaterial" id="Mat_ripple"]
 shader = ExtResource("3_ripple")
@@ -106,6 +111,17 @@ copy_mode = 2
 [node name="Ripple" type="ColorRect" parent="."]
 unique_name_in_owner = true
 material = SubResource("Mat_ripple")
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+
+[node name="LensFrame" type="ColorRect" parent="."]
+unique_name_in_owner = true
+visible = false
+material = SubResource("Mat_lens")
 anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0

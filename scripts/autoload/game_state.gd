@@ -20,9 +20,10 @@ const MAIN_MENU_SCENE := "res://scenes/ui/main_menu.tscn"
 ## Used for any area whose "scene" is still empty in areas.json.
 const PLACEHOLDER_AREA_SCENE := "res://scenes/chapters/placeholder_area.tscn"
 
-## Every ability in the game. Pulse and Bend are available from the start;
-## the others are granted by the Anchor at the end of a chapter.
-const ABILITIES := ["pulse", "bend", "dawnbreak", "echo_call", "unlock"]
+## Every ability in the game. Pulse, Bend and the Dream Lens are available from
+## the start (Mote hands over the lens in the 1-1 opening, which takes it away
+## first); the others are granted by the Anchor at the end of a chapter.
+const ABILITIES := ["pulse", "bend", "lens", "dawnbreak", "echo_call", "unlock"]
 ## Which ability each chapter's Anchor unlocks (chapter number -> ability).
 const ANCHOR_ABILITY := {1: "dawnbreak", 2: "echo_call", 3: "unlock"}
 
@@ -45,6 +46,8 @@ var mote_hud_strength: float = 1.0
 
 # Settings (a settings screen edits these in Phase 6).
 var mouse_sensitivity: float = 0.0025
+## Dream Lens: false = hold Right Click (default), true = click to raise/lower.
+var lens_toggle: bool = false
 
 ## Story progress: anything that should only happen once. Name flags after the
 ## area they belong to, "<area id>:<beat>", e.g. "1-1:opening".
@@ -182,6 +185,7 @@ func set_ability(ability: String, enabled: bool) -> void:
 func grant_abilities_for_chapter(chapter: int) -> void:
 	set_ability("pulse", true)
 	set_ability("bend", true)
+	set_ability("lens", true)
 	for anchor_chapter in ANCHOR_ABILITY:
 		set_ability(ANCHOR_ABILITY[anchor_chapter], anchor_chapter < chapter)
 

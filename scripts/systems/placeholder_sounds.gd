@@ -26,6 +26,7 @@ static func create(sound_name: String) -> AudioStream:
 		"unfold":     stream = _sweep(700.0, 1500.0, 0.35)         # Mote unfolds
 		"snap":       stream = _tones([1400.0], 0.08)              # clock hands click to an hour
 		"door":       stream = _sweep(120.0, 60.0, 1.2)            # something heavy opens
+		"lens":       stream = _sweep(900.0, 1200.0, 0.12)         # the Dream Lens is raised
 		_:
 			return null
 	return stream

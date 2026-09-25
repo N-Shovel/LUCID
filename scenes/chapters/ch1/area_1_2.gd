@@ -4,7 +4,8 @@ extends Node3D
 ##
 ## Story flow:
 ##   1. Lantern Street: floating lanterns light the way; Drowsers lurk in the dark
-##      alcoves between them. Mote explains Drowsers, Pulse and freezing.
+##      alcoves between them. Mote explains Drowsers, Pulse and freezing. The
+##      first lens-only dream error (the mailbox's shadow) is here.
 ##   2. The plaza: far off on a rooftop, the Lamplighter is lighting lanterns.
 ##      Walking closer triggers the cutscene where he blows them all out.
 ##   3. The dark alley: only the lantern posts in the side nooks still burn.
@@ -35,6 +36,9 @@ func _ready() -> void:
 	GameState.set_objective("Follow the lanterns toward the clock tower")
 	$Triggers/DrowserIntro.triggered.connect(func(_p): Cutscene.say("ch1_drowser_intro"))
 	$Triggers/Sighting.triggered.connect(_on_sighting_triggered)
+	$Triggers/LensHint.triggered.connect(func(_p):
+		if not $WrongShadow/DreamError.is_noticed:
+			DialogueManager.start("ch1_lens_only_hint", false))
 	for post in alley_posts:
 		post.bend.bent.connect(_update_post_hint)
 	await Cutscene.wait(self, 1.0)

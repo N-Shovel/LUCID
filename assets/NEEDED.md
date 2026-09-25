@@ -62,4 +62,11 @@ Status key: **[placeholder]** = something in the game stands in for it now.
   - `snap.ogg`: a small mechanical click (clock hands settling on an hour)
   - `door.ogg`: a deep rumble/grind (the tower opening up after the time puzzle)
 - [upcoming] Eerie town music and boss music (.ogg).
+
+## Phase 2a.5: Dream Lens
+- [placeholder] Paper lens (origami frame around a round lens), low-poly 3D, for the hand-over in the
+  1-1 opening. (Now: a white 12-sided disc with a pale blue center, built in `area_1_1.gd`.)
+- [placeholder] Lens frame overlay (.png, transparent center), a folded-paper ring. (Now: drawn by
+  `scenes/player/shaders/lens_frame.gdshader`; fine to keep.)
+- [placeholder] `lens.ogg` in `assets/audio/sfx/`: a soft paper/glass sound for raising the lens.
 - [upcoming] Footstep sounds on cobblestone and wood.

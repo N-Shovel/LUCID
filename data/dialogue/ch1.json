@@ -12,8 +12,15 @@
 		"ch1_opening_clock": [
 			{ "speaker": "MOTE", "text": "See that? That's wrong. When you notice something wrong, the dream loosens a little. Notice enough, and you can change it.", "note": "Camera has panned up to the 13-hour clock." }
 		],
+		"ch1_lens_gift": [
+			{ "speaker": "MOTE", "text": "Here. I folded you something.", "note": "NEW (Dream Lens, Phase 2a.5): a small paper lens unfolds in front of Ren." },
+			{ "speaker": "MOTE", "text": "A Dream Lens. Hold it up and really look. Wrong things can't hide from it.", "note": "NEW" }
+		],
 		"ch1_find_errors": [
-			{ "speaker": "MOTE", "text": "There are three wrong things in this square. Find them. Just keep your eyes on one until you're sure.", "note": "NEW: tutorial line (Bible: 'Mote asks Ren to find THREE dream errors')." }
+			{ "speaker": "MOTE", "text": "There are three wrong things in this square. Hold up the lens and keep it on one until you're sure.", "note": "NEW: tutorial line (Bible: 'Mote asks Ren to find THREE dream errors')." }
+		],
+		"ch1_lens_reminder": [
+			{ "speaker": "MOTE", "text": "Hold Right Click to raise the lens. Start with the clock. It's hard to miss.", "note": "NEW: plays if nothing has been noticed after a while." }
 		],
 		"ch1_noticed_clock": [
 			{ "speaker": "MOTE", "text": "Thirteen hours. Who needs thirteen hours?", "note": "NEW" }
@@ -56,6 +63,9 @@
 			{ "speaker": "MOTE", "text": "See that lump in the shadows? That's a Drowser. If one yawns at you, you get sleepy.", "note": "NEW: tutorial (Bible: Drowsers and the Drowsiness bar)." },
 			{ "speaker": "MOTE", "text": "Get too sleepy and you sink deeper into the dream. You don't want that.", "note": "NEW" },
 			{ "speaker": "MOTE", "text": "Left Click to Pulse them away. Or hold E on one to freeze it, if you can spare the Lucidity.", "note": "NEW" }
+		],
+		"ch1_lens_only_hint": [
+			{ "speaker": "MOTE", "text": "Something about that mailbox feels off. Look at it through the lens.", "note": "NEW: first lens-only dream error." }
 		],
 		"ch1_noticed_shadow": [
 			{ "speaker": "MOTE", "text": "That shadow's pointing at the lamp. Shadows don't do that.", "note": "NEW" }
