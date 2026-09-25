@@ -65,7 +65,7 @@ light_energy = 2.0
 shadow_enabled = true
 omni_range = 6.0
 
-[node name="Label3D" type="Label3D" parent="."]
+[node name="Label3D" type="Label3D" parent="." groups=["debug_label"]]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3.9, 0)
 billboard = 1
 text = "Lantern Post"

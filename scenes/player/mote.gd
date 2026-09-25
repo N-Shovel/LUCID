@@ -1,6 +1,6 @@
 extends Node3D
 ## Mote, the paper fox, floating in the lower-right of the view.
-## Placeholder body built from simple shapes (see assets/NEEDED.md).
+## Placeholder origami fox built from simple shapes (see assets/NEEDED.md).
 ## - Bobs gently.
 ## - Fades out while you're aiming at something bendable or noticeable.
 ## - Hops when it speaks in dialogue.
@@ -25,8 +25,11 @@ var _materials: Array[StandardMaterial3D] = []
 func _ready() -> void:
 	for child in find_children("*", "MeshInstance3D"):
 		var material := (child as MeshInstance3D).get_active_material(0)
-		if material is StandardMaterial3D and not material in _materials:
-			_materials.append(material)
+		# Each material plus its next_pass (the outline), so both fade together.
+		while material is StandardMaterial3D:
+			if not material in _materials:
+				_materials.append(material)
+			material = material.next_pass
 	if aim:
 		aim.target_changed.connect(_on_aim_target_changed)
 	DialogueManager.line_shown.connect(_on_line_shown)

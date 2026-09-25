@@ -51,7 +51,7 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -1.5, 2.5)
 mesh = SubResource("Mesh_step")
 surface_material_override/0 = SubResource("Mat_stone")
 
-[node name="Label3D" type="Label3D" parent="."]
+[node name="Label3D" type="Label3D" parent="." groups=["debug_label"]]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -2.3, 1.2)
 billboard = 1
 text = "Stairs (hanging upside down)"

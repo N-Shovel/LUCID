@@ -58,6 +58,11 @@ unique_name_in_owner = true
 layout_mode = 2
 text = "Skip story cutscenes"
 
+[node name="DebugLabelsCheck" type="CheckBox" parent="Panel/Margin/Column"]
+unique_name_in_owner = true
+layout_mode = 2
+text = "Show placeholder labels (give dream errors away)"
+
 [node name="Scroll" type="ScrollContainer" parent="Panel/Margin/Column"]
 layout_mode = 2
 size_flags_vertical = 3

@@ -343,7 +343,6 @@ text = "Clock"
 [node name="Spin" type="Node" parent="TimePuzzle/Clocks/ClockSouth"]
 script = ExtResource("12_bend_spin")
 lucidity_cost = 5
-max_range = 18
 prompt = "Turn the hands"
 
 [node name="ClockWest" parent="TimePuzzle/Clocks" instance=ExtResource("5_clock_face")]
@@ -357,7 +356,6 @@ text = "Clock"
 [node name="Spin" type="Node" parent="TimePuzzle/Clocks/ClockWest"]
 script = ExtResource("12_bend_spin")
 lucidity_cost = 5
-max_range = 18
 prompt = "Turn the hands"
 
 [node name="ClockShaft" parent="TimePuzzle/Clocks" instance=ExtResource("5_clock_face")]
@@ -371,7 +369,6 @@ text = "Clock"
 [node name="Spin" type="Node" parent="TimePuzzle/Clocks/ClockShaft"]
 script = ExtResource("12_bend_spin")
 lucidity_cost = 5
-max_range = 18
 prompt = "Turn the hands"
 
 ; Floating planks up to the door. Hidden until the puzzle is solved (see area_1_3.gd).

@@ -48,6 +48,16 @@ func _pump_dialogue(max_frames: int, done: Callable) -> void:
 		await get_tree().physics_frame
 
 
+## Send one key press + release for an action (goes through _input like a real key).
+func _tap(action: String) -> void:
+	for pressed in [true, false]:
+		var event := InputEventAction.new()
+		event.action = action
+		event.pressed = pressed
+		Input.parse_input_event(event)
+		await get_tree().process_frame
+
+
 func _release_all() -> void:
 	for action in ["move_forward", "move_back", "move_left", "move_right", "jump", "interact"]:
 		Input.action_release(action)
@@ -86,6 +96,37 @@ func _test_opening_cutscene() -> void:
 	_check(is_zero_approx(player.eye_offset), "Ren stood up from the bench")
 	_check(GameState.objective == "Find the dream errors (0/3)", "objective: find the dream errors (got '%s')" % GameState.objective)
 
+	print("
+[UI] Dialogue log and journal")
+	var logged := DialogueManager.history.map(func(line): return line["text"])
+	_check("...Did my interview notes just talk?" in logged, "every spoken line goes into the dialogue log (%d lines)" % logged.size())
+	var journal: Node = player.get_node("Journal")
+	await _tap("dialogue_log")
+	_check(journal.is_open() and get_tree().paused, "L opens the journal and pauses the game")
+	_check(journal.tabs.current_tab == journal.LOG_TAB, "L opens the Dialogue Log tab")
+	_check("Did my interview notes just talk?" in journal.log_text.get_parsed_text(), "the log shows what was said")
+	_check(journal.objective_label.text == "Current objective: Find the dream errors (0/3)", "the log shows the current objective")
+	await _tap("journal")
+	_check(journal.is_open() and journal.tabs.current_tab == journal.FRAGMENTS_TAB, "Tab switches to Memory Fragments")
+	_check("Found 0 of 7" in journal.fragments_text.get_parsed_text(), "fragments page lists 0 of 7 found")
+	await _tap("pause")
+	_check(not journal.is_open() and not get_tree().paused, "Esc closes the journal and unpauses")
+	_check(not player.get_node("PauseMenu").root.visible, "that Esc didn't also open the pause menu")
+	await _tap("journal")
+	await _tap("journal")
+	_check(not journal.is_open(), "pressing Tab again closes it")
+
+	print("
+[UI] Placeholder labels and NPC name tags")
+	var clock_label: Label3D = area.clock.get_node("Label3D")
+	_check(not clock_label.visible, "placeholder labels are hidden by default")
+	GameState.set_show_debug_labels(true)
+	_check(clock_label.visible, "the debug toggle shows them")
+	GameState.set_show_debug_labels(false)
+	_check(not clock_label.visible, "and hides them again")
+	var baker: Node = area.baker
+	_check(baker.get_node("Label3D").visible and not baker.has_node("Bubble"), "NPCs show a name tag and no speech bubble")
+
 
 func _test_area_1_1() -> void:
 	print("\n[1-1] Town Square")
@@ -101,7 +142,13 @@ func _test_area_1_1() -> void:
 	_check(player.lucidity.is_full(), "Lucidity is full")
 	await _pump_dialogue(300, func(): return not DialogueManager.is_active())
 
-	# Aim at the crates and HOLD E, exactly like a player would.
+	# Interaction range: from 5 m away the crates can't be Bent...
+	await _place(player, Vector3(5.5, 0, 8), -90)
+	await Cutscene.look_at(player, Vector3(11, 1.0, 8), 0.02)
+	await _frames(3)
+	_check(not player.aim.target.has("bendable"), "crates can't be Bent from 5 m away")
+
+	# ...so walk up, aim at the crates and HOLD E, exactly like a player would.
 	await _place(player, Vector3(8, 0, 8), -90)
 	await _frames(2)
 	await Cutscene.look_at(player, Vector3(11, 1.0, 8), 0.02)
@@ -259,6 +306,12 @@ func _test_area_1_3() -> void:
 	await _place(player, grinder.global_position, 0)
 	await _frames(150)
 	_check(player.global_position.distance_to(Vector3(0, 0, 10)) < 0.5, "the grinder puts you to sleep")
+	# Within reach (3 m) from where you board it.
+	for spot in [[gear_b, Vector3(-1.0, 3.65, -10.4), 180.0], [area.gear_c, Vector3(9.4, 8.7, 6.0), -90.0]]:
+		await _place(player, spot[1], spot[2])
+		await Cutscene.look_at(player, spot[0].global_position, 0.02)
+		await _frames(3)
+		_check(player.aim.target.get("bendable") == spot[0].get_node("Bend"), "%s can be Bent from its boarding ledge" % spot[0].name)
 	gear_b.get_node("Bend").bend()
 	await _frames(100)
 	_check(not gear_b.is_backward() and gear_b._speed > 0.0, "Bend reverses Gear B")
@@ -280,7 +333,7 @@ func _test_area_1_3() -> void:
 	await _place(player, Vector3(-6, 11.7, 8), 180)
 	await _frames(5)
 	# Arriving on the landing starts Mote's puzzle explanation; read through it.
-	await _place(player, Vector3(-6, 11.7, 8), 180)
+	await _place(player, Vector3(-6, 11.7, 10.6), 180)
 	player.lucidity.value = 50.0
 	await _frames(2)
 	await Cutscene.look_at(player, clock.global_position, 0.02)

@@ -14,7 +14,8 @@ signal interacted(player: Node)
 ## Conversation ids from data/dialogue/*.json. Each interaction plays the next one;
 ## the last one repeats forever. (The Baker uses this to break her loop on talk #3.)
 @export var conversations: PackedStringArray = []
-@export var max_range := 3.5
+## How close you must be (meters). Kept short so you walk up to things.
+@export var max_range := 3.0
 
 var times_used := 0
 

@@ -82,7 +82,7 @@ cast_shadow = 0
 mesh = SubResource("Mesh_shadow")
 surface_material_override/0 = SubResource("Mat_shadow")
 
-[node name="Label3D" type="Label3D" parent="."]
+[node name="Label3D" type="Label3D" parent="." groups=["debug_label"]]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.1, 0)
 billboard = 1
 text = "Shadow (points toward the light)"

@@ -1,6 +1,6 @@
 extends CanvasLayer
 ## F1 debug menu: jump to any chapter/area, toggle abilities, skip cutscenes,
-## and teleport to any checkpoint in the current area.
+## show placeholder labels, and teleport to any checkpoint in the current area.
 ##
 ## Autoloaded, so it exists on top of every scene. It deletes itself in
 ## release exports (OS.is_debug_build() is false there), so players never see it.
@@ -16,6 +16,7 @@ extends CanvasLayer
 @onready var player_tools: GridContainer = %PlayerTools
 @onready var invincible_check: CheckBox = %InvincibleCheck
 @onready var skip_cutscenes_check: CheckBox = %SkipCutscenesCheck
+@onready var debug_labels_check: CheckBox = %DebugLabelsCheck
 @onready var checkpoint_list: GridContainer = %CheckpointList
 
 ## ability name -> its CheckBox, so we can keep them in sync with GameState.
@@ -41,6 +42,7 @@ func _ready() -> void:
 		_with_player(func(p): p.fall_asleep()))
 	invincible_check.toggled.connect(func(on: bool): GameState.debug_invincible = on)
 	skip_cutscenes_check.toggled.connect(func(on: bool): GameState.debug_skip_cutscenes = on)
+	debug_labels_check.toggled.connect(GameState.set_show_debug_labels)
 
 
 # _input (not _unhandled_input) so F1 works even while a button has focus.
@@ -68,6 +70,7 @@ func open() -> void:
 		button.disabled = _get_player() == null
 	invincible_check.set_pressed_no_signal(GameState.debug_invincible)
 	skip_cutscenes_check.set_pressed_no_signal(GameState.debug_skip_cutscenes)
+	debug_labels_check.set_pressed_no_signal(GameState.show_debug_labels)
 	_build_checkpoint_buttons()
 
 

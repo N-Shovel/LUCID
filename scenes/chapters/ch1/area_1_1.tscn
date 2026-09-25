@@ -299,7 +299,6 @@ color = Color(0.95, 0.75, 0.55, 1)
 conversations = PackedStringArray("ch1_baker_loop", "ch1_baker_loop", "ch1_baker_break", "ch1_baker_loop")
 walk_radius = 1.8
 walk_speed = 0.45
-bubble_conversation = "ch1_baker_loop"
 
 [node name="OldWoman" parent="Townsfolk" instance=ExtResource("9_npc_placeh")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -5, 0, -2)
@@ -309,7 +308,6 @@ conversations = PackedStringArray("ch1_old_woman_loop")
 walk_radius = 2.5
 walk_speed = 0.35
 clockwise = true
-bubble_conversation = "ch1_old_woman_loop"
 
 [node name="Child" parent="Townsfolk" instance=ExtResource("9_npc_placeh")]
 transform = Transform3D(0.7, 0, 0, 0, 0.7, 0, 0, 0, 0.7, 4, 0, 8)
@@ -318,7 +316,6 @@ color = Color(0.55, 0.8, 0.6, 1)
 conversations = PackedStringArray("ch1_child_loop")
 walk_radius = 2
 walk_speed = 0.6
-bubble_conversation = "ch1_child_loop"
 
 ; Fragment #1: a sticky note on the lamppost.
 [node name="MemoryFragment1" parent="." instance=ExtResource("10_memory_fra")]

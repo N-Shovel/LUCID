@@ -66,7 +66,11 @@ res://
   it), `LanternGlow` (lantern on/off), `HintMarker` (a Marker3D Mote's arrow points at while `active`).
   Continuous Bends (`continuous = true`, e.g. `BendSpin` for clock hands) run while E is held;
   `BendReverse` calls the parent's `reverse()`.
-- **Groups (new):** `light_zone`, `checkpoint` (the debug menu teleports to these).
+- **Groups (new):** `light_zone`, `checkpoint` (the debug menu teleports to these), `debug_label`
+  (placeholder name labels on props; hidden unless "Show placeholder labels" is on in F1, because
+  they give dream errors away). NPC name tags and exit signs are real signs, not in this group.
+- **Interaction range:** tap/hold E works within 3 m (Interactable/Bendable `max_range` default).
+  Exceptions: Freeze on enemies (8 m). Dream-error notice ranges stay long.
 - **Cutscenes:** use the `Cutscene` helpers (`begin`, `look_at`, `say`, `wait`, `end`) with `await`.
   Every cutscene checks `GameState.debug_skip_cutscenes` and jumps to its end result.
 - **Story flags:** `GameState.set_flag("<area id>:<beat>")`, e.g. `"1-1:opening"`. Jumping to an
@@ -108,7 +112,8 @@ res://
 
 ## Controls
 WASD move · Mouse look · Space jump/swim up · Ctrl crouch/swim down · Shift sprint ·
-E interact/Bend · Left Click Pulse · Q Dawnbreak · F Echo Call · Tab fragments journal · Esc pause
+E interact/Bend · Left Click Pulse · Q Dawnbreak · F Echo Call · Tab journal (fragments) ·
+L journal (dialogue log) · Esc pause
 
 ## Build phases
 Work **one phase at a time**. At the end of each phase:
@@ -188,6 +193,22 @@ These first-person changes to the Story Bible are approved. Follow them when bui
 **Text changes**
 - Tide Keeper, Phase 3: Ren's line is "I know. That's the problem. It doesn't feel like anything."
   (the Bible says "It doesn't anything."). It's already in `data/dialogue/ch3.json`; don't edit the Bible.
+
+## Feedback backlog
+Polish ideas from playtesting, to schedule later (not part of any phase yet).
+- **Falling asleep deeper has no penalty.** Options (pick one or combine):
+  1. *Lose all Lucidity on respawn* (your proposal). Simple and clear. Risk: noticed dream errors
+     don't come back, so a player could be stuck unable to afford a required Bend. Needs a safety
+     net, e.g. required Bends are free when Lucidity is empty, or noticed errors re-arm on respawn.
+  2. *Lose half your Lucidity.* Softer version of 1; same safety net needed.
+  3. *Leave your Lucidity behind:* it drops as a glowing wisp where you fell asleep. Reach it
+     again to get it back; fall asleep again first and it's gone. Adds tension without instant loss.
+  4. *Wake up groggy:* respawn with Drowsiness at 30-40% (vignette + slower movement), draining
+     normally. Makes the next few seconds riskier instead of taking resources.
+  5. *The dream resets a little:* the area's noticed dream errors become un-noticed (you re-find
+     them for Lucidity), but Bends you've made stay done. Mostly costs time.
+  6. *Story consequence:* count how often Ren falls asleep; the Somnarch mentions it ("You keep
+     coming back to sleep..."). No gameplay cost, but it's noticed.
 
 ## Rules
 - Keep scope realistic for a solo beginner: simple animations, built-in navigation

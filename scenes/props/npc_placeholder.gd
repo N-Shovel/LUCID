@@ -3,7 +3,8 @@ extends AnimatableBody3D
 ## Set the name, color and conversations in the Inspector.
 ## - walk_radius above 0: walks in a slow circle around where it was placed
 ##   (the Ch. 1 townsfolk "walk in slow circles, each repeating a single line").
-## - bubble_conversation: its line pops up in a speech bubble every few seconds.
+## - Only its name tag floats above it; its lines appear in the dialogue box
+##   when you talk to it.
 ## - While you talk to it, it stops and faces you.
 ## AnimatableBody3D = a solid body that code moves; it pushes the player aside.
 
@@ -16,20 +17,13 @@ extends AnimatableBody3D
 ## Meters per second along the circle.
 @export var walk_speed := 0.5
 @export var clockwise := false
-## Conversation id whose first line is shown in the speech bubble. Empty = none.
-@export var bubble_conversation := ""
-@export var bubble_interval := 7.0
-
-const BUBBLE_SECONDS := 3.5
 
 var _center: Vector3
 var _angle := 0.0
 var _talking := false
-var _bubble_timer := 0.0
 
 @onready var interactable: Interactable = $Interactable
 @onready var label: Label3D = $Label3D
-@onready var bubble: Label3D = $Bubble
 @onready var body_mesh: MeshInstance3D = $Body
 
 
@@ -43,10 +37,6 @@ func _ready() -> void:
 	_center = position
 	# Start somewhere random on the circle so neighbours don't march in step.
 	_angle = randf() * TAU
-	_bubble_timer = randf() * bubble_interval
-	bubble.modulate.a = 0.0
-	var lines := DialogueManager.get_lines(bubble_conversation)
-	bubble.text = "\"%s\"" % lines[0]["text"] if not lines.is_empty() else ""
 
 
 func _physics_process(delta: float) -> void:
@@ -58,19 +48,6 @@ func _physics_process(delta: float) -> void:
 		# Face along the circle (the direction of travel).
 		var tangent := Vector3(-sin(_angle), 0.0, cos(_angle)) * direction
 		look_at(global_position + tangent, Vector3.UP)
-	_update_bubble(delta)
-
-
-func _update_bubble(delta: float) -> void:
-	if bubble.text.is_empty():
-		return
-	_bubble_timer -= delta
-	if _bubble_timer <= 0.0:
-		_bubble_timer = bubble_interval
-		var tween := create_tween()
-		tween.tween_property(bubble, "modulate:a", 1.0, 0.3)
-		tween.tween_interval(BUBBLE_SECONDS)
-		tween.tween_property(bubble, "modulate:a", 0.0, 0.6)
 
 
 func _on_interacted(player: Node) -> void:

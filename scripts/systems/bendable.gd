@@ -16,7 +16,9 @@ signal bent
 @export var lucidity_cost := 25.0
 ## Seconds E has to be held.
 @export var bend_time := 0.8
-@export var max_range := 12.0
+## How close you must be (meters). Kept short so you walk up to things;
+## Freeze on enemies overrides it (you can't get that close to a Drowser).
+@export var max_range := 3.0
 ## One-shot bends (crates -> stairs) can only happen once.
 @export var one_shot := true
 ## Shown on screen as "[Hold E] <prompt>".

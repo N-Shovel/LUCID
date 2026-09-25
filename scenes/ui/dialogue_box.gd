@@ -12,16 +12,6 @@ const AMBIENT_SECONDS_PER_CHARACTER := 0.045
 ## started the conversation from skipping the first line).
 const INPUT_GRACE_SECONDS := 0.15
 
-const SPEAKER_COLORS := {
-	"MOTE": Color(0.98, 0.93, 0.78),
-	"REN": Color(0.6, 0.82, 1.0),
-	"MARA": Color(1.0, 0.72, 0.62),
-	"SOMNARCH": Color(0.85, 0.85, 0.95),
-	"LAMPLIGHTER": Color(1.0, 0.7, 0.35),
-	"EXAMINER": Color(1.0, 0.4, 0.4),
-	"TIDE KEEPER": Color(0.5, 0.85, 0.9),
-}
-
 @onready var panel: PanelContainer = %Panel
 @onready var speaker_label: Label = %SpeakerLabel
 @onready var text_label: Label = %TextLabel
@@ -48,7 +38,7 @@ func _on_dialogue_started(_id: String, blocking: bool) -> void:
 func _on_line_shown(line: Dictionary) -> void:
 	var speaker: String = line.get("speaker", "")
 	speaker_label.text = speaker + (" (V.O.)" if line.get("vo", false) else "")
-	speaker_label.add_theme_color_override("font_color", SPEAKER_COLORS.get(speaker, Color.WHITE))
+	speaker_label.add_theme_color_override("font_color", DialogueManager.SPEAKER_COLORS.get(speaker, Color.WHITE))
 	text_label.text = line.get("text", "")
 	text_label.visible_characters = 0
 	_typing = true

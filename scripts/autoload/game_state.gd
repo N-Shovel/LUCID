@@ -57,6 +57,10 @@ var player_lucidity: float = 0.0
 var debug_invincible := false
 ## Debug menu option: skip story cutscenes (their end result still happens).
 var debug_skip_cutscenes := false
+## Placeholder name labels on props ("Clock (13 hours)"...) are in the
+## "debug_label" group. Hidden by default because they give dream errors away;
+## the debug menu can show them.
+var show_debug_labels := false
 
 ## Loaded from areas.json: an Array of chapter Dictionaries.
 var chapters: Array = []
@@ -68,6 +72,10 @@ func _ready() -> void:
 	_load_areas()
 	_load_fragments()
 	reset()
+	# Hide (or show) each placeholder label as soon as its scene loads.
+	get_tree().node_added.connect(func(node: Node):
+		if node.is_in_group("debug_label"):
+			node.visible = show_debug_labels)
 
 
 ## Put everything back to a fresh game.
@@ -90,6 +98,7 @@ func reset() -> void:
 
 func new_game() -> void:
 	reset()
+	DialogueManager.clear_history()
 	go_to_area("1-1")
 
 
@@ -196,6 +205,12 @@ func set_checkpoint(position: Vector3, yaw: float = 0.0) -> void:
 	checkpoint_position = position
 	checkpoint_yaw = yaw
 	checkpoint_set.emit(checkpoint_area, position)
+
+
+func set_show_debug_labels(on: bool) -> void:
+	show_debug_labels = on
+	for label in get_tree().get_nodes_in_group("debug_label"):
+		label.visible = on
 
 
 func show_message(text: String) -> void:

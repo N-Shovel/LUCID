@@ -44,16 +44,6 @@ text = "NPC"
 font_size = 40
 outline_size = 8
 
-[node name="Bubble" type="Label3D" parent="."]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.6, 0)
-billboard = 1
-modulate = Color(1, 1, 1, 0)
-text = ""
-font_size = 34
-outline_size = 10
-autowrap_mode = 3
-width = 700.0
-
 [node name="Interactable" type="Node" parent="."]
 script = ExtResource("2_inter")
 prompt = "Talk"

@@ -32,6 +32,11 @@ func _ready() -> void:
 		var image := get_viewport().get_texture().get_image()
 		image.save_png(folder.path_join(shot[1] + ".png"))
 		print("saved ", shot[1])
+	# The journal's Dialogue Log, with whatever Mote said during the shots.
+	get_tree().get_first_node_in_group("player").get_node("Journal").open(1)
+	await _frames(10)
+	get_viewport().get_texture().get_image().save_png(folder.path_join("journal_log.png"))
+	print("saved journal_log")
 	get_tree().quit()
 
 

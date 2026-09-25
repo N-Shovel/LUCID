@@ -1,4 +1,4 @@
-[gd_scene load_steps=15 format=3]
+[gd_scene load_steps=16 format=3]
 
 [ext_resource type="Script" path="res://scenes/player/player.gd" id="1_player"]
 [ext_resource type="Script" path="res://scenes/player/aim_ray.gd" id="2_aim"]
@@ -9,6 +9,7 @@
 [ext_resource type="PackedScene" path="res://scenes/player/hud.tscn" id="7_hud"]
 [ext_resource type="PackedScene" path="res://scenes/player/mote.tscn" id="8_mote"]
 [ext_resource type="PackedScene" path="res://scenes/ui/pause_menu.tscn" id="9_pause"]
+[ext_resource type="PackedScene" path="res://scenes/ui/journal.tscn" id="10_journal"]
 
 [sub_resource type="CapsuleShape3D" id="Shape_body"]
 radius = 0.35
@@ -52,7 +53,7 @@ player = NodePath("../../..")
 lucidity = NodePath("../../../Lucidity")
 
 [node name="Mote" parent="Head/Camera3D" node_paths=PackedStringArray("aim") instance=ExtResource("8_mote")]
-transform = Transform3D(-0.1905, 0, 0.11, 0, 0.22, 0, -0.11, 0, -0.1905, 0.25, -0.14, -0.3)
+transform = Transform3D(-0.02703, 0, 0.12716, 0, 0.13, 0, -0.12716, 0, -0.02703, 0.23, -0.13, -0.32)
 aim = NodePath("../AimRay")
 
 [node name="BlobShadow" type="Decal" parent="."]
@@ -81,3 +82,5 @@ camera = NodePath("../Head/Camera3D")
 player = NodePath("..")
 
 [node name="PauseMenu" parent="." instance=ExtResource("9_pause")]
+
+[node name="Journal" parent="." instance=ExtResource("10_journal")]

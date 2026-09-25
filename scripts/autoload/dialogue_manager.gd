@@ -18,6 +18,19 @@ signal dialogue_started(conversation_id: String, blocking: bool)
 signal line_shown(line: Dictionary)
 signal dialogue_finished(conversation_id: String)
 
+## Name color per speaker (dialogue box and dialogue log). Others are white.
+const SPEAKER_COLORS := {
+	"MOTE": Color(0.98, 0.93, 0.78),
+	"REN": Color(0.6, 0.82, 1.0),
+	"MARA": Color(1.0, 0.72, 0.62),
+	"SOMNARCH": Color(0.85, 0.85, 0.95),
+	"LAMPLIGHTER": Color(1.0, 0.7, 0.35),
+	"EXAMINER": Color(1.0, 0.4, 0.4),
+	"TIDE KEEPER": Color(0.5, 0.85, 0.9),
+}
+## The dialogue log keeps at most this many lines (oldest are dropped).
+const HISTORY_LIMIT := 500
+
 const DIALOGUE_DIR := "res://data/dialogue/"
 const DIALOGUE_BOX_SCENE := preload("res://scenes/ui/dialogue_box.tscn")
 ## After a blocking conversation ends, player actions stay locked this long, so the
@@ -31,6 +44,8 @@ var _active_lines: Array = []
 var _line_index: int = -1
 var _blocking := false
 var _finished_at_ms := -100000
+## Every line shown so far, oldest first (the journal's Dialogue Log reads this).
+var history: Array[Dictionary] = []
 
 
 func _ready() -> void:
@@ -61,11 +76,6 @@ func _load_file(path: String) -> void:
 
 func has_conversation(conversation_id: String) -> bool:
 	return _conversations.has(conversation_id)
-
-
-## The raw lines of a conversation (e.g. for an NPC's speech bubble). Empty if unknown.
-func get_lines(conversation_id: String) -> Array:
-	return _conversations.get(conversation_id, [])
 
 
 func is_active() -> bool:
@@ -117,4 +127,13 @@ func advance() -> void:
 		_blocking = false
 		dialogue_finished.emit(finished_id)
 		return
-	line_shown.emit(_active_lines[_line_index])
+	var line: Dictionary = _active_lines[_line_index]
+	history.append(line)
+	if history.size() > HISTORY_LIMIT:
+		history.pop_front()
+	line_shown.emit(line)
+
+
+## Empty the dialogue log (a new game starts fresh).
+func clear_history() -> void:
+	history.clear()
