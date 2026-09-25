@@ -111,6 +111,12 @@ layout_mode = 2
 size_flags_horizontal = 3
 text = "Fall asleep (test respawn)"
 
+[node name="ResetFloorButton" type="Button" parent="Panel/Margin/Column/PlayerTools"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+text = "Reset Drowsiness floor"
+
 [node name="InvincibleCheck" type="CheckBox" parent="Panel/Margin/Column/PlayerTools"]
 unique_name_in_owner = true
 layout_mode = 2

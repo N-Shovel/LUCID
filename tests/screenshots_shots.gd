@@ -15,6 +15,12 @@ const SHOTS := [
 	["1-1", "lens_1-1_clock", Vector3(-4, 0, 6), Vector3(0, 22, -20), true],
 	["1-2", "lens_1-2_shadow_off", Vector3(4.5, 0, -15.5), Vector3(3.2, 0.3, -19)],
 	["1-2", "lens_1-2_shadow_on", Vector3(4.5, 0, -15.5), Vector3(3.2, 0.3, -19), true],
+	["1-boss", "1-boss_arena_from_trapdoor", Vector3(0, 0, 10.5), Vector3(0, 2, -5)],
+	["1-boss", "1-boss_sun_west", Vector3(0, 0, 6), Vector3(-50, 3, 12)],
+	["1-boss", "lens_1-boss_sun", Vector3(0, 0, 6), Vector3(-50, 3, 12), true],
+	["1-boss", "lens_1-boss_candle", Vector3(11, 0, 3), Vector3(14.2, 1.6, 3), true],
+	["1-boss", "lens_1-boss_statue", Vector3(-5.5, 0, -9.5), Vector3(-10, 1.9, -10), true],
+	["1-boss", "1-boss_lookout_town", Vector3(0, 0, 13.3), Vector3(0, -20, 34)],
 ]
 
 

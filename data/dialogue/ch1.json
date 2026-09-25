@@ -1,5 +1,5 @@
 {
-	"_comment": "Chapter 1 dialogue. Each conversation is a list of lines. 'vo': true = voice-over (no speaker on screen). 'note' = stage direction or reviewer note, never shown to the player. Lines marked 'NEW' in their note are not in the Story Bible (tutorial or connective lines written for the first-person version); everything else is quoted from the Bible. Boss and closing-cutscene lines are added in Phase 2b.",
+	"_comment": "Chapter 1 dialogue. Each conversation is a list of lines. 'vo': true = voice-over (no speaker on screen). 'note' = stage direction or reviewer note, never shown to the player. Lines marked 'NEW' in their note are not in the Story Bible (tutorial or connective lines written for the first-person version); everything else is quoted from the Bible. The boss fight and closing-cutscene lines (ch1_boss_*, ch1_closing_*, ch1_anchor_*, ch1_somnarch_*) were added in Phase 2b.",
 	"conversations": {
 		"ch1_opening_vo": [
 			{ "speaker": "REN", "text": "Just five more minutes. Then I'll practice the answers again.", "vo": true, "note": "Black screen, a ticking clock slowing down." }
@@ -120,6 +120,58 @@
 		],
 		"ch1_tower_top": [
 			{ "speaker": "MOTE", "text": "The top of the tower. He'll be up there.", "note": "NEW: leads into the boss (Phase 2b)." }
+		],
+
+		"ch1_boss_intro": [
+			{ "speaker": "LAMPLIGHTER", "text": "Little sleeper. Why hurry? Morning only brings the things you're afraid of. I keep the evening for you. I keep it SAFE.", "note": "(voice like a creaking door)" },
+			{ "speaker": "REN", "text": "I didn't ask you to." },
+			{ "speaker": "LAMPLIGHTER", "text": "You did. Every night you said \"five more minutes.\"" }
+		],
+		"ch1_boss_phase1": [
+			{ "speaker": "MOTE", "text": "Those four lanterns are protecting him. Hold E on one to put it out. Keep moving!", "note": "NEW: phase 1 tutorial (ambient: the fight is on)." }
+		],
+		"ch1_boss_shielded": [
+			{ "speaker": "MOTE", "text": "It bounces right off him! Put out his lanterns first.", "note": "NEW: first Pulse while he's shielded." }
+		],
+		"ch1_boss_lens_hint": [
+			{ "speaker": "MOTE", "text": "Low on Lucidity? Some things up here are wrong too. Try the lens... when he's not looking.", "note": "NEW: plays in phase 1 if Lucidity is low (the arena's lens-only errors)." }
+		],
+		"ch1_boss_vulnerable": [
+			{ "speaker": "MOTE", "text": "His light's flickering! Pulse him, now!", "note": "NEW: all four lanterns are out." }
+		],
+		"ch1_boss_phase2": [
+			{ "speaker": "MOTE", "text": "I can't see a thing. Watch his glow. When the floor lights up, get out of the way!", "note": "NEW: phase 2 (the sky is blown out)." }
+		],
+		"ch1_boss_phase2_tip": [
+			{ "speaker": "MOTE", "text": "He's out of breath. That's your chance!", "note": "NEW: first time he pauses after a swing." }
+		],
+		"ch1_boss_phase3": [
+			{ "speaker": "MOTE", "text": "He's lighting that huge lantern! If it catches, it's evening forever. Stop him!", "note": "NEW: phase 3 (his head-lantern has cracked)." }
+		],
+		"ch1_boss_phase3_tip": [
+			{ "speaker": "MOTE", "text": "He's guarding it. Knock him away first, then hit the base!", "note": "NEW: first Pulse on the lantern while he guards it." }
+		],
+		"ch1_boss_defeat": [
+			{ "speaker": "LAMPLIGHTER", "text": "You'll regret this. Mornings are cruel.", "note": "His lantern has shattered. He kneels." },
+			{ "speaker": "REN", "text": "Maybe. But at least they're real." }
+		],
+		"ch1_closing_mote": [
+			{ "speaker": "MOTE", "text": "Ren... that's your alarm clock. Go on. Take it.", "note": "NEW: the clock is ringing in the middle of the clock face." }
+		],
+		"ch1_anchor_mote": [
+			{ "speaker": "MOTE", "text": "Uh. Ren? The thing about dreams is that the only way out is DOWN.", "note": "The ground starts to crack." }
+		],
+		"ch1_somnarch_vo": [
+			{ "speaker": "SOMNARCH", "text": "Why are you running? You were sleeping so well.", "vo": true, "note": "(V.O., soft and kind) Ren falls into darkness." }
+		],
+		"ch1_noticed_sun": [
+			{ "speaker": "MOTE", "text": "The sun's hanging on a rope. Like a stage prop. Of course it is.", "note": "NEW: lens-only error in the boss arena." }
+		],
+		"ch1_noticed_flame": [
+			{ "speaker": "MOTE", "text": "That candle was burning DOWN. Fire doesn't do that.", "note": "NEW: lens-only error in the boss arena." }
+		],
+		"ch1_noticed_statue": [
+			{ "speaker": "MOTE", "text": "Did that owl just... watch you? Nope. Not anymore.", "note": "NEW: lens-only error in the boss arena." }
 		]
 	}
 }

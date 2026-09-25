@@ -55,6 +55,17 @@ const SOUND_FILES := {
 	"snap": "res://assets/audio/sfx/snap.ogg",
 	"door": "res://assets/audio/sfx/door.ogg",
 	"lens": "res://assets/audio/sfx/lens.ogg",
+	"dawnbreak": "res://assets/audio/sfx/dawnbreak.ogg",
+	"ember": "res://assets/audio/sfx/ember.ogg",
+	"hurt": "res://assets/audio/sfx/hurt.ogg",
+	"boss_hit": "res://assets/audio/sfx/boss_hit.ogg",
+	"clink": "res://assets/audio/sfx/clink.ogg",
+	"snuff": "res://assets/audio/sfx/snuff.ogg",
+	"swing": "res://assets/audio/sfx/swing.ogg",
+	"crack": "res://assets/audio/sfx/crack.ogg",
+	"shatter": "res://assets/audio/sfx/shatter.ogg",
+	"alarm": "res://assets/audio/sfx/alarm.ogg",
+	"rumble": "res://assets/audio/sfx/rumble.ogg",
 }
 
 

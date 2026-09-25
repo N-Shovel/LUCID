@@ -1,6 +1,7 @@
 extends CharacterBody3D
 ## First-person player: walking, sprinting, crouching, jumping, swimming, mouse look,
 ## Pulse, and "falling asleep deeper" (respawning at the last checkpoint).
+## Abilities live in child nodes: Pulse, DreamLens, Dawnbreak.
 ##
 ## The player's origin is at its FEET. Other scenes find the player through the
 ## "player" group rather than a direct reference.
@@ -81,6 +82,7 @@ var _water_volumes: Array[Area3D] = []
 @onready var air: Air = $Air
 @onready var pulse: Pulse = $Pulse
 @onready var lens: DreamLens = $DreamLens
+@onready var dawnbreak: Dawnbreak = $Dawnbreak
 @onready var hud: CanvasLayer = $HUD
 @onready var mote: Node3D = $Head/Camera3D/Mote
 @onready var _capsule: CapsuleShape3D = collision_shape.shape
@@ -112,6 +114,29 @@ func can_act() -> bool:
 	return not _asleep and not _in_cutscene and not DialogueManager.is_blocking()
 
 
+## True while blocking dialogue or a cutscene holds the player still. The rule
+## for the whole game: a player who can't move can't be hurt. So while this is
+## true, Drowsiness can't rise, Air doesn't drain, hazards don't knock you
+## around and nothing but falling out of the world puts you to sleep.
+func is_movement_locked() -> bool:
+	return _in_cutscene or DialogueManager.is_blocking()
+
+
+## Safe to lock movement here? Standing on solid ground that isn't moving (not
+## riding a gear), not swimming or being knocked back, and no enemy is chasing
+## within `danger_radius` meters. Blocking dialogue and cutscenes wait for this
+## first (Cutscene.wait_until_safe).
+func is_on_safe_ground(danger_radius: float = 10.0) -> bool:
+	if _asleep or is_swimming or not is_on_floor() or _knockback_left > 0.0:
+		return false
+	if get_platform_velocity().length() > 0.05 or get_floor_normal().y < 0.9:
+		return false
+	for enemy in get_tree().get_nodes_in_group("enemy"):
+		if enemy is Node3D and enemy.has_method("is_threatening") and enemy.is_threatening() 				and enemy.global_position.distance_to(global_position) < danger_radius:
+			return false
+	return true
+
+
 ## Cutscenes call this to take away (true) or give back (false) control.
 func set_cutscene_mode(active: bool) -> void:
 	_in_cutscene = active
@@ -127,6 +152,8 @@ func is_in_cutscene() -> bool:
 ## Pendulums and other hazards shove the player. Movement keys are ignored briefly
 ## so the hit actually carries you (off the platform, usually).
 func apply_knockback(impulse: Vector3) -> void:
+	if is_movement_locked():
+		return
 	velocity = impulse
 	_knockback_left = 0.35
 
@@ -160,10 +187,12 @@ func _physics_process(delta: float) -> void:
 func _check_fall() -> void:
 	if _asleep:
 		return
-	if is_on_floor() or is_swimming:
+	if is_on_floor() or is_swimming or is_movement_locked():
 		_fall_start_y = global_position.y
-	var fell_too_far := max_fall_height > 0.0 and _fall_start_y - global_position.y > max_fall_height
-	if global_position.y < fall_limit or fell_too_far:
+	if global_position.y < fall_limit:
+		# Out of the world: this one happens even while movement is locked.
+		fall_asleep(true)
+	elif max_fall_height > 0.0 and _fall_start_y - global_position.y > max_fall_height:
 		fall_asleep()
 
 
@@ -295,11 +324,14 @@ func refill_air(amount: float) -> void:
 
 # --- Falling asleep and respawning ---------------------------------------------
 
-func fall_asleep() -> void:
-	if _asleep:
+## `forced` = even while movement is locked (only for falling out of the world).
+func fall_asleep(forced: bool = false) -> void:
+	if _asleep or (is_movement_locked() and not forced):
 		return
 	_asleep = true
 	velocity = Vector3.ZERO
+	# The penalty: Drowsiness can't drain as low as before (see drowsiness.gd).
+	GameState.raise_drowsiness_floor()
 	fell_asleep.emit()
 	# Wait for the HUD's fade to black, then move back to the checkpoint.
 	await get_tree().create_timer(1.6).timeout
@@ -308,7 +340,7 @@ func fall_asleep() -> void:
 	rotation.y = GameState.checkpoint_yaw
 	head.rotation.x = 0.0
 	velocity = Vector3.ZERO
-	drowsiness.value = 0.0
+	drowsiness.value = drowsiness.minimum()
 	air.value = air.max_value
 	await get_tree().create_timer(0.4).timeout
 	_asleep = false

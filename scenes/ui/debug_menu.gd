@@ -1,6 +1,7 @@
 extends CanvasLayer
-## F1 debug menu: jump to any chapter/area, toggle abilities, skip cutscenes,
-## show placeholder labels, and teleport to any checkpoint in the current area.
+## F1 debug menu: jump to any chapter/area (or straight to a boss phase), toggle
+## abilities, skip cutscenes, show placeholder labels, reset the Drowsiness floor,
+## and teleport to any checkpoint in the current area.
 ##
 ## Autoloaded, so it exists on top of every scene. It deletes itself in
 ## release exports (OS.is_debug_build() is false there), so players never see it.
@@ -40,6 +41,7 @@ func _ready() -> void:
 	%FillDrowsinessButton.pressed.connect(func():
 		close()
 		_with_player(func(p): p.fall_asleep()))
+	%ResetFloorButton.pressed.connect(func(): GameState.set_drowsiness_floor(0.0))
 	invincible_check.toggled.connect(func(on: bool): GameState.debug_invincible = on)
 	skip_cutscenes_check.toggled.connect(func(on: bool): GameState.debug_skip_cutscenes = on)
 	debug_labels_check.toggled.connect(GameState.set_show_debug_labels)
@@ -93,6 +95,14 @@ func _build_area_buttons() -> void:
 			button.alignment = HORIZONTAL_ALIGNMENT_LEFT
 			button.pressed.connect(_jump_to_area.bind(area["id"], int(chapter["number"])))
 			area_list.add_child(button)
+			# Optional part-way starts (boss phases, closing cutscenes...).
+			var starts: Array = area.get("debug_starts", [])
+			for i in starts.size():
+				var start_button := Button.new()
+				start_button.text = "        > %s" % starts[i]
+				start_button.alignment = HORIZONTAL_ALIGNMENT_LEFT
+				start_button.pressed.connect(_jump_to_area.bind(area["id"], int(chapter["number"]), i + 1))
+				area_list.add_child(start_button)
 
 
 func _build_ability_toggles() -> void:
@@ -132,7 +142,9 @@ func _teleport_to(checkpoint: Node3D) -> void:
 		GameState.set_checkpoint(checkpoint.global_position, checkpoint.global_rotation.y))
 
 
-func _jump_to_area(area_id: String, chapter: int) -> void:
+## `start` > 0 starts the area part-way through (see "debug_starts" in areas.json).
+func _jump_to_area(area_id: String, chapter: int, start: int = 0) -> void:
+	GameState.debug_boss_start = start
 	if auto_abilities_check.button_pressed:
 		# Give the abilities the player would normally have by this chapter.
 		GameState.grant_abilities_for_chapter(chapter)

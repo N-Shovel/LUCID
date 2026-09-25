@@ -11,18 +11,19 @@ give me exact click-by-click steps.
 
 ## Current status (updated 2026-09-26)
 - **Done and approved:** Phase 0, Phase 1, Phase 2a (areas 1-1 to 1-3) plus its feedback fixes,
-  and Phase 2a.5 (Dream Lens, commit `7189b90`; built, waiting for my OK).
-- **Next:** Phase 2b (the Lamplighter boss with 3 phases, closing cutscene, Anchor 1 + Dawnbreak).
-  Don't start it until I approve 2a.5. The boss area id is `1-boss` (still the placeholder scene;
-  the 1-3 exit already leads there). Reuse `scenes/bosses/lamplighter.tscn` (placeholder with
-  `glide_to`, `face`, `reach`, `set_head_brightness`, `vanish`). Put a few lens Lucidity errors in the
-  arena (agreed idea).
-- **Open decisions:** the falling-asleep penalty (see "Feedback backlog"; I'll pick one, with the
-  safety net for required Bends). New tutorial/connective lines are marked `"NEW"` in the notes
-  of `data/dialogue/ch1.json` for my review.
-- **Tests:** `tests/load_all.gd` and `tests/phase2a_test.gd` (covers 2a and 2a.5) must pass
-  before each commit. The level `.tscn` files are the source of truth: edit them directly (the
-  scripts that first generated them no longer exist).
+  and Phase 2a.5 (Dream Lens).
+- **Built, waiting for my OK:** the pre-2b changes (noticed errors return to normal, the Drowsiness
+  floor penalty, the movement-lock safety rule and the 1-3 gear fix) and Phase 2b (the Lamplighter
+  boss in `1-boss`, closing cutscene, Anchor 1 + Dawnbreak). Chapter 1 is complete; its end leads
+  to `2-1` (still the placeholder scene).
+- **Next:** Phase 3 (Chapter 2). Don't start it until I approve 2b.
+- **Open decisions:** New tutorial/connective lines are marked `"NEW"` in the notes of
+  `data/dialogue/ch1.json` for my review (Phase 2b added the boss-fight Mote lines).
+- **Tests:** `tests/load_all.gd`, `tests/phase2a_test.gd` (covers 2a and 2a.5) and
+  `tests/phase2b_test.gd` (the pre-2b changes and 2b) must pass before each commit. The level
+  `.tscn` files are the source of truth: edit them directly (the scripts that first generated
+  them no longer exist). After adding a new `class_name`, run Godot once with `--import` so the
+  class cache knows it.
 
 ## Tech stack
 - **Engine:** Godot 4.x (latest stable), **GDScript** only
@@ -100,6 +101,36 @@ res://
 - **Tests (headless):** `tests/load_all.gd` (every script/scene loads) and one play-through test per
   phase, e.g. `--headless --fixed-fps 60 --path . -s res://tests/phase2a_test.gd`.
   `tests/screenshots.gd` (needs a window) renders views of the Chapter 1 areas.
+
+## Code conventions (added in Phase 2b)
+- **Safety rule: a player who can't move can't be hurt.** Dialogue that locks movement (blocking
+  dialogue, cutscenes) may only START when the player is on safe, stable ground and out of danger:
+  `await Cutscene.wait_until_safe(player)` first (it waits for `player.is_on_safe_ground()`: on a
+  floor that isn't moving, not swimming or knocked back, no chasing enemy within 10 m). In
+  platforming or combat areas, use ambient lines instead (`DialogueManager.start(id, false)`).
+  While `player.is_movement_locked()` is true: no Drowsiness, no Air loss, no knockback, and
+  `fall_asleep()` is ignored (only falling out of the world, `fall_asleep(true)`, still counts).
+  Bosses clear their hazards (`fight.stop()`) before any between-phase cutscene.
+- **Noticed dream errors return to normal:** the prop gets a `restore_normal()` method that
+  DreamError calls at the peak of its light-green flash (lens-only props instead get
+  `lens_amount_changed(0.0)` for good). Props without the method just flash.
+- **Drowsiness floor:** `GameState.drowsiness_floor` (0-50). `player.fall_asleep()` raises it by 10;
+  `GameState.collect_anchor(chapter)` resets it (and grants the chapter's ability, and shows the
+  HUD's Anchor banner). The HUD draws it as a line on the Drowsiness bar.
+- **Bendable:** `enabled` (off = can't be Bent right now) and `required` (a Bend the story needs:
+  if you can't afford it, it takes what you have; free at 0). The prompt shows `cost_for(lucidity)`.
+- **Bosses:** the area script owns the story (intro, between-phase cutscenes, defeat, closing) and
+  a separate fight node owns the gameplay (`start_phase(n)`, `stop()`, signal `phase_won(n)`); see
+  `area_1_boss.gd` + `scenes/bosses/lamplighter_fight.gd`. Boss HUD bar: `player.hud.show_boss_bar()`,
+  `set_boss_bar()`, `hide_boss_bar()`. Falling asleep mid-fight restarts the current phase but
+  keeps progress already made.
+- **Debug starts:** an area in `data/areas.json` can list `"debug_starts"`: the F1 menu adds one
+  button each, which sets `GameState.debug_boss_start` (1, 2, ...) before loading the area. The area
+  reads it once in `_ready()` and sets it back to 0.
+- **Dawnbreak:** `player.dawnbreak` (Q, 6 s cooldown). Nodes in the group `dawnbreak_target` with
+  `on_dawnbreak(full_power)` are hit when within 14 m and in line of sight. It also leaves a
+  6-second pool of dawn light (a LightZone) where Ren stood.
+- **Groups (new):** `dawnbreak_target`.
 
 ## Assets
 - All assets live in `assets/` and are listed in `assets/ASSETS.md` with their license.
@@ -196,7 +227,12 @@ These first-person changes to the Story Bible are approved. Follow them when bui
 - Dream errors can **only** be noticed through the raised lens (~0.6 s). Without it, the aim ray
   and crosshair ignore them.
 - **Lens-only errors** (`DreamError.lens_only`) look normal to the naked eye; through the lens they
-  shimmer and show what's wrong, and stay that way once noticed. First one: the mailbox shadow in 1-2.
+  shimmer and show what's wrong. First one: the mailbox shadow in 1-2.
+- **Noticed errors return to normal** (replaces "stays wrong once noticed"): the whole object
+  flashes light green for about a second and turns into its normal version (the clock gets 12
+  hours, the fountain flows down, the signpost stops scrambling, the mailbox shadow points away
+  from the lamp, the backward clock runs forward). The stairs hanging off the wall in 1-2 have no
+  normal version, so they fold away. If an error's wrongness is ever needed for a puzzle, ask first.
 - While the lens is up: half speed, no sprint, no Pulse. **Bend still works.** Mote hides.
 - **Echoes (Ch. 2):** their "am I visible?" check uses the camera's current FOV, so raising the
   lens narrows the view and lets Echoes creep in from the edges.
@@ -205,6 +241,12 @@ These first-person changes to the Story Bible are approved. Follow them when bui
   (that stays Echo Call's job). The lens keeps working after Mote's confession.
 
 **Combat and enemies**
+- **Falling asleep deeper (penalty):** each time, the minimum Drowsiness goes up by 10 for good (the
+  bar can't drain below it; you wake up at it). Capped at 50 so it can't become unwinnable, and
+  reset to 0 when you collect an Anchor. A marker line on the Drowsiness bar shows it.
+- **No harm while locked:** dialogue that locks movement only starts on safe, stable ground, out of
+  danger; platforming and combat areas use non-blocking lines. While movement is locked the player
+  takes no Drowsiness or other harm (see "Code conventions (added in Phase 2b)").
 - **Lamplighter Phase 2 swings:** 1-second spatial "whoosh" sound plus a glowing floor arc before each
   swing; swings slow enough to step out of.
 - **Examiner "bullet-hell":** every projectile comes from the Examiner's direction, glows, and moves
@@ -232,19 +274,7 @@ These first-person changes to the Story Bible are approved. Follow them when bui
 
 ## Feedback backlog
 Polish ideas from playtesting, to schedule later (not part of any phase yet).
-- **Falling asleep deeper has no penalty.** Options (pick one or combine):
-  1. *Lose all Lucidity on respawn* (your proposal). Simple and clear. Risk: noticed dream errors
-     don't come back, so a player could be stuck unable to afford a required Bend. Needs a safety
-     net, e.g. required Bends are free when Lucidity is empty, or noticed errors re-arm on respawn.
-  2. *Lose half your Lucidity.* Softer version of 1; same safety net needed.
-  3. *Leave your Lucidity behind:* it drops as a glowing wisp where you fell asleep. Reach it
-     again to get it back; fall asleep again first and it's gone. Adds tension without instant loss.
-  4. *Wake up groggy:* respawn with Drowsiness at 30-40% (vignette + slower movement), draining
-     normally. Makes the next few seconds riskier instead of taking resources.
-  5. *The dream resets a little:* the area's noticed dream errors become un-noticed (you re-find
-     them for Lucidity), but Bends you've made stay done. Mostly costs time.
-  6. *Story consequence:* count how often Ren falls asleep; the Somnarch mentions it ("You keep
-     coming back to sleep..."). No gameplay cost, but it's noticed.
+- _(empty: the falling-asleep penalty was decided; see "Approved adaptations")_
 
 ## Rules
 - Keep scope realistic for a solo beginner: simple animations, built-in navigation

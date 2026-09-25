@@ -70,3 +70,25 @@ Status key: **[placeholder]** = something in the game stands in for it now.
   `scenes/player/shaders/lens_frame.gdshader`; fine to keep.)
 - [placeholder] `lens.ogg` in `assets/audio/sfx/`: a soft paper/glass sound for raising the lens.
 - [upcoming] Footstep sounds on cobblestone and wood.
+
+## Phase 2b: The Lamplighter boss, Anchor 1, Dawnbreak
+- [placeholder] Boss arena lanterns: four big lanterns on stone pedestals, low-poly 3D. (Now: `scenes/props/boss_lantern.tscn`, boxes.)
+- [placeholder] The Dusk Lantern: a huge ornate lantern on a wide stone base (about 5 m tall), low-poly 3D. The glass part should be a separate piece so it can glow. (Now: `scenes/props/dusk_lantern.tscn`, cylinder + cage + sphere.)
+- [placeholder] Ember wisp: a small fireball or glowing ember, particles or a textured sphere. (Now: orange sphere, `scenes/bosses/ember_wisp.tscn`.)
+- [placeholder] Anchor 1, a twin-bell alarm clock, low-poly 3D. (Now: gold cylinders, `scenes/props/alarm_clock.tscn`.)
+- [placeholder] Candle in a brass holder, low-poly 3D (the "flame burns down" dream error). (Now: `scenes/props/downward_flame.tscn`.)
+- [placeholder] Stone owl statue, low-poly 3D, with the eyes as separate pieces (they open through the lens). (Now: `scenes/props/watching_statue.tscn`.)
+- [placeholder] Clock-face floor texture for the tower top (big numbers around the edge). (Now: grid material + Label3D numbers + box hands in `area_1_boss.tscn`.)
+- [placeholder] Sound effects (.ogg) in `assets/audio/sfx/`, same drop-in rule:
+  - `dawnbreak.ogg`: a bright rising chime / light burst
+  - `ember.ogg`: a fireball being thrown (soft whoomp)
+  - `hurt.ogg`: a dull thud when a wisp or a swing hits Ren
+  - `boss_hit.ogg`: the Lamplighter taking a hit (glass rattling, a groan)
+  - `clink.ogg`: a hit bouncing off a shield (glassy clink)
+  - `snuff.ogg`: a big flame going out
+  - `swing.ogg`: exactly 1 second of a heavy lantern whooshing (the warning before each swing)
+  - `crack.ogg`: glass or stone cracking
+  - `shatter.ogg`: a big lantern shattering
+  - `alarm.ogg`: an old twin-bell alarm clock ringing (about 0.5 s, it repeats)
+  - `rumble.ogg`: a deep rumble (the tower cracking apart)
+- [upcoming] Boss music for the Lamplighter fight (.ogg), and a gentle "morning" cue for the closing.

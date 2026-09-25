@@ -9,6 +9,8 @@ extends Node3D
 ## Time puzzle: set the three big clocks to 6:00 (hold E on each). Solving it
 ## raises floating planks up to the door at the top (-> the boss, Phase 2b).
 ## Falling more than a few meters = falling asleep (back to the last checkpoint).
+## This is a platforming area, so every Mote line here is ambient (never blocks
+## movement): see the safety rule in cutscene.gd.
 
 ## How far you can drop before it counts as falling asleep.
 const MAX_FALL := 5.0
@@ -59,11 +61,14 @@ func _on_gear_reversed() -> void:
 
 # --- Time puzzle -------------------------------------------------------------
 
+## The trigger covers the whole landing, including the top of Gear C's ride, so
+## the player may still be on a moving platform here. (This used to be blocking
+## dialogue, which froze the player on the gear.)
 func _on_puzzle_reached(_player: Node3D) -> void:
 	if GameState.has_flag("1-3:clocks_solved"):
 		return
 	GameState.set_objective("Set all three clocks to six (hold E on a clock)")
-	await Cutscene.say("ch1_time_puzzle")
+	DialogueManager.start("ch1_time_puzzle", false)
 
 
 func _on_clock_settled(_hour: int) -> void:

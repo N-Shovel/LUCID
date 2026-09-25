@@ -1,5 +1,5 @@
 {
-	"_comment": "Registry of every playable area. GameState loads this; the F1 debug menu lists it. When an area gets built, fill in its 'scene' path. An empty 'scene' loads the placeholder area scene. 'phase' is the build phase that creates it.",
+	"_comment": "Registry of every playable area. GameState loads this; the F1 debug menu lists it. When an area gets built, fill in its 'scene' path. An empty 'scene' loads the placeholder area scene. 'phase' is the build phase that creates it. Optional 'debug_starts': extra F1 menu buttons that start the area part-way through (button N sets GameState.debug_boss_start = N).",
 	"chapters": [
 		{
 			"number": 0,
@@ -15,7 +15,8 @@
 				{ "id": "1-1", "name": "Town Square", "scene": "res://scenes/chapters/ch1/area_1_1.tscn", "phase": 2 },
 				{ "id": "1-2", "name": "The Lantern Streets", "scene": "res://scenes/chapters/ch1/area_1_2.tscn", "phase": 2 },
 				{ "id": "1-3", "name": "The Clock Tower Climb", "scene": "res://scenes/chapters/ch1/area_1_3.tscn", "phase": 2 },
-				{ "id": "1-boss", "name": "Boss: The Lamplighter", "scene": "", "phase": 2 }
+				{ "id": "1-boss", "name": "Boss: The Lamplighter", "scene": "res://scenes/chapters/ch1/area_1_boss.tscn", "phase": 2,
+				  "debug_starts": ["Phase 1: the lanterns burn", "Phase 2: total darkness", "Phase 3: last light (Dusk Lantern)", "Defeated: closing cutscene + Anchor 1"] }
 			]
 		},
 		{

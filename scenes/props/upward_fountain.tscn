@@ -1,6 +1,7 @@
-[gd_scene load_steps=11 format=3]
+[gd_scene load_steps=12 format=3]
 
 [ext_resource type="Script" path="res://scripts/systems/dream_error.gd" id="1_error"]
+[ext_resource type="Script" path="res://scenes/props/upward_fountain.gd" id="2_fountain"]
 
 [sub_resource type="CylinderShape3D" id="Shape_basin"]
 height = 0.6
@@ -49,6 +50,7 @@ roughness = 0.1
 
 ; PLACEHOLDER fountain: a stone basin with water droplets that rise instead of fall.
 [node name="UpwardFountain" type="StaticBody3D"]
+script = ExtResource("2_fountain")
 collision_layer = 8
 collision_mask = 0
 

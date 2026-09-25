@@ -2,6 +2,7 @@ extends StaticBody3D
 ## A clock face that builds its own numbers. The face points along +Z (toward the viewer).
 ## - hours = 13: the Ch. 1 dream error (clock_13.tscn).
 ## - tick_speed below 0: a clock running backward (another dream error in the tower).
+##   Both go back to a normal clock when noticed (restore_normal, see dream_error.gd).
 ## - With a BendSpin child: the Ch. 1 time puzzle. Hold E to spin the hands; on
 ##   release they snap to the nearest hour. The face glows gold at `target_hour`.
 ## PLACEHOLDER look: flat disc, Label3D numbers, box hands.
@@ -34,6 +35,30 @@ var _snap_tween: Tween
 
 
 func _ready() -> void:
+	_build_numbers()
+	# Every copy of this scene shares one face material; give this one its own
+	# so glowing one clock doesn't light up all of them.
+	_face_material = StandardMaterial3D.new()
+	_face_material.albedo_color = FACE_COLOR
+	face.set_surface_override_material(0, _face_material)
+	_update_hands()
+	_update_glow()
+
+
+## A noticed dream error goes back to being an ordinary clock: 12 hours, and
+## running forward at real speed (the minute hand creeps, the hour hand barely moves).
+func restore_normal() -> void:
+	if hours != 12:
+		hours = 12
+		_build_numbers()
+		_update_hands()
+	if tick_speed < 0.0:
+		tick_speed = 1.0 / 3600.0
+
+
+func _build_numbers() -> void:
+	for old in numbers.get_children():
+		old.queue_free()
 	for i in range(1, hours + 1):
 		var label := Label3D.new()
 		label.text = str(i)
@@ -46,13 +71,6 @@ func _ready() -> void:
 		var angle := TAU * i / hours
 		label.position = Vector3(sin(angle), cos(angle), 0.0) * radius * 0.8 + Vector3(0, 0, 0.06)
 		numbers.add_child(label)
-	# Every copy of this scene shares one face material; give this one its own
-	# so glowing one clock doesn't light up all of them.
-	_face_material = StandardMaterial3D.new()
-	_face_material.albedo_color = FACE_COLOR
-	face.set_surface_override_material(0, _face_material)
-	_update_hands()
-	_update_glow()
 
 
 func _process(delta: float) -> void:

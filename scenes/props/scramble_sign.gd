@@ -1,6 +1,8 @@
 extends StaticBody3D
 ## A signpost whose words scramble whenever you look away (a Ch. 1 dream error).
 ## "Look away" = the sign leaves the screen, detected by VisibleOnScreenNotifier3D.
+## Once noticed (through the Dream Lens) it goes back to normal: correct words, no
+## more scrambling.
 
 @export var text := "TOWN SQUARE"
 
@@ -11,6 +13,12 @@ extends StaticBody3D
 func _ready() -> void:
 	label.text = text
 	notifier.screen_exited.connect(_scramble)
+
+
+## Called by DreamError when it's noticed.
+func restore_normal() -> void:
+	notifier.screen_exited.disconnect(_scramble)
+	label.text = text
 
 
 func _scramble() -> void:

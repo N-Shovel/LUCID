@@ -27,6 +27,17 @@ static func create(sound_name: String) -> AudioStream:
 		"snap":       stream = _tones([1400.0], 0.08)              # clock hands click to an hour
 		"door":       stream = _sweep(120.0, 60.0, 1.2)            # something heavy opens
 		"lens":       stream = _sweep(900.0, 1200.0, 0.12)         # the Dream Lens is raised
+		"dawnbreak":  stream = _tones([523.3, 659.3, 784.0, 1046.5], 1.2) # Dawnbreak light burst
+		"ember":      stream = _sweep(200.0, 420.0, 0.3)           # the Lamplighter throws a wisp
+		"hurt":       stream = _tones([140.0, 147.0], 0.35)        # hit by a wisp or a swing
+		"boss_hit":   stream = _sweep(600.0, 180.0, 0.4)           # the boss takes a hit
+		"clink":      stream = _tones([1800.0, 2400.0], 0.15)      # a hit that does nothing
+		"snuff":      stream = _noise_burst(0.5)                   # a big lantern goes out
+		"swing":      stream = _noise_burst(1.0)                   # 1 s warning before a swing
+		"crack":      stream = _sweep(1200.0, 300.0, 0.25)         # glass or stone cracking
+		"shatter":    stream = _noise_burst(1.1)                   # a lantern shatters
+		"alarm":      stream = _tones([1318.5, 1567.98], 0.5)      # the alarm clock rings
+		"rumble":     stream = _tones([55.0, 58.0, 61.0], 2.0)     # the tower starts to crack
 		_:
 			return null
 	return stream

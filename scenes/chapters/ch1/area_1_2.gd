@@ -34,7 +34,8 @@ func _ready() -> void:
 	world_environment.environment = world_environment.environment.duplicate(true)
 	_bake_navigation()
 	GameState.set_objective("Follow the lanterns toward the clock tower")
-	$Triggers/DrowserIntro.triggered.connect(func(_p): Cutscene.say("ch1_drowser_intro"))
+	# Drowsers are right there, so Mote explains them without stopping the player.
+	$Triggers/DrowserIntro.triggered.connect(func(_p): DialogueManager.start("ch1_drowser_intro", false))
 	$Triggers/Sighting.triggered.connect(_on_sighting_triggered)
 	$Triggers/LensHint.triggered.connect(func(_p):
 		if not $WrongShadow/DreamError.is_noticed:
@@ -68,6 +69,9 @@ func _light_rooftops() -> void:
 
 
 func _on_sighting_triggered(_player: Node3D) -> void:
+	if not GameState.debug_skip_cutscenes:
+		# Not while a Drowser is chasing or the player is mid-jump.
+		await Cutscene.wait_until_safe(player)
 	_sighted = true
 	if GameState.debug_skip_cutscenes:
 		_go_dark(0.0)

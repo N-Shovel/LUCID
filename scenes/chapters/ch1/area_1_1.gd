@@ -180,6 +180,8 @@ func _on_dream_error_noticed() -> void:
 		return
 	GameState.set_objective("Bend the crates into stairs (hold E)")
 	crates_hint.active = true
+	# Blocking lines only on solid ground (not mid-jump off the fountain).
+	await Cutscene.wait_until_safe(player)
 	await Cutscene.say("ch1_bend_tutorial")
 
 

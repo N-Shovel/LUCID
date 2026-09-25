@@ -1,6 +1,7 @@
-[gd_scene load_steps=10 format=3]
+[gd_scene load_steps=18 format=3]
 
 [ext_resource type="Script" path="res://scenes/bosses/lamplighter.gd" id="1_lamp"]
+[ext_resource type="Script" path="res://scripts/systems/bend_freeze.gd" id="2_freeze"]
 
 [sub_resource type="CylinderMesh" id="Mesh_coat"]
 top_radius = 0.28
@@ -32,8 +33,40 @@ emission_enabled = true
 emission = Color(1, 0.6, 0.2, 1)
 emission_energy_multiplier = 3.0
 
+[sub_resource type="CapsuleShape3D" id="Shape_body"]
+radius = 0.6
+height = 3.5
+
+[sub_resource type="SphereMesh" id="Mesh_shield"]
+radius = 2.0
+height = 4.0
+
+[sub_resource type="StandardMaterial3D" id="Mat_shield"]
+transparency = 1
+shading_mode = 0
+cull_mode = 2
+albedo_color = Color(1, 0.6, 0.25, 0.18)
+
+[sub_resource type="StandardMaterial3D" id="Mat_arc"]
+transparency = 1
+shading_mode = 0
+cull_mode = 2
+albedo_color = Color(1, 0.45, 0.1, 0.4)
+
+[sub_resource type="BoxMesh" id="Mesh_arc_placeholder"]
+size = Vector3(0.01, 0.01, 0.01)
+material = SubResource("Mat_arc")
+
+[sub_resource type="BoxMesh" id="Mesh_crack"]
+size = Vector3(0.03, 0.5, 0.02)
+
+[sub_resource type="StandardMaterial3D" id="Mat_crack"]
+shading_mode = 0
+albedo_color = Color(0.1, 0.02, 0, 1)
+
 ; PLACEHOLDER Lamplighter (about 3.4 m tall). Faces -Z. Origin at his feet.
-; No collision yet: in Phase 2a he's only seen from a distance.
+; Hitbox: layer 3 ("enemy" = 4), so the aim ray (Freeze) and nothing else hits it;
+; the player walks through him, like through Drowsers.
 [node name="Lamplighter" type="Node3D"]
 script = ExtResource("1_lamp")
 
@@ -80,6 +113,53 @@ surface_material_override/0 = SubResource("Mat_flame")
 light_color = Color(1, 0.65, 0.3, 1)
 light_energy = 3.0
 omni_range = 9.0
+
+[node name="Cracks" type="Node3D" parent="Head"]
+visible = false
+
+[node name="Crack1" type="MeshInstance3D" parent="Head/Cracks"]
+transform = Transform3D(0.9, -0.43, 0, 0.43, 0.9, 0, 0, 0, 1, 0.05, 0, -0.25)
+mesh = SubResource("Mesh_crack")
+surface_material_override/0 = SubResource("Mat_crack")
+
+[node name="Crack2" type="MeshInstance3D" parent="Head/Cracks"]
+transform = Transform3D(0.8, 0.6, 0, -0.6, 0.8, 0, 0, 0, 1, -0.08, 0.06, -0.24)
+mesh = SubResource("Mesh_crack")
+surface_material_override/0 = SubResource("Mat_crack")
+
+[node name="Hitbox" type="StaticBody3D" parent="."]
+collision_layer = 4
+collision_mask = 0
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Hitbox"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.75, 0)
+shape = SubResource("Shape_body")
+
+; Only switched on in the fight's last phase (lamplighter_fight.gd).
+[node name="Freeze" type="Node" parent="."]
+script = ExtResource("2_freeze")
+freeze_seconds = 4.0
+lucidity_cost = 15.0
+bend_time = 0.5
+max_range = 8.0
+one_shot = false
+prompt = "Freeze him"
+enabled = false
+
+; Phase 1 protection while his four lanterns burn.
+[node name="Shield" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.8, 0)
+visible = false
+cast_shadow = 0
+mesh = SubResource("Mesh_shield")
+surface_material_override/0 = SubResource("Mat_shield")
+
+; Phase 2 swing warning (the mesh is built in code for each swing).
+[node name="SwingArc" type="MeshInstance3D" parent="."]
+visible = false
+cast_shadow = 0
+mesh = SubResource("Mesh_arc_placeholder")
+surface_material_override/0 = SubResource("Mat_arc")
 
 [node name="Label3D" type="Label3D" parent="." groups=["debug_label"]]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 4, 0)

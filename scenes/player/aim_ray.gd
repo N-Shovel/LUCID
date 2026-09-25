@@ -134,8 +134,9 @@ func _update_use(delta: float) -> void:
 
 
 func _update_bend(bendable: Bendable, delta: float) -> void:
+	var cost := bendable.cost_for(lucidity.value)
 	if not _bending:
-		if lucidity.value < bendable.lucidity_cost:
+		if lucidity.value < cost:
 			GameState.show_message("Not enough Lucidity")
 			AudioManager.play_sound("fail")
 			_hold_time = -1.0
@@ -144,7 +145,7 @@ func _update_bend(bendable: Bendable, delta: float) -> void:
 		_bend_timer = 0.0
 		if bendable.continuous:
 			# Pay once up front, then it keeps going until E is released.
-			lucidity.try_spend(bendable.lucidity_cost)
+			lucidity.try_spend(cost)
 			_holding = bendable
 			bendable.hold_started()
 	if bendable.continuous:
@@ -154,7 +155,7 @@ func _update_bend(bendable: Bendable, delta: float) -> void:
 	_bend_timer += delta
 	bend_progress.emit(_bend_timer / bendable.bend_time)
 	if _bend_timer >= bendable.bend_time:
-		lucidity.try_spend(bendable.lucidity_cost)
+		lucidity.try_spend(cost)
 		bendable.bend()
 		_cancel_use()
 		_set_target(_find_target())

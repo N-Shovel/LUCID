@@ -13,6 +13,10 @@ signal checkpoint_set(area_id: String, position: Vector3)
 signal message(text: String)
 ## The current goal shown in the top-left of the HUD ("" hides it).
 signal objective_changed(text: String)
+## The lowest Drowsiness can drain to changed (the HUD moves its marker line).
+signal drowsiness_floor_changed(value: float)
+## A chapter's Anchor was picked up (the HUD shows the big Anchor banner).
+signal anchor_collected(chapter: int)
 
 const AREAS_PATH := "res://data/areas.json"
 const FRAGMENTS_PATH := "res://data/fragments.json"
@@ -26,12 +30,30 @@ const PLACEHOLDER_AREA_SCENE := "res://scenes/chapters/placeholder_area.tscn"
 const ABILITIES := ["pulse", "bend", "lens", "dawnbreak", "echo_call", "unlock"]
 ## Which ability each chapter's Anchor unlocks (chapter number -> ability).
 const ANCHOR_ABILITY := {1: "dawnbreak", 2: "echo_call", 3: "unlock"}
+## What the Anchor banner says for each chapter (text from the Story Bible).
+const ANCHORS := {
+	1: {"name": "THE ALARM CLOCK", "ability": "DAWNBREAK",
+		"text": "Press Q to release a burst of light that clears darkness and stuns shadow enemies."},
+	2: {"name": "THE PHONE", "ability": "ECHO CALL",
+		"text": "Press F to call out and hear distant echoes, which reveal hidden paths and invisible platforms."},
+	3: {"name": "THE FRONT DOOR KEY", "ability": "UNLOCK",
+		"text": "Open \"sealed\" dream doors and shortcuts."},
+}
+
+## Falling asleep deeper raises the lowest Drowsiness can drain to by this much,
+## up to the cap. Collecting an Anchor resets it to 0. (Approved adaptation.)
+const DROWSINESS_FLOOR_STEP := 10.0
+const DROWSINESS_FLOOR_MAX := 50.0
 
 ## ability name -> enabled?
 var abilities: Dictionary = {}
 var current_chapter: int = 0
 var current_area: String = ""
 var fragments_collected: Array[int] = []
+## Chapters whose Anchor has been collected.
+var anchors_collected: Array[int] = []
+## Drowsiness can't drain below this (see DROWSINESS_FLOOR_STEP).
+var drowsiness_floor := 0.0
 ## Hall of Masks (Ch. 4). All masks broken unlocks the "Hold it" ending choice.
 var masks_broken: Array[String] = []
 ## Where the player respawns after "falling asleep deeper".
@@ -60,6 +82,10 @@ var player_lucidity: float = 0.0
 var debug_invincible := false
 ## Debug menu option: skip story cutscenes (their end result still happens).
 var debug_skip_cutscenes := false
+## Debug menu: start the next boss area at this point instead of the beginning
+## (1..3 = that fight phase, 4 = straight to the closing cutscene). The boss area
+## reads it once and sets it back to 0.
+var debug_boss_start := 0
 ## Placeholder name labels on props ("Clock (13 hours)"...) are in the
 ## "debug_label" group. Hidden by default because they give dream errors away;
 ## the debug menu can show them.
@@ -89,6 +115,8 @@ func reset() -> void:
 	current_chapter = 0
 	current_area = ""
 	fragments_collected.clear()
+	anchors_collected.clear()
+	set_drowsiness_floor(0.0)
 	masks_broken.clear()
 	checkpoint_area = ""
 	checkpoint_position = Vector3.ZERO
@@ -202,6 +230,30 @@ func collect_fragment(fragment_id: int) -> void:
 ## The fragment's data from fragments.json (title, text, ...), or {} if unknown.
 func get_fragment(fragment_id: int) -> Dictionary:
 	return fragments.get(fragment_id, {})
+
+
+## The end of a chapter: grant its ability, and wake up a little (the Drowsiness
+## floor goes back to 0).
+func collect_anchor(chapter: int) -> void:
+	if chapter in anchors_collected:
+		return
+	anchors_collected.append(chapter)
+	if ANCHOR_ABILITY.has(chapter):
+		set_ability(ANCHOR_ABILITY[chapter], true)
+	set_drowsiness_floor(0.0)
+	anchor_collected.emit(chapter)
+
+
+# --- Drowsiness floor (the falling-asleep penalty) -------------------------------
+
+## Called each time the player falls asleep deeper.
+func raise_drowsiness_floor() -> void:
+	set_drowsiness_floor(minf(drowsiness_floor + DROWSINESS_FLOOR_STEP, DROWSINESS_FLOOR_MAX))
+
+
+func set_drowsiness_floor(value: float) -> void:
+	drowsiness_floor = clampf(value, 0.0, DROWSINESS_FLOOR_MAX)
+	drowsiness_floor_changed.emit(drowsiness_floor)
 
 
 func set_checkpoint(position: Vector3, yaw: float = 0.0) -> void:

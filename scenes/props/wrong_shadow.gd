@@ -2,6 +2,7 @@ extends StaticBody3D
 ## A lens-only dream error (Ch. 1): the mailbox's shadow looks normal until you
 ## raise the Dream Lens. Then it swings around to point TOWARD the lamp.
 ## Crossfades between the two shadows as the lens rises (see dream_error.gd).
+## Once noticed, DreamError sends amount 0 for good: the shadow is normal again.
 
 @onready var normal_shadow: MeshInstance3D = $NormalShadow
 @onready var wrong_shadow: MeshInstance3D = $Shadow

@@ -1,13 +1,14 @@
 extends CanvasLayer
-## The in-game HUD: Lucidity / Drowsiness / Air bars, crosshair, action prompt,
-## objective, messages, fragment pickups, screen effects, the fade for falling
-## asleep, and letterbox bars during cutscenes.
+## The in-game HUD: Lucidity / Drowsiness / Air / Dawnbreak bars, crosshair, action
+## prompt, objective, messages, fragment pickups, the boss bar, the Anchor banner,
+## screen effects, the fade for falling asleep, and letterbox bars during cutscenes.
 ## Lives inside the player scene and reads the player's meters directly.
 
 ## Drowsiness below this ratio has no visual effect yet.
 const DROWSY_EFFECT_START := 0.3
 const MESSAGE_SECONDS := 2.5
 const FRAGMENT_SECONDS := 6.0
+const ANCHOR_SECONDS := 7.0
 ## Height of each black cutscene bar (the HUD is laid out for 1920x1080).
 const LETTERBOX_HEIGHT := 110.0
 
@@ -32,8 +33,19 @@ const LETTERBOX_HEIGHT := 110.0
 @onready var lens_frame: ColorRect = %LensFrame
 @onready var letterbox_top: ColorRect = %LetterboxTop
 @onready var letterbox_bottom: ColorRect = %LetterboxBottom
+@onready var dawnbreak_row: Control = %DawnbreakRow
+@onready var dawnbreak_bar: ProgressBar = %DawnbreakBar
+@onready var dawn_flash: ColorRect = %DawnFlash
+@onready var boss_bar: Control = %BossBar
+@onready var boss_name: Label = %BossName
+@onready var boss_progress: ProgressBar = %BossProgress
+@onready var anchor_banner: Control = %AnchorBanner
 ## Everything that's hidden while a cutscene plays.
-@onready var _gameplay_nodes: Array[CanvasItem] = [%Bars, %Crosshair, %PromptLabel, %ObjectiveLabel, %HintArrow, %EnemyWarnings]
+@onready var _gameplay_nodes: Array[CanvasItem] = [%Bars, %Crosshair, %PromptLabel, %ObjectiveLabel, %HintArrow, %EnemyWarnings, %BossBar]
+
+## The line on the Drowsiness bar showing how low it can drain (the penalty for
+## falling asleep deeper; see GameState.drowsiness_floor). Built in _ready().
+var drowsiness_floor_marker: ColorRect
 
 var _target: Dictionary = {}
 var _message_tween: Tween
@@ -63,6 +75,12 @@ func _ready() -> void:
 	GameState.fragment_collected.connect(_on_fragment_collected)
 	GameState.objective_changed.connect(_on_objective_changed)
 	player.cutscene_changed.connect(_on_cutscene_changed)
+	_build_floor_marker()
+	GameState.drowsiness_floor_changed.connect(_on_drowsiness_floor_changed)
+	_on_drowsiness_floor_changed(GameState.drowsiness_floor)
+	player.dawnbreak.used.connect(_on_dawnbreak_used)
+	GameState.anchor_collected.connect(_on_anchor_collected)
+	anchor_banner.modulate.a = 0.0
 
 	ripple.visible = false
 	message_label.modulate.a = 0.0
@@ -96,6 +114,33 @@ func _process(_delta: float) -> void:
 
 	underwater_tint.visible = player.head_underwater
 	air_row.visible = player.head_underwater or not player.air.is_full()
+	dawnbreak_row.visible = GameState.has_ability("dawnbreak")
+	dawnbreak_bar.value = player.dawnbreak.readiness()
+
+
+# --- Drowsiness floor marker ---------------------------------------------------
+
+func _build_floor_marker() -> void:
+	drowsiness_floor_marker = ColorRect.new()
+	drowsiness_floor_marker.name = "FloorMarker"
+	drowsiness_floor_marker.color = Color(1.0, 0.92, 0.8, 0.95)
+	drowsiness_floor_marker.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	# Anchored to the bar: left/right anchors are set to the floor ratio below, and
+	# the offsets make it a 3-pixel line a little taller than the bar.
+	drowsiness_floor_marker.anchor_top = 0.0
+	drowsiness_floor_marker.anchor_bottom = 1.0
+	drowsiness_floor_marker.offset_left = -1.5
+	drowsiness_floor_marker.offset_right = 1.5
+	drowsiness_floor_marker.offset_top = -4.0
+	drowsiness_floor_marker.offset_bottom = 4.0
+	drowsiness_bar.add_child(drowsiness_floor_marker)
+
+
+func _on_drowsiness_floor_changed(value: float) -> void:
+	var ratio: float = value / player.drowsiness.max_value
+	drowsiness_floor_marker.anchor_left = ratio
+	drowsiness_floor_marker.anchor_right = ratio
+	drowsiness_floor_marker.visible = value > 0.0
 
 
 # --- Prompt -----------------------------------------------------------------
@@ -113,8 +158,9 @@ func _refresh_prompt() -> void:
 	if interactable:
 		parts.append("[E] " + interactable.prompt)
 	if bendable:
-		var text := "[Hold E] %s (%d)" % [bendable.prompt, int(bendable.lucidity_cost)]
-		if player.lucidity.value < bendable.lucidity_cost:
+		var cost := bendable.cost_for(player.lucidity.value)
+		var text := "[Hold E] %s (%d)" % [bendable.prompt, int(cost)]
+		if player.lucidity.value < cost:
 			text += " - not enough Lucidity"
 		parts.append(text)
 	prompt_label.text = "     ".join(parts)
@@ -154,6 +200,42 @@ func _on_fragment_collected(fragment_id: int) -> void:
 func _on_objective_changed(text: String) -> void:
 	objective_label.text = "" if text.is_empty() else "> " + text
 	objective_label.visible = not text.is_empty()
+
+
+# --- Boss bar and Anchor banner -------------------------------------------------
+
+## Show the bar at the top with a title ("The Lamplighter", "Dusk Lantern").
+## Area scripts call these; set_boss_bar() takes 0..1.
+func show_boss_bar(title: String, ratio: float = 1.0, color: Color = Color(1, 0.55, 0.2)) -> void:
+	boss_name.text = title
+	(boss_progress.get_theme_stylebox("fill") as StyleBoxFlat).bg_color = color
+	boss_progress.value = ratio
+	boss_bar.visible = true
+
+
+func set_boss_bar(ratio: float) -> void:
+	boss_progress.value = clampf(ratio, 0.0, 1.0)
+
+
+func hide_boss_bar() -> void:
+	boss_bar.visible = false
+
+
+func _on_anchor_collected(chapter: int) -> void:
+	var anchor: Dictionary = GameState.ANCHORS.get(chapter, {})
+	%AnchorTitle.text = ">> ANCHOR %d ACQUIRED: %s" % [chapter, anchor.get("name", "?")]
+	%AnchorAbility.text = "New ability: %s" % anchor.get("ability", "?")
+	%AnchorText.text = anchor.get("text", "")
+	var tween := create_tween()
+	tween.tween_property(anchor_banner, "modulate:a", 1.0, 0.6)
+	tween.tween_interval(ANCHOR_SECONDS)
+	tween.tween_property(anchor_banner, "modulate:a", 0.0, 1.0)
+
+
+func _on_dawnbreak_used(full_power: bool) -> void:
+	var tween := create_tween()
+	tween.tween_property(dawn_flash, "color:a", 0.85 if full_power else 0.6, 0.06)
+	tween.tween_property(dawn_flash, "color:a", 0.0, 0.6)
 
 
 # --- Cutscenes and fades ------------------------------------------------------

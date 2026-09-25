@@ -19,8 +19,16 @@ var underwater := false
 func _process(delta: float) -> void:
 	if not underwater:
 		value += refill_rate * delta
+	elif _owner_locked():
+		# Breath is held while dialogue or a cutscene has control.
+		return
 	elif value > 0.0:
 		if not GameState.debug_invincible:
 			value -= drain_rate * delta
 	elif drowsiness:
 		drowsiness.add(drowsiness_when_empty * delta)
+
+
+func _owner_locked() -> bool:
+	var player := get_parent()
+	return player != null and player.has_method("is_movement_locked") and player.is_movement_locked()

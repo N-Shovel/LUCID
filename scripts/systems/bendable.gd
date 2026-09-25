@@ -25,6 +25,13 @@ signal bent
 @export var prompt := "Bend"
 ## Runs while E is held instead of completing once (see the top of this file).
 @export var continuous := false
+## Off = can't be Bent right now (e.g. the Lamplighter can only be frozen in
+## his last phase).
+@export var enabled := true
+## A Bend the story can't continue without (the boss lanterns). Safety net so the
+## player can never get stuck: if they can't afford it, it takes whatever
+## Lucidity they have left, and is free when the bar is empty.
+@export var required := false
 
 var used := false
 
@@ -37,7 +44,14 @@ func _ready() -> void:
 
 
 func can_bend() -> bool:
-	return not (one_shot and used)
+	return enabled and not (one_shot and used)
+
+
+## What this Bend costs someone with `lucidity` Lucidity (see `required`).
+func cost_for(lucidity: float) -> float:
+	if required:
+		return minf(lucidity_cost, lucidity)
+	return lucidity_cost
 
 
 func bend() -> void:

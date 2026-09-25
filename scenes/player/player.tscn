@@ -1,4 +1,4 @@
-[gd_scene load_steps=17 format=3]
+[gd_scene load_steps=18 format=3]
 
 [ext_resource type="Script" path="res://scenes/player/player.gd" id="1_player"]
 [ext_resource type="Script" path="res://scenes/player/aim_ray.gd" id="2_aim"]
@@ -11,6 +11,7 @@
 [ext_resource type="PackedScene" path="res://scenes/ui/pause_menu.tscn" id="9_pause"]
 [ext_resource type="PackedScene" path="res://scenes/ui/journal.tscn" id="10_journal"]
 [ext_resource type="Script" path="res://scripts/systems/dream_lens.gd" id="11_lens"]
+[ext_resource type="Script" path="res://scripts/systems/dawnbreak.gd" id="12_dawnbreak"]
 
 [sub_resource type="CapsuleShape3D" id="Shape_body"]
 radius = 0.35
@@ -84,6 +85,12 @@ camera = NodePath("../Head/Camera3D")
 script = ExtResource("11_lens")
 player = NodePath("..")
 camera = NodePath("../Head/Camera3D")
+
+[node name="Dawnbreak" type="Node" parent="." node_paths=PackedStringArray("player", "camera", "lucidity")]
+script = ExtResource("12_dawnbreak")
+player = NodePath("..")
+camera = NodePath("../Head/Camera3D")
+lucidity = NodePath("../Lucidity")
 
 [node name="HUD" parent="." node_paths=PackedStringArray("player") instance=ExtResource("7_hud")]
 player = NodePath("..")

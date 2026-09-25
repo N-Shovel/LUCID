@@ -1,0 +1,397 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scenes/chapters/ch1/area_1_boss.gd" id="1_area"]
+[ext_resource type="PackedScene" path="res://scenes/player/player.tscn" id="2_player"]
+[ext_resource type="PackedScene" path="res://scenes/bosses/lamplighter.tscn" id="3_lamplighter"]
+[ext_resource type="PackedScene" path="res://scenes/props/boss_lantern.tscn" id="4_boss_lantern"]
+[ext_resource type="PackedScene" path="res://scenes/props/dusk_lantern.tscn" id="5_dusk_lantern"]
+[ext_resource type="Script" path="res://scenes/bosses/lamplighter_fight.gd" id="6_fight"]
+[ext_resource type="PackedScene" path="res://scenes/props/checkpoint.tscn" id="7_checkpoint"]
+[ext_resource type="PackedScene" path="res://scenes/props/alarm_clock.tscn" id="8_alarm_clock"]
+[ext_resource type="PackedScene" path="res://scenes/props/sun_on_string.tscn" id="9_sun"]
+[ext_resource type="PackedScene" path="res://scenes/props/downward_flame.tscn" id="10_flame"]
+[ext_resource type="PackedScene" path="res://scenes/props/watching_statue.tscn" id="11_statue"]
+[ext_resource type="PackedScene" path="res://scenes/props/npc_placeholder.tscn" id="12_npc"]
+[ext_resource type="Script" path="res://scripts/systems/hint_marker.gd" id="13_hint"]
+[ext_resource type="Shader" path="res://scenes/props/materials/placeholder_grid.gdshader" id="14_grid"]
+[ext_resource type="Environment" path="res://scenes/chapters/ch1/ch1_dusk_environment.tres" id="15_env"]
+[ext_resource type="PackedScene" path="res://scenes/props/town_house.tscn" id="16_house"]
+
+[sub_resource type="ShaderMaterial" id="Mat_floor"]
+render_priority = 0
+shader = ExtResource("14_grid")
+shader_parameter/base_color = Color(0.72, 0.66, 0.56, 1)
+shader_parameter/line_color = Color(0.64, 0.58, 0.5, 1)
+shader_parameter/cell_size = 2
+shader_parameter/line_width = 0.02
+
+[sub_resource type="ShaderMaterial" id="Mat_stone"]
+render_priority = 0
+shader = ExtResource("14_grid")
+shader_parameter/base_color = Color(0.36, 0.3, 0.35, 1)
+shader_parameter/line_color = Color(0.43, 0.36, 0.42, 1)
+shader_parameter/cell_size = 1
+shader_parameter/line_width = 0.03
+
+[sub_resource type="StandardMaterial3D" id="Mat_ground"]
+albedo_color = Color(0.3, 0.26, 0.3, 1)
+
+[sub_resource type="StandardMaterial3D" id="Mat_dark"]
+albedo_color = Color(0.1, 0.07, 0.08, 1)
+
+[sub_resource type="StandardMaterial3D" id="Mat_iron"]
+albedo_color = Color(0.16, 0.13, 0.12, 1)
+metallic = 0.7
+
+[sub_resource type="NavigationMesh" id="NavMesh"]
+geometry_parsed_geometry_type = 1
+geometry_collision_mask = 1
+cell_size = 0.25
+cell_height = 0.25
+agent_radius = 0.5
+
+[sub_resource type="BoxMesh" id="Mesh_trapdoor"]
+size = Vector3(1.8, 0.04, 1.8)
+
+[sub_resource type="BoxMesh" id="Mesh_minute"]
+size = Vector3(0.35, 0.04, 9)
+
+[sub_resource type="BoxMesh" id="Mesh_hour"]
+size = Vector3(0.6, 0.04, 6)
+
+[sub_resource type="BoxMesh" id="Mesh_rail"]
+size = Vector3(3.6, 0.07, 0.07)
+
+[sub_resource type="BoxMesh" id="Mesh_rail_post"]
+size = Vector3(0.08, 0.9, 0.08)
+
+[sub_resource type="BoxShape3D" id="Shape_lookout"]
+size = Vector3(3.8, 4, 0.3)
+
+; Area 1-boss: the top of the clock tower, an open round platform under the frozen
+; dusk sky (Story Bible: "BOSS: THE LAMPLIGHTER"). Built from placeholders.
+;   Radius 14 m, a 1.1 m parapet around the edge, -Z is north. The floor is a giant
+;   clock face (numbers around the edge, two hands in the middle).
+;   The player comes up the trapdoor at the south edge. At the south there's a gap
+;   in the parapet (a lookout with an invisible wall) to see the town below.
+;   Four big lanterns stand at the NE/SE/SW/NW edges; the Dusk Lantern is in the
+;   middle. The sun (a lens-only dream error) hangs low in the west.
+;   Lens-only dream errors: the sun (rope), the candle on the east parapet (flame
+;   burns down), the owl statue on the NW parapet (eyes open, watching).
+;   Far below (20 m down, to the south): a few houses and the townsfolk, seen in the
+;   closing cutscene.
+[node name="Area_1_Boss" type="Node3D"]
+script = ExtResource("1_area")
+
+[node name="WorldEnvironment" type="WorldEnvironment" parent="."]
+environment = ExtResource("15_env")
+
+; Sky mode "Light only" (1): the sky doesn't draw its own sun disc; the SunOnString
+; below is the sun you see.
+[node name="Sun" type="DirectionalLight3D" parent="."]
+transform = Transform3D(-0.2425, 0, 0.9701, 0.1122, 0.9933, 0.028, -0.9636, 0.1156, -0.2409, 0, 20, 0)
+light_color = Color(1, 0.62, 0.42, 1)
+shadow_enabled = true
+directional_shadow_max_distance = 60
+sky_mode = 1
+
+[node name="NavigationRegion3D" type="NavigationRegion3D" parent="."]
+navigation_mesh = SubResource("NavMesh")
+
+[node name="Level" type="CSGCombiner3D" parent="NavigationRegion3D"]
+use_collision = true
+
+[node name="Floor" type="CSGCylinder3D" parent="NavigationRegion3D/Level"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.5, 0)
+radius = 14.0
+height = 1.0
+sides = 48
+material = SubResource("Mat_floor")
+
+; A ring: the outer cylinder minus the inner one, minus the lookout gap (south).
+[node name="Parapet" type="CSGCylinder3D" parent="NavigationRegion3D/Level"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.3, 0)
+radius = 14.6
+height = 1.6
+sides = 48
+material = SubResource("Mat_stone")
+
+[node name="Hole" type="CSGCylinder3D" parent="NavigationRegion3D/Level/Parapet"]
+operation = 2
+radius = 13.8
+height = 3.0
+sides = 48
+
+[node name="LookoutGap" type="CSGBox3D" parent="NavigationRegion3D/Level/Parapet"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.5, 14.2)
+operation = 2
+size = Vector3(3.6, 2, 2)
+
+; Invisible wall across the lookout gap, so nobody falls off the tower.
+[node name="LookoutWall" type="StaticBody3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2, 14.25)
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="LookoutWall"]
+shape = SubResource("Shape_lookout")
+
+[node name="Rail" type="MeshInstance3D" parent="LookoutWall"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -1.6, 0)
+mesh = SubResource("Mesh_rail")
+surface_material_override/0 = SubResource("Mat_iron")
+
+[node name="PostLeft" type="MeshInstance3D" parent="LookoutWall"]
+transform = Transform3D(1, 0, 0, 0, 0.45, 0, 0, 0, 1, -1.75, -1.8, 0)
+mesh = SubResource("Mesh_rail_post")
+surface_material_override/0 = SubResource("Mat_iron")
+
+[node name="PostRight" type="MeshInstance3D" parent="LookoutWall"]
+transform = Transform3D(1, 0, 0, 0, 0.45, 0, 0, 0, 1, 1.75, -1.8, 0)
+mesh = SubResource("Mesh_rail_post")
+surface_material_override/0 = SubResource("Mat_iron")
+
+[node name="Trapdoor" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.02, 12)
+mesh = SubResource("Mesh_trapdoor")
+surface_material_override/0 = SubResource("Mat_dark")
+
+; The floor is a clock face: numbers around the edge and two hands frozen at dusk
+; (about ten to seven). The closing cutscene turns them to six o'clock.
+[node name="ClockFace" type="Node3D" parent="."]
+
+[node name="Hour1" type="Label3D" parent="ClockFace"]
+transform = Transform3D(1, 0, 0, 0, 0, -1, 0, 1, 0, 5.8, 0.03, -10.0459)
+modulate = Color(0.25, 0.18, 0.22, 1)
+text = "1"
+font_size = 320
+outline_size = 0
+
+[node name="Hour2" type="Label3D" parent="ClockFace"]
+transform = Transform3D(1, 0, 0, 0, 0, -1, 0, 1, 0, 10.0459, 0.03, -5.8)
+modulate = Color(0.25, 0.18, 0.22, 1)
+text = "2"
+font_size = 320
+outline_size = 0
+
+[node name="Hour3" type="Label3D" parent="ClockFace"]
+transform = Transform3D(1, 0, 0, 0, 0, -1, 0, 1, 0, 11.6, 0.03, -0)
+modulate = Color(0.25, 0.18, 0.22, 1)
+text = "3"
+font_size = 320
+outline_size = 0
+
+[node name="Hour4" type="Label3D" parent="ClockFace"]
+transform = Transform3D(1, 0, 0, 0, 0, -1, 0, 1, 0, 10.0459, 0.03, 5.8)
+modulate = Color(0.25, 0.18, 0.22, 1)
+text = "4"
+font_size = 320
+outline_size = 0
+
+[node name="Hour5" type="Label3D" parent="ClockFace"]
+transform = Transform3D(1, 0, 0, 0, 0, -1, 0, 1, 0, 5.8, 0.03, 10.0459)
+modulate = Color(0.25, 0.18, 0.22, 1)
+text = "5"
+font_size = 320
+outline_size = 0
+
+[node name="Hour6" type="Label3D" parent="ClockFace"]
+transform = Transform3D(1, 0, 0, 0, 0, -1, 0, 1, 0, 0, 0.03, 11.6)
+modulate = Color(0.25, 0.18, 0.22, 1)
+text = "6"
+font_size = 320
+outline_size = 0
+
+[node name="Hour7" type="Label3D" parent="ClockFace"]
+transform = Transform3D(1, 0, 0, 0, 0, -1, 0, 1, 0, -5.8, 0.03, 10.0459)
+modulate = Color(0.25, 0.18, 0.22, 1)
+text = "7"
+font_size = 320
+outline_size = 0
+
+[node name="Hour8" type="Label3D" parent="ClockFace"]
+transform = Transform3D(1, 0, 0, 0, 0, -1, 0, 1, 0, -10.0459, 0.03, 5.8)
+modulate = Color(0.25, 0.18, 0.22, 1)
+text = "8"
+font_size = 320
+outline_size = 0
+
+[node name="Hour9" type="Label3D" parent="ClockFace"]
+transform = Transform3D(1, 0, 0, 0, 0, -1, 0, 1, 0, -11.6, 0.03, 0)
+modulate = Color(0.25, 0.18, 0.22, 1)
+text = "9"
+font_size = 320
+outline_size = 0
+
+[node name="Hour10" type="Label3D" parent="ClockFace"]
+transform = Transform3D(1, 0, 0, 0, 0, -1, 0, 1, 0, -10.0459, 0.03, -5.8)
+modulate = Color(0.25, 0.18, 0.22, 1)
+text = "10"
+font_size = 320
+outline_size = 0
+
+[node name="Hour11" type="Label3D" parent="ClockFace"]
+transform = Transform3D(1, 0, 0, 0, 0, -1, 0, 1, 0, -5.8, 0.03, -10.0459)
+modulate = Color(0.25, 0.18, 0.22, 1)
+text = "11"
+font_size = 320
+outline_size = 0
+
+[node name="Hour12" type="Label3D" parent="ClockFace"]
+transform = Transform3D(1, 0, 0, 0, 0, -1, 0, 1, 0, -0, 0.03, -11.6)
+modulate = Color(0.25, 0.18, 0.22, 1)
+text = "12"
+font_size = 320
+outline_size = 0
+
+[node name="MinuteHand" type="Node3D" parent="ClockFace"]
+transform = Transform3D(0.5, 0, -0.866, 0, 1, 0, 0.866, 0, 0.5, 0, 0, 0)
+
+[node name="Mesh" type="MeshInstance3D" parent="ClockFace/MinuteHand"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.03, -4.5)
+mesh = SubResource("Mesh_minute")
+surface_material_override/0 = SubResource("Mat_dark")
+
+[node name="HourHand" type="Node3D" parent="ClockFace"]
+transform = Transform3D(-0.9063, 0, -0.4226, 0, 1, 0, 0.4226, 0, -0.9063, 0, 0, 0)
+
+[node name="Mesh" type="MeshInstance3D" parent="ClockFace/HourHand"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.04, -3)
+mesh = SubResource("Mesh_hour")
+surface_material_override/0 = SubResource("Mat_dark")
+
+[node name="Lanterns" type="Node3D" parent="."]
+
+[node name="NorthEast" parent="Lanterns" instance=ExtResource("4_boss_lantern")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 7.2125, 0, -7.2125)
+
+[node name="SouthEast" parent="Lanterns" instance=ExtResource("4_boss_lantern")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 7.2125, 0, 7.2125)
+
+[node name="SouthWest" parent="Lanterns" instance=ExtResource("4_boss_lantern")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -7.2125, 0, 7.2125)
+
+[node name="NorthWest" parent="Lanterns" instance=ExtResource("4_boss_lantern")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -7.2125, 0, -7.2125)
+
+[node name="DuskLantern" parent="." instance=ExtResource("5_dusk_lantern")]
+
+; Starts north of the Dusk Lantern, facing the trapdoor.
+[node name="Lamplighter" parent="." instance=ExtResource("3_lamplighter")]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 0, 0, -7)
+
+; Wisps and summoned Drowsers are added here (keep it at the origin).
+[node name="Summons" type="Node3D" parent="."]
+
+[node name="Fight" type="Node" parent="." node_paths=PackedStringArray("player", "lamplighter", "dusk_lantern", "lanterns_root", "summons_root")]
+script = ExtResource("6_fight")
+player = NodePath("../Player")
+lamplighter = NodePath("../Lamplighter")
+dusk_lantern = NodePath("../DuskLantern")
+lanterns_root = NodePath("../Lanterns")
+summons_root = NodePath("../Summons")
+
+[node name="Player" parent="." instance=ExtResource("2_player")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 10.5)
+
+[node name="EntryCheckpoint" parent="." instance=ExtResource("7_checkpoint")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 10.5)
+
+; Anchor 1 appears here in the closing cutscene.
+[node name="AlarmClock" parent="." instance=ExtResource("8_alarm_clock")]
+
+; Lens-only dream errors (risky to hunt mid-fight: the lens slows you down).
+[node name="SunOnString" parent="." instance=ExtResource("9_sun")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -50, 3, 12)
+
+[node name="DreamError" parent="SunOnString"]
+mote_line = "ch1_noticed_sun"
+
+[node name="DownwardFlame" parent="." instance=ExtResource("10_flame")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 14.2, 1.1, 3)
+
+[node name="DreamError" parent="DownwardFlame"]
+mote_line = "ch1_noticed_flame"
+
+[node name="WatchingStatue" parent="." instance=ExtResource("11_statue")]
+transform = Transform3D(-0.7071, 0, 0.7071, 0, 1, 0, -0.7071, 0, -0.7071, -10.04, 1.1, -10.04)
+
+[node name="DreamError" parent="WatchingStatue"]
+mote_line = "ch1_noticed_statue"
+
+[node name="Markers" type="Node3D" parent="."]
+
+; Where Ren stands to look down at the town in the closing cutscene.
+[node name="Lookout" type="Marker3D" parent="Markers"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 13.3)
+
+[node name="Hints" type="Node3D" parent="."]
+
+[node name="AlarmClock" type="Marker3D" parent="Hints"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.5, 0)
+script = ExtResource("13_hint")
+
+; The town, 20 m below (only seen from the lookout). No collision needed.
+[node name="TownBelow" type="Node3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -20, 0)
+
+[node name="Ground" type="CSGBox3D" parent="TownBelow"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.5, 30)
+size = Vector3(160, 1, 120)
+material = SubResource("Mat_ground")
+
+[node name="TowerBase" type="CSGCylinder3D" parent="TownBelow"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 9.5, 0)
+radius = 13.5
+height = 19.0
+sides = 24
+material = SubResource("Mat_stone")
+
+[node name="House1" parent="TownBelow" instance=ExtResource("16_house")]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, -16, 0, 34)
+size = Vector3(8, 6, 7)
+wall_color = Color(0.62, 0.5, 0.45, 1)
+
+[node name="House2" parent="TownBelow" instance=ExtResource("16_house")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 16, 0, 36)
+size = Vector3(8, 6, 7)
+wall_color = Color(0.55, 0.5, 0.62, 1)
+
+[node name="House3" parent="TownBelow" instance=ExtResource("16_house")]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, -14, 0, 50)
+size = Vector3(8, 6, 7)
+wall_color = Color(0.6, 0.55, 0.42, 1)
+
+[node name="House4" parent="TownBelow" instance=ExtResource("16_house")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 15, 0, 52)
+size = Vector3(8, 6, 7)
+wall_color = Color(0.5, 0.45, 0.55, 1)
+
+[node name="House5" parent="TownBelow" instance=ExtResource("16_house")]
+transform = Transform3D(-1, 0, -0, 0, 1, 0, 0, 0, -1, 0, 0, 62)
+size = Vector3(8, 6, 7)
+wall_color = Color(0.66, 0.52, 0.44, 1)
+
+[node name="House6" parent="TownBelow" instance=ExtResource("16_house")]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, -28, 0, 42)
+size = Vector3(8, 6, 7)
+wall_color = Color(0.5, 0.52, 0.6, 1)
+
+[node name="Baker" parent="TownBelow" instance=ExtResource("12_npc")]
+transform = Transform3D(2, 0, 0, 0, 2, 0, 0, 0, 2, -3, 0, 30)
+display_name = "Baker"
+color = Color(0.95, 0.75, 0.55, 1)
+walk_radius = 1.5
+walk_speed = 0.8
+
+[node name="OldWoman" parent="TownBelow" instance=ExtResource("12_npc")]
+transform = Transform3D(2, 0, 0, 0, 2, 0, 0, 0, 2, 5, 0, 34)
+display_name = "Old Woman"
+color = Color(0.7, 0.65, 0.85, 1)
+walk_radius = 1.5
+walk_speed = 0.8
+
+[node name="Child" parent="TownBelow" instance=ExtResource("12_npc")]
+transform = Transform3D(2, 0, 0, 0, 2, 0, 0, 0, 2, 1, 0, 40)
+display_name = "Child"
+color = Color(0.55, 0.85, 0.6, 1)
+walk_radius = 1.5
+walk_speed = 0.8

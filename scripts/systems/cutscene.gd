@@ -12,6 +12,24 @@ extends RefCounted
 ##
 ## Area scripts check GameState.debug_skip_cutscenes themselves and jump straight
 ## to the cutscene's end result when it's on.
+##
+## SAFETY RULE: blocking dialogue and cutscenes lock the player's movement, so
+## they may only START while the player is on safe, stable ground and out of
+## danger. `await Cutscene.wait_until_safe(player)` before Cutscene.begin() or a
+## story Cutscene.say() that isn't already inside a cutscene. In platforming or
+## combat areas, use ambient lines instead: DialogueManager.start(id, false).
+
+
+## Wait until the player is standing still-safe (see player.is_on_safe_ground())
+## for a moment, so a cutscene never freezes them on a moving gear or mid-jump.
+static func wait_until_safe(player: Node, danger_radius: float = 10.0) -> void:
+	var safe_frames := 0
+	# About 0.2 s of continuous safety, so a single-frame touch-down doesn't count.
+	while safe_frames < 12:
+		await player.get_tree().physics_frame
+		if not is_instance_valid(player):
+			return
+		safe_frames = safe_frames + 1 if player.is_on_safe_ground(danger_radius) else 0
 
 
 ## Take control away from the player (letterbox bars slide in).

@@ -2,7 +2,7 @@ extends CharacterBody3D
 ## TEST ENEMY for the Phase 1 test room: a slow Drowser stand-in.
 ## - Drifts toward the player when they come near its home spot.
 ## - Yawns when close, filling Drowsiness.
-## - Pulse knocks it back; Bend (its BendFreeze child) freezes it.
+## - Pulse knocks it back; Bend (its BendFreeze child) freezes it; Dawnbreak stuns it.
 ## The real Drowser (Phase 2) will use NavigationAgent3D instead of walking straight.
 
 @export var move_speed := 1.4
@@ -26,6 +26,7 @@ const FROZEN_COLOR := Color(0.55, 0.8, 1.0)
 func _ready() -> void:
 	add_to_group("enemy")
 	add_to_group("pulse_target")
+	add_to_group("dawnbreak_target")
 	_home = global_position
 	body_mesh.material_override = _material
 	_material.albedo_color = NORMAL_COLOR
@@ -44,6 +45,11 @@ func get_pulse_point() -> Vector3:
 ## Called by BendFreeze.
 func freeze(seconds: float) -> void:
 	_frozen_left = seconds
+
+
+## Called by Dawnbreak (same as a freeze, for the test room).
+func on_dawnbreak(full_power: bool) -> void:
+	_frozen_left = 7.0 if full_power else 4.0
 
 
 func _physics_process(delta: float) -> void:

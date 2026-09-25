@@ -249,10 +249,18 @@ func _test_area_1_2() -> void:
 	_check(shadow.wrong_shadow.get_active_material(0).albedo_color.a > 0.7, "through the lens it points at the lamp")
 	_check(shadow.wrong_shadow.material_overlay != null, "and it shimmers")
 	await _frames(45)
+	_check(shadow_error.is_noticed, "the lens-only error can be noticed")
+	await _frames(12)
+	_check(shadow.normal_shadow.material_overlay != null and shadow.normal_shadow.material_overlay.albedo_color.g > 0.9, "noticing it flashes the mailbox light green")
+	Input.action_release("lens")
+	await _frames(80)
+	_check(shadow.normal_shadow.get_active_material(0).albedo_color.a > 0.7 and shadow.wrong_shadow.get_active_material(0).albedo_color.a < 0.05, "once noticed it returns to normal (shadow points away from the lamp)")
+	_check(shadow.wrong_shadow.material_overlay == null and shadow.normal_shadow.material_overlay == null, "the flash and the shimmer are gone")
+	Input.action_press("lens")
+	await _frames(20)
+	_check(shadow.wrong_shadow.get_active_material(0).albedo_color.a < 0.05, "and it stays normal through the lens")
 	Input.action_release("lens")
 	await _frames(20)
-	_check(shadow_error.is_noticed, "the lens-only error can be noticed")
-	_check(shadow.wrong_shadow.get_active_material(0).albedo_color.a > 0.7 and shadow.wrong_shadow.material_overlay == null, "once noticed it stays wrong, without the shimmer")
 	_release_all()
 
 	# A Drowser notices the player in the dark and drifts closer, yawning.
@@ -321,8 +329,12 @@ func _test_sighting_cutscene() -> void:
 	var player: CharacterBody3D = area.player
 	await _pump_dialogue(200, func(): return not DialogueManager.is_active())
 	await _place(player, Vector3(0, 0, -45), 0)
-	await _frames(5)
-	_check(player.is_in_cutscene(), "walking into the plaza starts the cutscene")
+	# It waits until the player is on safe, stable ground (a few frames).
+	for i in 60:
+		await get_tree().physics_frame
+		if player.is_in_cutscene():
+			break
+	_check(player.is_in_cutscene(), "walking into the plaza starts the cutscene (once on safe ground)")
 	await _pump_dialogue(3000, func(): return GameState.has_flag("1-2:sighting"))
 	await _frames(30)
 	_check(GameState.has_flag("1-2:sighting"), "sighting cutscene finishes")

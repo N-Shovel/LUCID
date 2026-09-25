@@ -1,0 +1,115 @@
+[gd_scene load_steps=12 format=3]
+
+[ext_resource type="Script" path="res://scenes/props/dusk_lantern.gd" id="1_dusk"]
+
+[sub_resource type="CylinderShape3D" id="Shape_base"]
+height = 1.6
+radius = 1.6
+
+[sub_resource type="CylinderMesh" id="Mesh_base"]
+top_radius = 1.4
+bottom_radius = 1.6
+height = 1.5
+
+[sub_resource type="StandardMaterial3D" id="Mat_stone"]
+albedo_color = Color(0.3, 0.26, 0.3, 1)
+
+[sub_resource type="BoxMesh" id="Mesh_crack"]
+size = Vector3(0.08, 0.9, 0.04)
+
+[sub_resource type="StandardMaterial3D" id="Mat_crack"]
+shading_mode = 0
+albedo_color = Color(1, 0.75, 0.4, 1)
+
+[sub_resource type="CylinderMesh" id="Mesh_cage"]
+top_radius = 0.5
+bottom_radius = 1.1
+height = 3.4
+radial_segments = 6
+rings = 1
+
+[sub_resource type="StandardMaterial3D" id="Mat_iron"]
+albedo_color = Color(0.14, 0.11, 0.12, 1)
+metallic = 0.7
+
+[sub_resource type="SphereMesh" id="Mesh_globe"]
+radius = 0.9
+height = 1.8
+
+[sub_resource type="StandardMaterial3D" id="Mat_globe"]
+albedo_color = Color(0.25, 0.2, 0.3, 1)
+emission_enabled = true
+emission = Color(0.85, 0.4, 0.7, 1)
+emission_energy_multiplier = 0.1
+
+; PLACEHOLDER Dusk Lantern (about 5 m tall) for the middle of the boss arena.
+; Solid base (layer 1). Golden cracks appear on the base as Pulse hits land.
+[node name="DuskLantern" type="StaticBody3D"]
+script = ExtResource("1_dusk")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.8, 0)
+shape = SubResource("Shape_base")
+
+[node name="Base" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.75, 0)
+mesh = SubResource("Mesh_base")
+surface_material_override/0 = SubResource("Mat_stone")
+
+[node name="Cracks" type="Node3D" parent="Base"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.75, 0)
+
+[node name="Crack1" type="MeshInstance3D" parent="Base/Cracks"]
+transform = Transform3D(0.939, 0.343, 0.000, -0.343, 0.939, 0.000, -0.000, -0.000, 1.000, 0.000, 0.75, 1.520)
+mesh = SubResource("Mesh_crack")
+surface_material_override/0 = SubResource("Mat_crack")
+
+[node name="Crack2" type="MeshInstance3D" parent="Base/Cracks"]
+transform = Transform3D(0.470, -0.171, 0.866, 0.343, 0.939, 0.000, -0.814, 0.297, 0.500, 1.316, 0.75, 0.760)
+mesh = SubResource("Mesh_crack")
+surface_material_override/0 = SubResource("Mat_crack")
+
+[node name="Crack3" type="MeshInstance3D" parent="Base/Cracks"]
+transform = Transform3D(-0.470, -0.171, 0.866, -0.343, 0.939, 0.000, -0.814, -0.297, -0.500, 1.316, 0.75, -0.760)
+mesh = SubResource("Mesh_crack")
+surface_material_override/0 = SubResource("Mat_crack")
+
+[node name="Crack4" type="MeshInstance3D" parent="Base/Cracks"]
+transform = Transform3D(-0.939, 0.343, 0.000, 0.343, 0.939, 0.000, -0.000, 0.000, -1.000, 0.000, 0.75, -1.520)
+mesh = SubResource("Mesh_crack")
+surface_material_override/0 = SubResource("Mat_crack")
+
+[node name="Crack5" type="MeshInstance3D" parent="Base/Cracks"]
+transform = Transform3D(-0.470, -0.171, -0.866, -0.343, 0.939, 0.000, 0.814, 0.297, -0.500, -1.316, 0.75, -0.760)
+mesh = SubResource("Mesh_crack")
+surface_material_override/0 = SubResource("Mat_crack")
+
+[node name="Crack6" type="MeshInstance3D" parent="Base/Cracks"]
+transform = Transform3D(0.470, -0.171, -0.866, 0.343, 0.939, 0.000, 0.814, -0.297, 0.500, -1.316, 0.75, 0.760)
+mesh = SubResource("Mesh_crack")
+surface_material_override/0 = SubResource("Mat_crack")
+
+[node name="Cage" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3.2, 0)
+transparency = 0.75
+mesh = SubResource("Mesh_cage")
+surface_material_override/0 = SubResource("Mat_iron")
+
+[node name="Globe" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3.0, 0)
+cast_shadow = 0
+mesh = SubResource("Mesh_globe")
+surface_material_override/0 = SubResource("Mat_globe")
+
+[node name="Light" type="OmniLight3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3.0, 0)
+light_color = Color(0.9, 0.45, 0.7, 1)
+light_energy = 0.0
+omni_range = 4.0
+
+[node name="Label3D" type="Label3D" parent="." groups=["debug_label"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 5.6, 0)
+billboard = 1
+text = "Dusk Lantern"
+font_size = 48
+outline_size = 10

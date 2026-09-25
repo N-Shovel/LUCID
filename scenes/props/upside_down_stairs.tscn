@@ -1,6 +1,7 @@
-[gd_scene load_steps=6 format=3]
+[gd_scene load_steps=7 format=3]
 
 [ext_resource type="Script" path="res://scripts/systems/dream_error.gd" id="1_error"]
+[ext_resource type="Script" path="res://scenes/props/upside_down_stairs.gd" id="2_stairs"]
 
 [sub_resource type="BoxMesh" id="Mesh_step"]
 size = Vector3(1.4, 0.3, 0.5)
@@ -15,6 +16,7 @@ size = Vector3(1.6, 1.8, 2.8)
 ; nothing. The origin is at the TOP of the stairs (hang it against a wall at ~5 m).
 ; Collision is layer 8 ("aim_only" = 128): the aim ray notices it, nothing collides.
 [node name="UpsideDownStairs" type="StaticBody3D"]
+script = ExtResource("2_stairs")
 collision_layer = 128
 collision_mask = 0
 

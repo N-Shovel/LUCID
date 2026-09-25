@@ -4,7 +4,8 @@ extends CharacterBody3D
 ## - Finds its way with NavigationAgent3D (the area bakes a navigation mesh).
 ## - Can't enter lantern light (LightZone). It waits at the edge instead, and its
 ##   yawns can't reach a player standing in the light.
-## - Pulse knocks it back; Bend (its BendFreeze child) freezes it.
+## - Pulse knocks it back; Bend (its BendFreeze child) freezes it; Dawnbreak
+##   stuns it (it glows gold and stops, like frozen).
 ## - Only chases while you're near its home, then drifts back.
 ## PLACEHOLDER look: a purple drape with two sleepy eyes.
 
@@ -20,6 +21,10 @@ enum State { IDLE, CHASE, FROZEN }
 
 const NORMAL_COLOR := Color(0.42, 0.28, 0.58)
 const FROZEN_COLOR := Color(0.55, 0.8, 1.0)
+const STUNNED_COLOR := Color(1.0, 0.85, 0.45)
+## Dawnbreak stun length (a full-power Dawnbreak stuns longer).
+const STUN_SECONDS := 4.0
+const FULL_POWER_STUN_SECONDS := 7.0
 ## How far ahead to look for light before stepping into it.
 const LIGHT_LOOKAHEAD := 0.7
 
@@ -27,6 +32,8 @@ var state := State.IDLE
 var _home: Vector3
 var _knockback := Vector3.ZERO
 var _frozen_left := 0.0
+## True while the current freeze came from Dawnbreak (gold instead of blue).
+var _stunned := false
 var _yawn_sound_cooldown := 0.0
 var _repath_timer := 0.0
 var _material := StandardMaterial3D.new()
@@ -39,6 +46,7 @@ var _material := StandardMaterial3D.new()
 func _ready() -> void:
 	add_to_group("enemy")
 	add_to_group("pulse_target")
+	add_to_group("dawnbreak_target")
 	_home = global_position
 	_material.albedo_color = NORMAL_COLOR
 	_material.roughness = 1.0
@@ -59,6 +67,13 @@ func get_pulse_point() -> Vector3:
 ## Called by BendFreeze.
 func freeze(seconds: float) -> void:
 	_frozen_left = seconds
+	_stunned = false
+
+
+## Called by Dawnbreak: stunned in place, glowing gold.
+func on_dawnbreak(full_power: bool) -> void:
+	_frozen_left = FULL_POWER_STUN_SECONDS if full_power else STUN_SECONDS
+	_stunned = true
 
 
 ## Mote's enemy warnings show a chevron for enemies that return true.
@@ -95,11 +110,11 @@ func _update_state(player: Node3D, delta: float) -> void:
 	if _frozen_left > 0.0:
 		_frozen_left -= delta
 		state = State.FROZEN
-		_material.albedo_color = FROZEN_COLOR
+		_material.albedo_color = STUNNED_COLOR if _stunned else FROZEN_COLOR
 		return
 	_material.albedo_color = NORMAL_COLOR
 	var chase := false
-	if player and not player.is_in_cutscene():
+	if player and not player.is_movement_locked():
 		var near_me := global_position.distance_to(player.global_position) < notice_range
 		var near_home := _home.distance_to(player.global_position) < leash_range
 		# Once chasing, keep going until the player leaves the leash.
@@ -154,7 +169,7 @@ func _update_yawn(player: Node3D, delta: float) -> void:
 	var yawning: bool = state != State.FROZEN and player != null \
 		and global_position.distance_to(player.global_position) < yawn_range \
 		and not LightZone.is_lit(get_tree(), player.global_position) \
-		and not player.is_in_cutscene()
+		and not player.is_movement_locked()
 	if yawning:
 		player.drowsiness.add(drowsiness_per_second * delta)
 		if _yawn_sound_cooldown <= 0.0:

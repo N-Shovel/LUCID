@@ -1,0 +1,67 @@
+[gd_scene load_steps=9 format=3]
+
+[ext_resource type="Script" path="res://scenes/props/sun_on_string.gd" id="1_sun"]
+[ext_resource type="Script" path="res://scripts/systems/dream_error.gd" id="2_error"]
+
+[sub_resource type="SphereShape3D" id="Shape_sun"]
+radius = 5.0
+
+[sub_resource type="SphereMesh" id="Mesh_sun"]
+radius = 4.0
+height = 8.0
+
+[sub_resource type="StandardMaterial3D" id="Mat_sun"]
+shading_mode = 0
+albedo_color = Color(1, 0.62, 0.35, 1)
+disable_fog = true
+
+[sub_resource type="CylinderMesh" id="Mesh_rope"]
+top_radius = 0.12
+bottom_radius = 0.12
+height = 80.0
+radial_segments = 6
+rings = 1
+
+[sub_resource type="StandardMaterial3D" id="Mat_rope"]
+resource_local_to_scene = true
+transparency = 1
+shading_mode = 0
+albedo_color = Color(0.1, 0.06, 0.08, 0)
+disable_fog = true
+
+; PLACEHOLDER sun disc. Put it about 50 m away (the aim ray reaches 60 m), near the
+; horizon. Collision is layer 8 ("aim_only" = 128): only the aim ray hits it.
+; The area's DirectionalLight3D should use sky_mode "Light only", so the sky
+; doesn't draw a second sun.
+[node name="SunOnString" type="StaticBody3D"]
+collision_layer = 128
+collision_mask = 0
+script = ExtResource("1_sun")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="."]
+shape = SubResource("Shape_sun")
+
+[node name="Disc" type="MeshInstance3D" parent="."]
+cast_shadow = 0
+mesh = SubResource("Mesh_sun")
+surface_material_override/0 = SubResource("Mat_sun")
+
+[node name="Rope" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 43.5, 0)
+visible = false
+cast_shadow = 0
+mesh = SubResource("Mesh_rope")
+surface_material_override/0 = SubResource("Mat_rope")
+
+[node name="Label3D" type="Label3D" parent="." groups=["debug_label"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 6, 0)
+billboard = 1
+text = "Sun (through the lens: hangs on a rope)"
+font_size = 160
+outline_size = 24
+
+[node name="DreamError" type="Node" parent="."]
+script = ExtResource("2_error")
+lucidity_reward = 30.0
+lens_only = true
+max_range = 60.0

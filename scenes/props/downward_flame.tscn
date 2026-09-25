@@ -1,0 +1,96 @@
+[gd_scene load_steps=11 format=3]
+
+[ext_resource type="Script" path="res://scenes/props/downward_flame.gd" id="1_flame"]
+[ext_resource type="Script" path="res://scripts/systems/dream_error.gd" id="2_error"]
+
+[sub_resource type="BoxShape3D" id="Shape_aim"]
+size = Vector3(0.7, 1.4, 0.7)
+
+[sub_resource type="CylinderMesh" id="Mesh_holder"]
+top_radius = 0.2
+bottom_radius = 0.25
+height = 0.12
+
+[sub_resource type="StandardMaterial3D" id="Mat_brass"]
+albedo_color = Color(0.6, 0.45, 0.2, 1)
+metallic = 0.7
+
+[sub_resource type="CylinderMesh" id="Mesh_candle"]
+top_radius = 0.08
+bottom_radius = 0.08
+height = 0.5
+
+[sub_resource type="StandardMaterial3D" id="Mat_wax"]
+albedo_color = Color(0.92, 0.88, 0.78, 1)
+
+[sub_resource type="CylinderMesh" id="Mesh_flame"]
+top_radius = 0.0
+bottom_radius = 0.07
+height = 0.28
+radial_segments = 8
+rings = 1
+
+[sub_resource type="StandardMaterial3D" id="Mat_flame_up"]
+resource_local_to_scene = true
+transparency = 1
+shading_mode = 0
+albedo_color = Color(1, 0.75, 0.3, 1)
+
+[sub_resource type="StandardMaterial3D" id="Mat_flame_down"]
+resource_local_to_scene = true
+transparency = 1
+shading_mode = 0
+albedo_color = Color(1, 0.75, 0.3, 0)
+
+; PLACEHOLDER candle for the top of the arena's parapet. Collision is layer 8
+; ("aim_only" = 128): only the aim ray hits it.
+[node name="DownwardFlame" type="StaticBody3D"]
+collision_layer = 128
+collision_mask = 0
+script = ExtResource("1_flame")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.5, 0)
+shape = SubResource("Shape_aim")
+
+[node name="Holder" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.06, 0)
+mesh = SubResource("Mesh_holder")
+surface_material_override/0 = SubResource("Mat_brass")
+
+[node name="Candle" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.37, 0)
+mesh = SubResource("Mesh_candle")
+surface_material_override/0 = SubResource("Mat_wax")
+
+[node name="FlameUp" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.78, 0)
+cast_shadow = 0
+mesh = SubResource("Mesh_flame")
+surface_material_override/0 = SubResource("Mat_flame_up")
+
+; Upside down and a bit bigger, dripping from the wick down around the candle.
+[node name="FlameDown" type="MeshInstance3D" parent="."]
+transform = Transform3D(1.6, 0, 0, 0, -1.6, 0, 0, 0, -1.6, 0, 0.4, 0)
+visible = false
+cast_shadow = 0
+mesh = SubResource("Mesh_flame")
+surface_material_override/0 = SubResource("Mat_flame_down")
+
+[node name="Light" type="OmniLight3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.8, 0)
+light_color = Color(1, 0.7, 0.35, 1)
+light_energy = 0.8
+omni_range = 2.5
+
+[node name="Label3D" type="Label3D" parent="." groups=["debug_label"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.4, 0)
+billboard = 1
+text = "Candle (through the lens: flame burns down)"
+font_size = 28
+outline_size = 8
+
+[node name="DreamError" type="Node" parent="."]
+script = ExtResource("2_error")
+lucidity_reward = 30.0
+lens_only = true
