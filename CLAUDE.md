@@ -9,6 +9,21 @@ first-person, propose an adaptation and wait for my approval.
 I'm new to game development. When something has to be done in the editor (not in code),
 give me exact click-by-click steps.
 
+## Current status (updated 2026-09-26)
+- **Done and approved:** Phase 0, Phase 1, Phase 2a (areas 1-1 to 1-3) plus its feedback fixes,
+  and Phase 2a.5 (Dream Lens, commit `7189b90`; built, waiting for my OK).
+- **Next:** Phase 2b (the Lamplighter boss with 3 phases, closing cutscene, Anchor 1 + Dawnbreak).
+  Don't start it until I approve 2a.5. The boss area id is `1-boss` (still the placeholder scene;
+  the 1-3 exit already leads there). Reuse `scenes/bosses/lamplighter.tscn` (placeholder with
+  `glide_to`, `face`, `reach`, `set_head_brightness`, `vanish`). Put a few lens Lucidity errors in the
+  arena (agreed idea).
+- **Open decisions:** the falling-asleep penalty (see "Feedback backlog"; I'll pick one, with the
+  safety net for required Bends). New tutorial/connective lines are marked `"NEW"` in the notes
+  of `data/dialogue/ch1.json` for my review.
+- **Tests:** `tests/load_all.gd` and `tests/phase2a_test.gd` (covers 2a and 2a.5) must pass
+  before each commit. The level `.tscn` files are the source of truth: edit them directly (the
+  scripts that first generated them no longer exist).
+
 ## Tech stack
 - **Engine:** Godot 4.x (latest stable), **GDScript** only
 - **View:** First-person 3D, mouse look, keyboard movement
