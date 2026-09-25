@@ -18,6 +18,7 @@ func _ready() -> void:
 	await _test_boss_phase_3()
 	await _test_anchor_and_fall()
 	await _test_debug_starts_and_cutscenes()
+	await _test_pulse_reaches_every_target()
 	await _test_dawnbreak()
 	print("\nphase2b_test: %s (%d failures)" % ["PASSED" if _failures == 0 else "FAILED", _failures])
 	get_tree().quit(1 if _failures > 0 else 0)
@@ -69,6 +70,43 @@ func _place(player: Node3D, position: Vector3, yaw_degrees: float) -> void:
 	player.rotation.y = deg_to_rad(yaw_degrees)
 	player.head.rotation.x = 0.0
 	player.velocity = Vector3.ZERO
+
+
+## A REAL Pulse: Ren turns to `point` and Left Click goes through the normal input
+## path (player -> Pulse.try_pulse, with its range, cone and line-of-sight checks).
+## Only the cooldown is skipped, so tests can fire several in a row.
+func _real_pulse(player: Node3D, point: Vector3) -> void:
+	await Cutscene.look_at(player, point, 0.02)
+	player.pulse._cooldown_left = 0.0
+	for pressed in [true, false]:
+		var event := InputEventAction.new()
+		event.action = "pulse"
+		event.pressed = pressed
+		Input.parse_input_event(event)
+		await get_tree().process_frame
+	await _frames(2)
+
+
+## Stand 3 m from the Lamplighter (on whichever side stays inside the arena and
+## clear of the Dusk Lantern) and hit him with a real Pulse.
+func _pulse_lamplighter(player: Node3D, lamplighter: Node3D) -> void:
+	lamplighter.stop_moving()
+	var flat := Vector3(lamplighter.global_position.x, 0, lamplighter.global_position.z)
+	var out := flat.normalized() if flat.length() > 0.1 else Vector3.BACK
+	var spot := flat + out * 3.0
+	if spot.length() > 12.0:
+		spot = flat - out * 3.0
+	player.global_position = spot
+	player.velocity = Vector3.ZERO
+	await _real_pulse(player, lamplighter.global_position + Vector3.UP * 1.8)
+
+
+## Stand right next to the Dusk Lantern's base (east side by default, so the
+## Lamplighter at his tending spot is outside the cone) and hit it with a real Pulse.
+func _pulse_base(player: Node3D, dusk_lantern: Node3D, side: Vector3 = Vector3.RIGHT) -> void:
+	player.global_position = dusk_lantern.global_position + side * 2.1
+	player.velocity = Vector3.ZERO
+	await _real_pulse(player, dusk_lantern.get_pulse_point())
 
 
 ## Wait (up to max_frames) until `done` is true.
@@ -239,8 +277,10 @@ func _test_boss_intro_and_phase_1() -> void:
 	_check(player.hud.boss_bar.visible and player.hud.boss_name.text == "The Lamplighter", "boss bar shows 'The Lamplighter'")
 	GameState.debug_skip_cutscenes = true
 
-	area.lamplighter.apply_pulse(Vector3(0, 0, -12))
-	_check(fight.hits == 0, "Pulse does nothing while he's shielded")
+	OS.delay_msec(300)
+	await _pulse_lamplighter(player, area.lamplighter)
+	_check(fight.hits == 0, "a real Pulse does nothing while he's shielded")
+	_check(fight._tips_given.has("ch1_boss_shielded"), "(it did reach him: Mote says it bounced off)")
 
 	# Wisps and Drowsers arrive.
 	await _frames(400)
@@ -282,21 +322,14 @@ func _test_boss_intro_and_phase_1() -> void:
 	await _frames(30)
 	_check(area.get_node("Summons").get_children().filter(func(n): return n.is_in_group("enemy")).is_empty(), "his Drowsers are dismissed")
 
-	# A real Pulse from 3 m in front of him.
+	# Real Pulses from 3 m away.
 	var lamplighter: Node3D = area.lamplighter
-	lamplighter.stop_moving()
-	var front: Vector3 = lamplighter.global_position - lamplighter.global_basis.z * 3.0
-	await _place(player, Vector3(front.x, 0, front.z), 0)
-	lamplighter.stop_moving()
-	await Cutscene.look_at(player, lamplighter.global_position + Vector3.UP * 1.8, 0.02)
-	player.pulse._cooldown_left = 0.0
-	player.pulse.try_pulse()
-	await _frames(2)
-	_check(fight.hits == 1, "a Pulse hits him while his light is failing")
+	await _pulse_lamplighter(player, lamplighter)
+	_check(fight.hits == 1, "a real Pulse hits him while his light is failing")
 	_check(player.hud.boss_progress.value < 1.0, "the boss bar goes down")
 	for i in 2:
-		lamplighter.apply_pulse(Vector3(0, 0, -12))
-		await _frames(5)
+		await _frames(40)
+		await _pulse_lamplighter(player, lamplighter)
 	await _wait_for(240, func(): return fight.phase == 2)
 	_check(fight.phase == 2, "three hits end phase 1")
 
@@ -324,8 +357,9 @@ func _test_boss_phase_2() -> void:
 	player.drowsiness.value = 0.0
 	await _wait_for(200, func(): return fight._state == "pant")
 	_check(player.drowsiness.value >= 20.0, "staying in the arc gets you hit (%.0f)" % player.drowsiness.value)
-	lamplighter.apply_pulse(Vector3(0, 0, -12))
-	_check(fight.hits == 4, "Pulse lands while he catches his breath")
+	await _frames(25)
+	await _pulse_lamplighter(player, lamplighter)
+	_check(fight.hits == 4, "a real Pulse lands while he catches his breath")
 
 	# Next swing: step out of the arc during the warning and take no hit.
 	await _wait_for(400, func(): return fight._state == "windup")
@@ -335,14 +369,14 @@ func _test_boss_phase_2() -> void:
 	await _wait_for(200, func(): return fight._state == "pant")
 	_check(player.drowsiness.value < 5.0, "stepping out of the arc dodges the swing (%.1f)" % player.drowsiness.value)
 	_check(lamplighter.global_position.length() < 11.5, "he stays inside the arena")
-	# Pulses outside the breather do nothing.
-	lamplighter.apply_pulse(Vector3(0, 0, -12))
+	await _pulse_lamplighter(player, lamplighter)
 	_check(fight.hits == 5, "second hit")
+	# Pulses outside the breather do nothing.
 	await _wait_for(400, func(): return fight._state == "windup")
-	lamplighter.apply_pulse(Vector3(0, 0, -12))
-	_check(fight.hits == 5, "Pulse during the wind-up does nothing")
+	await _pulse_lamplighter(player, lamplighter)
+	_check(fight.hits == 5, "a real Pulse during the wind-up does nothing")
 	await _wait_for(200, func(): return fight._state == "pant")
-	lamplighter.apply_pulse(Vector3(0, 0, -12))
+	await _pulse_lamplighter(player, lamplighter)
 	await _wait_for(300, func(): return fight.phase == 3)
 	_check(fight.phase == 3, "three hits end phase 2")
 
@@ -362,8 +396,9 @@ func _test_boss_phase_3() -> void:
 	await _frames(120)
 	_check(fight.dusk_progress > before, "it lights while he tends it (%.2f)" % fight.dusk_progress)
 
-	area.dusk_lantern.apply_pulse(Vector3.ZERO)
+	await _pulse_base(player, area.dusk_lantern)
 	_check(fight.base_cracks == 0, "hitting the base while he guards it does nothing")
+	_check(fight._tips_given.has("ch1_boss_phase3_tip"), "(the Pulse did reach the base: Mote says he's guarding it)")
 	# Freeze him with a real Bend.
 	await _place(player, lamplighter.global_position + Vector3(0, 0, 5), 0)
 	await Cutscene.look_at(player, lamplighter.global_position + Vector3.UP * 1.7, 0.02)
@@ -378,8 +413,8 @@ func _test_boss_phase_3() -> void:
 	var frozen_at := fight.dusk_progress
 	await _frames(60)
 	_check(is_equal_approx(fight.dusk_progress, frozen_at), "no lighting while he's frozen")
-	area.dusk_lantern.apply_pulse(Vector3.ZERO)
-	_check(fight.base_cracks == 1, "the base cracks while he's frozen")
+	await _pulse_base(player, area.dusk_lantern)
+	_check(fight.base_cracks == 1, "a real Pulse from beside the base cracks it while he's frozen")
 
 	# Letting it light fully puts you to sleep, and the lighting starts over.
 	await _wait_for(400, func(): return fight._state == "tending")
@@ -398,16 +433,54 @@ func _test_boss_phase_3() -> void:
 
 	# Knock him away with Pulse, then hit the base.
 	await _wait_for(400, func(): return fight._state == "tending")
-	lamplighter.apply_pulse(Vector3(0, 0, -12))
-	_check(fight._state == "stagger", "Pulse knocks him away from the lantern")
+	await _pulse_lamplighter(player, lamplighter)
+	_check(fight._state == "stagger", "a real Pulse knocks him away from the lantern")
 	await _frames(40)
 	for i in 4:
-		area.dusk_lantern.apply_pulse(Vector3.ZERO)
-		await _frames(2)
+		await _pulse_base(player, area.dusk_lantern)
 	await _wait_for(120, func(): return GameState.has_flag("1-boss:defeated"))
 	_check(area.dusk_lantern.shattered, "five cracks shatter the Dusk Lantern")
 	_check(GameState.has_flag("1-boss:defeated"), "the Lamplighter is defeated")
 	_check(not player.hud.boss_bar.visible, "the boss bar goes away")
+
+
+## Regression: the Dusk Lantern's base is solid world geometry, and Pulse's
+## "is a wall in the way?" ray used to hit the base itself, so the base could
+## never be hit in play. Fire real Pulses from every side, standing right next to it.
+func _test_pulse_reaches_every_target() -> void:
+	print("\n[Pulse] Real Pulses reach every Pulse target")
+	GameState.debug_boss_start = 3
+	var area := await _load_area("1-boss")
+	var player: CharacterBody3D = area.player
+	var fight: LamplighterFight = area.fight
+	await _frames(10)
+	OS.delay_msec(300)
+	var reached := [0]
+	area.dusk_lantern.pulsed.connect(func(): reached[0] += 1)
+	for side in [Vector3.RIGHT, Vector3.LEFT, Vector3.FORWARD, Vector3.BACK]:
+		await _pulse_base(player, area.dusk_lantern, side)
+	_check(reached[0] == 4, "the base is hit from all 4 sides, standing right next to it (%d/4)" % reached[0])
+	# Frozen, then five real Pulses from beside it: it shatters.
+	area.lamplighter.freeze(30.0)
+	await _frames(2)
+	for i in LamplighterFight.BASE_HITS_NEEDED:
+		await _pulse_base(player, area.dusk_lantern)
+	_check(area.dusk_lantern.shattered, "five real Pulses at the base shatter it (%d cracks)" % fight.base_cracks)
+	# A wisp 3 m in front of Ren is blown out by a real Pulse.
+	GameState.debug_boss_start = 1
+	area = await _load_area("1-boss")
+	player = area.player
+	await _frames(10)
+	OS.delay_msec(300)
+	player.global_position = Vector3(0, 0, 9)
+	player.velocity = Vector3.ZERO
+	var wisp: Node3D = load("res://scenes/bosses/ember_wisp.tscn").instantiate()
+	wisp.position = Vector3(0, 1.6, 6)
+	wisp.speed = 0.0
+	area.get_node("Summons").add_child(wisp)
+	await _real_pulse(player, wisp.global_position)
+	_check(wisp._dying, "a real Pulse blows out an ember wisp")
+	await _frames(5)
 
 
 func _test_anchor_and_fall() -> void:
@@ -453,9 +526,10 @@ func _test_debug_starts_and_cutscenes() -> void:
 	await _frames(10)
 	for lantern in area.fight.lanterns():
 		lantern.snuff()
+	OS.delay_msec(300)
 	for i in 3:
-		area.lamplighter.apply_pulse(Vector3(0, 0, -12))
-		await _frames(3)
+		await _pulse_lamplighter(area.player, area.lamplighter)
+		await _frames(40)
 	await _wait_for(120, func(): return area.player.is_in_cutscene())
 	_check(area.player.is_in_cutscene(), "the phase 2 cutscene plays (sky blown out)")
 	await _wait_for(600, func(): return area.fight.phase == 2 and not area.player.is_in_cutscene())

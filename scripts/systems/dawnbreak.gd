@@ -63,8 +63,7 @@ func try_use() -> bool:
 		if origin.distance_to(point) > burst_range:
 			continue
 		# Walls block the light (world geometry only, layer 1).
-		var query := PhysicsRayQueryParameters3D.create(origin, point, 1)
-		if not space.intersect_ray(query).is_empty():
+		if Pulse.is_blocked(space, origin, point, target):
 			continue
 		target.on_dawnbreak(full_power)
 	_flash_light(full_power)

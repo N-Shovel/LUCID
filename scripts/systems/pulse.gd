@@ -39,11 +39,23 @@ func try_pulse() -> bool:
 		if rad_to_deg(forward.angle_to(to_target)) > cone_half_angle:
 			continue
 		# Walls block the pulse: check line of sight against world geometry (layer 1).
-		var query := PhysicsRayQueryParameters3D.create(origin, point, 1)
-		if not space.intersect_ray(query).is_empty():
+		if is_blocked(space, origin, point, target):
 			continue
 		target.apply_pulse(to_target.normalized() * force)
 
 	AudioManager.play_sound("pulse")
 	pulsed.emit()
 	return true
+
+
+## True if world geometry (layer 1) is between `origin` and `point`. Hitting the
+## target ITSELF doesn't count: a solid target (the Dusk Lantern's base is world
+## geometry) would otherwise block its own aim point, which is inside it.
+## Dawnbreak uses this too.
+static func is_blocked(space: PhysicsDirectSpaceState3D, origin: Vector3, point: Vector3, target: Node) -> bool:
+	var query := PhysicsRayQueryParameters3D.create(origin, point, 1)
+	var hit := space.intersect_ray(query)
+	if hit.is_empty():
+		return false
+	var collider: Node = hit["collider"]
+	return not (collider == target or target.is_ancestor_of(collider))
