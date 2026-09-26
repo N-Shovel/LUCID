@@ -10,13 +10,12 @@ I'm new to game development. When something has to be done in the editor (not in
 give me exact click-by-click steps.
 
 ## Current status (updated 2026-09-26)
-- **Done and approved:** Phase 0, Phase 1, Phase 2a (areas 1-1 to 1-3) plus its feedback fixes,
-  and Phase 2a.5 (Dream Lens).
-- **Built, waiting for my OK:** the pre-2b changes (noticed errors return to normal, the Drowsiness
-  floor penalty, the movement-lock safety rule and the 1-3 gear fix) and Phase 2b (the Lamplighter
-  boss in `1-boss`, closing cutscene, Anchor 1 + Dawnbreak). Chapter 1 is complete; its end leads
-  to `2-1` (still the placeholder scene).
-- **Next:** Phase 3 (Chapter 2). Don't start it until I approve 2b.
+- **Done and approved: all of Chapter 1.** Phase 0, Phase 1, Phase 2a (areas 1-1 to 1-3) plus its
+  feedback fixes, Phase 2a.5 (Dream Lens), the pre-2b changes (noticed errors return to normal,
+  the Drowsiness floor penalty, the movement-lock safety rule, the 1-3 gear fix), Phase 2b (the
+  Lamplighter boss in `1-boss`, closing cutscene, Anchor 1 + Dawnbreak) and the Pulse fix for the
+  Dusk Lantern base. Chapter 1's ending leads to `2-1` (still the placeholder scene).
+- **Next:** Phase 3 (Chapter 2: The Endless Hallway), starting with area `2-1`.
 - **Open decisions:** New tutorial/connective lines are marked `"NEW"` in the notes of
   `data/dialogue/ch1.json` for my review (Phase 2b added the boss-fight Mote lines).
 - **Tests:** `tests/load_all.gd`, `tests/phase2a_test.gd` (covers 2a and 2a.5) and
