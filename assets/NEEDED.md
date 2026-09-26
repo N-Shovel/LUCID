@@ -92,3 +92,31 @@ Status key: **[placeholder]** = something in the game stands in for it now.
   - `alarm.ogg`: an old twin-bell alarm clock ringing (about 0.5 s, it repeats)
   - `rumble.ogg`: a deep rumble (the tower cracking apart)
 - [upcoming] Boss music for the Lamplighter fight (.ogg), and a gentle "morning" cue for the closing.
+
+## Phase 3a: Chapter 2, areas 2-1 to 2-3
+- [placeholder] Faceless student (Echo), low-poly 3D: school uniform, smooth featureless head. Arms as separate pieces (the script poses them), so no rig is needed. (Now: `scenes/enemies/echo.tscn`, capsule + sphere + box arms.)
+- [placeholder] School hallway kit, low-poly 3D: wall sections, a ceiling fluorescent light panel, a bank of metal lockers, a classroom door with a small window and a number plate. (Now: `scenes/props/hallway_module.tscn` builds boxes in code; `scenes/props/classroom_door.tscn`.)
+- [placeholder] Checkered floor tile texture (black and white). (Now: `scenes/props/materials/checker.gdshader`; fine to keep.)
+- [placeholder] Single locker with an opening door, plus a small hall pass card. (Now: `scenes/props/humming_locker.tscn`.)
+- [placeholder] Trophy case (glass cabinet with 3 trophies and a name plaque). (Now: `scenes/props/trophy_case.tscn`.)
+- [placeholder] School wall poster, wall calendar and a big report card (flat boards; the words are separate so they can change). (Now: `look_away_poster.tscn`, `wall_calendar.tscn`, `report_card.tscn`.)
+- [placeholder] Student desk with chair, and a teacher's desk. (Now: `scenes/props/school_desk.tscn`, a box in area 2-2.)
+- [placeholder] A pile of stacked spare desks (for the desk wall). (Now: `scenes/props/desk_stack.tscn`.)
+- [placeholder] Chalkboard with a wooden frame. (Now: `scenes/props/chalkboard.tscn`; handwriting-style font would help, see below.)
+- [placeholder] Small brass key. (Now: `scenes/props/classroom_key.tscn`.)
+- [placeholder] Stair step block with a big letter grade on its front (could stay a plain block with a texture per letter A, B, C, D, F). (Now: `scenes/props/grade_step.tscn`.)
+- [placeholder] Tall double doors for the FINAL EXAM (Now: red boxes in area 2-3.)
+- [upcoming] A chalk-handwriting font (.ttf/.otf) for the chalkboard and the shaky "WHAT ARE YOU AFRAID OF?".
+- [placeholder] Sound effects (.ogg) in `assets/audio/sfx/`, same drop-in rule:
+  - `bell.ogg`: an old school bell ringing (2-3 s)
+  - `thud.ogg`: a body landing hard on a tile floor
+  - `hum.ogg`: a low electrical hum from inside a locker (about 1 s, it repeats)
+  - `locker.ogg`: a metal locker door swinging open
+  - `locked.ogg`: a locked door handle rattling
+  - `door_creak.ogg`: a wooden classroom door creaking open
+  - `slam.ogg`: a door slamming shut
+  - `flicker.ogg`: fluorescent lights buzzing and flickering
+  - `whisper.ogg`: an indistinct, breathy whisper
+  - `crumble.ogg`: stone or plaster crumbling away
+  - `rise.ogg`: something heavy lifting off quickly (a rising "whoom")
+- [upcoming] Ambience: fluorescent hum loop for the hallway, and a tense chase cue for the stairwell (.ogg).

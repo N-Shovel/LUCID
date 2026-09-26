@@ -1,0 +1,250 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scenes/chapters/ch2/area_2_1.gd" id="1_area_2_1"]
+[ext_resource type="PackedScene" path="res://scenes/player/player.tscn" id="2_player"]
+[ext_resource type="PackedScene" path="res://scenes/props/hallway_module.tscn" id="3_module"]
+[ext_resource type="PackedScene" path="res://scenes/props/look_away_poster.tscn" id="4_poster"]
+[ext_resource type="PackedScene" path="res://scenes/props/trophy_case.tscn" id="5_trophy"]
+[ext_resource type="PackedScene" path="res://scenes/props/clock_face.tscn" id="6_clock"]
+[ext_resource type="PackedScene" path="res://scenes/props/humming_locker.tscn" id="7_locker"]
+[ext_resource type="PackedScene" path="res://scenes/props/classroom_door.tscn" id="8_door"]
+[ext_resource type="PackedScene" path="res://scenes/props/school_desk.tscn" id="9_desk"]
+[ext_resource type="PackedScene" path="res://scenes/props/memory_fragment.tscn" id="10_fragment"]
+[ext_resource type="PackedScene" path="res://scenes/props/checkpoint.tscn" id="11_checkpoint"]
+[ext_resource type="Script" path="res://scripts/systems/hint_marker.gd" id="12_hint"]
+
+; A dim school at night: fluorescent light, and DEPTH fog that fades everything
+; into black between 4 m and 24 m away. That fog is what hides the loop's seam
+; (see area_2_1.gd), so keep fog_depth_end at 24 or less.
+[sub_resource type="Environment" id="Env_school"]
+background_mode = 1
+background_color = Color(0.01, 0.012, 0.015, 1)
+ambient_light_source = 2
+ambient_light_color = Color(0.7, 0.75, 0.72, 1)
+ambient_light_energy = 0.25
+tonemap_mode = 2
+glow_enabled = true
+fog_enabled = true
+fog_mode = 1
+fog_light_color = Color(0.02, 0.025, 0.03, 1)
+fog_density = 1.0
+fog_depth_begin = 4.0
+fog_depth_end = 24.0
+
+[sub_resource type="StandardMaterial3D" id="Mat_black"]
+shading_mode = 0
+albedo_color = Color(0.01, 0.012, 0.015, 1)
+
+[sub_resource type="StandardMaterial3D" id="Mat_wall"]
+albedo_color = Color(0.62, 0.66, 0.56, 1)
+roughness = 0.9
+
+; Area 2-1: The Loop. Built from placeholders (see assets/NEEDED.md).
+; Layout (meters, -Z is north). The hallway runs along Z, 4 m wide (x -2 to 2):
+;   Hallway/S0..S5   the LOOP: six 8 m slices, z +24 (south end) to -24 (north end).
+;                    Walking past either end moves Ren 48 m back (area_2_1.gd).
+;                    West doors: 2-B (z 20), 2-C (12), 2-A (4), 2-F (-4, hidden behind
+;                    a bulletin board until Loop 2), 2-D (-12), 2-E (-20).
+;   Hallway/N1..N3   north of the loop: copies of S0, S1, S2 (what you'd see after the jump).
+;   Hallway/P1..P3   south of the loop: copies of S5, S4, S3.
+;   One-off things stay between z -8 and +8, 16 m from both ends: the poster (west
+;   wall, z 8), the humming locker (east, z 5.25), the trophy case and the clock
+;   (east, z -4).
+;   NewSection      a separate stretch of hallway at x = 40 (Loop 3 leads there):
+;                   Memory Fragment #3 on a desk, and the door to the Silent Classroom.
+[node name="Area_2_1" type="Node3D"]
+script = ExtResource("1_area_2_1")
+
+[node name="WorldEnvironment" type="WorldEnvironment" parent="."]
+environment = SubResource("Env_school")
+
+[node name="Hallway" type="Node3D" parent="."]
+
+[node name="S0" parent="Hallway" instance=ExtResource("3_module")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 20)
+door_label = "2-B"
+look_seed = 1
+
+[node name="S1" parent="Hallway" instance=ExtResource("3_module")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 12)
+door_label = "2-C"
+look_seed = 2
+
+[node name="S2" parent="Hallway" instance=ExtResource("3_module")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 4)
+door_label = "2-A"
+skip_locker = 9
+look_seed = 3
+
+[node name="S3" parent="Hallway" instance=ExtResource("3_module")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -4)
+door_label = "2-F"
+board_over_door = true
+lockers = false
+look_seed = 4
+
+[node name="S4" parent="Hallway" instance=ExtResource("3_module")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -12)
+door_label = "2-D"
+look_seed = 5
+
+[node name="S5" parent="Hallway" instance=ExtResource("3_module")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -20)
+door_label = "2-E"
+look_seed = 6
+
+[node name="N1" parent="Hallway" instance=ExtResource("3_module")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -28)
+door_label = "2-B"
+look_seed = 1
+
+[node name="N2" parent="Hallway" instance=ExtResource("3_module")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -36)
+door_label = "2-C"
+look_seed = 2
+
+[node name="N3" parent="Hallway" instance=ExtResource("3_module")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -44)
+door_label = "2-A"
+look_seed = 3
+
+[node name="P1" parent="Hallway" instance=ExtResource("3_module")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 28)
+door_label = "2-E"
+look_seed = 6
+
+[node name="P2" parent="Hallway" instance=ExtResource("3_module")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 36)
+door_label = "2-D"
+look_seed = 5
+
+[node name="P3" parent="Hallway" instance=ExtResource("3_module")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 44)
+west_feature = 2
+lockers = false
+look_seed = 4
+
+; Far past the fog, so nobody ever sees them.
+[node name="EndNorth" type="CSGBox3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.6, -48.3)
+use_collision = true
+size = Vector3(5, 4, 0.5)
+material = SubResource("Mat_black")
+
+[node name="EndSouth" type="CSGBox3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.6, 48.3)
+use_collision = true
+size = Vector3(5, 4, 0.5)
+material = SubResource("Mat_black")
+
+[node name="Poster" parent="." instance=ExtResource("4_poster")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -1.97, 1.7, 8)
+
+[node name="DreamError" parent="Poster"]
+mote_line = "ch2_noticed_poster"
+
+[node name="TrophyCase" parent="." instance=ExtResource("5_trophy")]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 1.75, 0, -4)
+
+[node name="DreamError" parent="TrophyCase"]
+mote_line = "ch2_noticed_trophies"
+
+; Above the trophy case. Ticks forward; runs backward in Loop 3 (not a dream
+; error: it's the clue, so it must stay wrong).
+[node name="WallClock" parent="." instance=ExtResource("6_clock")]
+transform = Transform3D(0, 0, -0.3, 0, 0.3, 0, 0.3, 0, 0, 1.96, 2.6, -4)
+shown_time = 10.1
+
+[node name="HummingLocker" parent="." instance=ExtResource("7_locker")]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 1.55, 0, 5.25)
+
+[node name="Markers" type="Node3D" parent="."]
+
+; Where Ren lands, and where every door "leads back" to. Faces north (-Z).
+[node name="Start" type="Marker3D" parent="Markers"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 11)
+
+[node name="NewSection" type="Marker3D" parent="Markers"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 40, 0, 9)
+
+[node name="Hints" type="Node3D" parent="."]
+
+[node name="Door2A" type="Marker3D" parent="Hints"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.6, 2.2, 4)
+script = ExtResource("12_hint")
+
+[node name="Locker" type="Marker3D" parent="Hints"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.3, 2.1, 5.25)
+script = ExtResource("12_hint")
+
+[node name="Door2F" type="Marker3D" parent="Hints"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.6, 2.2, -4)
+script = ExtResource("12_hint")
+
+[node name="Exit" type="Marker3D" parent="Hints"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 40, 2.2, -11.5)
+script = ExtResource("12_hint")
+
+; The new section (Loop 3 leads here): the same hallway, but it ends.
+[node name="NewSection" type="Node3D" parent="."]
+
+[node name="Modules" type="Node3D" parent="NewSection"]
+
+[node name="M0" parent="NewSection/Modules" instance=ExtResource("3_module")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 40, 0, 8)
+west_feature = 2
+look_seed = 11
+
+[node name="M1" parent="NewSection/Modules" instance=ExtResource("3_module")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 40, 0, 0)
+west_feature = 0
+look_seed = 12
+
+[node name="M2" parent="NewSection/Modules" instance=ExtResource("3_module")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 40, 0, -8)
+west_feature = 0
+look_seed = 13
+
+[node name="Walls" type="CSGCombiner3D" parent="NewSection"]
+use_collision = true
+
+[node name="SouthEnd" type="CSGBox3D" parent="NewSection/Walls"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 40, 1.6, 12.1)
+size = Vector3(4.4, 3.2, 0.2)
+material = SubResource("Mat_wall")
+
+[node name="NorthLeft" type="CSGBox3D" parent="NewSection/Walls"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 38.6, 1.6, -12.1)
+size = Vector3(1.6, 3.2, 0.2)
+material = SubResource("Mat_wall")
+
+[node name="NorthRight" type="CSGBox3D" parent="NewSection/Walls"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 41.4, 1.6, -12.1)
+size = Vector3(1.6, 3.2, 0.2)
+material = SubResource("Mat_wall")
+
+[node name="NorthTop" type="CSGBox3D" parent="NewSection/Walls"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 40, 2.75, -12.1)
+size = Vector3(1.2, 0.9, 0.2)
+material = SubResource("Mat_wall")
+
+; The door to the Silent Classroom (area 2-2). Walking in through it leaves the area.
+[node name="ClassroomDoor" parent="NewSection" instance=ExtResource("8_door")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 40, 0, -12)
+label = "2-?"
+next_area = "2-2"
+
+[node name="Desk" parent="NewSection" instance=ExtResource("9_desk")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 38.6, 0, -2)
+
+; Fragment #3: the crumpled C- test paper, on the desk.
+[node name="MemoryFragment3" parent="NewSection" instance=ExtResource("10_fragment")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 38.6, -0.1, -2)
+fragment_id = 3
+show_stand = false
+
+[node name="CheckpointNewSection" parent="NewSection" instance=ExtResource("11_checkpoint")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 41.3, 0, 6)
+
+[node name="Player" parent="." instance=ExtResource("2_player")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 11)

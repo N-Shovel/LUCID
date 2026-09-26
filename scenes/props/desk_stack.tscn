@@ -1,0 +1,59 @@
+[gd_scene load_steps=6 format=3]
+
+[sub_resource type="BoxShape3D" id="Shape_stack"]
+size = Vector3(0.7, 1.5, 2.4)
+
+[sub_resource type="BoxMesh" id="Mesh_desk"]
+size = Vector3(0.66, 0.72, 0.76)
+
+[sub_resource type="StandardMaterial3D" id="Mat_desk"]
+albedo_color = Color(0.66, 0.52, 0.36, 1)
+roughness = 0.75
+
+[sub_resource type="BoxMesh" id="Mesh_top_desk"]
+size = Vector3(0.66, 0.72, 0.76)
+
+[sub_resource type="StandardMaterial3D" id="Mat_top_desk"]
+albedo_color = Color(0.58, 0.45, 0.32, 1)
+roughness = 0.75
+
+; PLACEHOLDER: three spare desks in a row with three more stacked on top, 2.4 m
+; long along Z and 1.5 m tall. Area 2-2 Bends several of these into a wall
+; (BendRearrange). Solid world geometry (layer 1), so it blocks Echoes and their
+; navigation (the area re-bakes the navigation mesh after the Bend).
+[node name="DeskStack" type="StaticBody3D"]
+collision_mask = 0
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.75, 0)
+shape = SubResource("Shape_stack")
+
+[node name="Desk1" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.36, -0.8)
+mesh = SubResource("Mesh_desk")
+surface_material_override/0 = SubResource("Mat_desk")
+
+[node name="Desk2" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.36, 0)
+mesh = SubResource("Mesh_desk")
+surface_material_override/0 = SubResource("Mat_desk")
+
+[node name="Desk3" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.36, 0.8)
+mesh = SubResource("Mesh_desk")
+surface_material_override/0 = SubResource("Mat_desk")
+
+[node name="Desk4" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.98, 0, 0.17, 0, 1, 0, -0.17, 0, 0.98, 0.02, 1.1, -0.75)
+mesh = SubResource("Mesh_top_desk")
+surface_material_override/0 = SubResource("Mat_top_desk")
+
+[node name="Desk5" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.1, 0.05)
+mesh = SubResource("Mesh_top_desk")
+surface_material_override/0 = SubResource("Mat_top_desk")
+
+[node name="Desk6" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.98, 0, -0.17, 0, 1, 0, 0.17, 0, 0.98, -0.02, 1.1, 0.8)
+mesh = SubResource("Mesh_top_desk")
+surface_material_override/0 = SubResource("Mat_top_desk")

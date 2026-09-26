@@ -38,6 +38,17 @@ static func create(sound_name: String) -> AudioStream:
 		"shatter":    stream = _noise_burst(1.1)                   # a lantern shatters
 		"alarm":      stream = _tones([1318.5, 1567.98], 0.5)      # the alarm clock rings
 		"rumble":     stream = _tones([55.0, 58.0, 61.0], 2.0)     # the tower starts to crack
+		"bell":       stream = _tones([880.0, 1108.7, 1320.0], 2.5) # a school bell rings
+		"thud":       stream = _tones([70.0, 82.0], 0.4)           # Ren lands hard on the floor
+		"hum":        stream = _tones([120.0, 240.0], 0.9)         # something humming inside a locker
+		"locker":     stream = _sweep(500.0, 260.0, 0.3)           # a locker door swings open
+		"locked":     stream = _tones([300.0, 310.0], 0.15)        # a locked door rattles
+		"door_creak": stream = _sweep(260.0, 420.0, 0.6)           # a classroom door creaks open
+		"slam":       stream = _noise_burst(0.4)                   # a door slams shut
+		"flicker":    stream = _tones([60.0, 120.0], 0.5)          # the lights buzz and flicker
+		"whisper":    stream = _noise_burst(0.8)                   # an Echo whispers
+		"crumble":    stream = _noise_burst(0.7)                   # a grade step crumbles
+		"rise":       stream = _sweep(300.0, 900.0, 0.5)           # a grade step shoots up
 		_:
 			return null
 	return stream

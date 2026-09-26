@@ -1,0 +1,60 @@
+[gd_scene load_steps=7 format=3]
+
+[ext_resource type="Script" path="res://scenes/props/chalkboard.gd" id="1_board"]
+
+[sub_resource type="BoxShape3D" id="Shape_board"]
+size = Vector3(7.0, 2.0, 0.1)
+
+[sub_resource type="BoxMesh" id="Mesh_board"]
+size = Vector3(7.0, 2.0, 0.05)
+
+[sub_resource type="StandardMaterial3D" id="Mat_board"]
+albedo_color = Color(0.1, 0.2, 0.16, 1)
+roughness = 0.95
+
+[sub_resource type="BoxMesh" id="Mesh_frame"]
+size = Vector3(7.2, 0.1, 0.12)
+
+[sub_resource type="StandardMaterial3D" id="Mat_frame"]
+albedo_color = Color(0.45, 0.32, 0.2, 1)
+
+; PLACEHOLDER chalkboard, facing +Z, origin at its middle. Layer 4
+; ("interactable" = 8): SightCheck's line of sight (world layer) doesn't hit it.
+[node name="Chalkboard" type="StaticBody3D"]
+collision_layer = 8
+collision_mask = 0
+script = ExtResource("1_board")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="."]
+shape = SubResource("Shape_board")
+
+[node name="Board" type="MeshInstance3D" parent="."]
+mesh = SubResource("Mesh_board")
+surface_material_override/0 = SubResource("Mat_board")
+
+[node name="Ledge" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -1.02, 0.03)
+mesh = SubResource("Mesh_frame")
+surface_material_override/0 = SubResource("Mat_frame")
+
+[node name="Top" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.02, 0.03)
+mesh = SubResource("Mesh_frame")
+surface_material_override/0 = SubResource("Mat_frame")
+
+[node name="Question" type="Label3D" parent="."]
+transform = Transform3D(0.998, 0.052, 0, -0.052, 0.998, 0, 0, 0, 1, 0, 0.62, 0.03)
+pixel_size = 0.006
+modulate = Color(0.92, 0.92, 0.88, 1)
+text = "WHAT ARE YOU AFRAID OF?"
+font_size = 64
+outline_size = 0
+
+[node name="Answers" type="Label3D" parent="."]
+transform = Transform3D(0.999, -0.035, 0, 0.035, 0.999, 0, 0, 0, 1, 0, 0.3, 0.03)
+pixel_size = 0.005
+modulate = Color(0.9, 0.9, 0.86, 0.9)
+text = "Failing."
+font_size = 48
+outline_size = 0
+vertical_alignment = 0

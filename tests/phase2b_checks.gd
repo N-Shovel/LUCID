@@ -511,7 +511,13 @@ func _test_debug_starts_and_cutscenes() -> void:
 	print("\n[1-boss] Debug starts, and the cutscenes played in full")
 	# The F1 menu has 4 part-way starts under 1-boss.
 	var labels: Array = DebugMenu.area_list.get_children().map(func(n): return n.text if n is Button else "")
-	var starts := labels.filter(func(t): return t.begins_with("        >"))
+	# Count the start buttons right under the 1-boss button (other areas have their own).
+	var starts := []
+	var boss_index := labels.find(labels.filter(func(t): return t.begins_with("1-boss"))[0])
+	for i in range(boss_index + 1, labels.size()):
+		if not labels[i].begins_with("        >"):
+			break
+		starts.append(labels[i])
 	_check(starts.size() == 4, "the debug menu lists 4 Lamplighter starts (%d)" % starts.size())
 	# Phase 3 directly, cutscenes on: the fight starts right there.
 	GameState.debug_skip_cutscenes = false

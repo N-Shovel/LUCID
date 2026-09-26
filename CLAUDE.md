@@ -14,12 +14,16 @@ give me exact click-by-click steps.
   feedback fixes, Phase 2a.5 (Dream Lens), the pre-2b changes (noticed errors return to normal,
   the Drowsiness floor penalty, the movement-lock safety rule, the 1-3 gear fix), Phase 2b (the
   Lamplighter boss in `1-boss`, closing cutscene, Anchor 1 + Dawnbreak) and the Pulse fix for the
-  Dusk Lantern base. Chapter 1's ending leads to `2-1` (still the placeholder scene).
-- **Next:** Phase 3 (Chapter 2: The Endless Hallway), starting with area `2-1`.
+  Dusk Lantern base.
+- **Built, waiting for approval: Phase 3a** (areas `2-1` The Loop, `2-2` The Silent Classroom,
+  `2-3` The Stairwell of Grades, with the Echoes). `2-3` leads to `2-boss` (still the placeholder).
+- **Next (after approval):** Phase 3b, the Examiner boss (`2-boss`), closing cutscene, Anchor 2
+  and Echo Call.
 - **Open decisions:** New tutorial/connective lines are marked `"NEW"` in the notes of
-  `data/dialogue/ch1.json` for my review (Phase 2b added the boss-fight Mote lines).
-- **Tests:** `tests/load_all.gd`, `tests/phase2a_test.gd` (covers 2a and 2a.5) and
-  `tests/phase2b_test.gd` (the pre-2b changes and 2b) must pass before each commit. The level
+  `data/dialogue/ch1.json` and `ch2.json` for my review.
+- **Tests:** `tests/load_all.gd`, `tests/phase2a_test.gd` (covers 2a and 2a.5),
+  `tests/phase2b_test.gd` (the pre-2b changes and 2b) and `tests/phase3a_test.gd` must pass
+  before each commit (`phase3a_test` can run one area: add `-- 2-1`, `-- 2-2` or `-- 2-3`). The level
   `.tscn` files are the source of truth: edit them directly (the scripts that first generated
   them no longer exist). After adding a new `class_name`, run Godot once with `--import` so the
   class cache knows it.
@@ -131,6 +135,26 @@ res://
   6-second pool of dawn light (a LightZone) where Ren stood.
 - **Groups (new):** `dawnbreak_target`.
 
+## Code conventions (added in Phase 3a)
+- **"Can Ren see it?":** `SightCheck.player_sees(node, point)` (and `player_sees_any`): inside
+  the camera's CURRENT view (so the lens's FOV 55 and its round frame count), nothing solid
+  (world layer) in between, and Ren's eyes open (`player.eyes_open()`). Echoes, the look-away
+  poster and the chalkboard all use it; it works in headless tests.
+- **Echoes** (`scenes/enemies/echo.tscn`): off until `set_active(true)`; move only while no
+  point of them is seen; `reset()` puts them back (areas call it on `player.respawned`).
+  Touch fills Drowsiness fast; `whisper_line` Echoes also whisper (ambient `ECHO` lines).
+  `direct_chase` = glide through the air (rise to Ren's height first, so they stay in view).
+  They never move while movement is locked.
+- **Dawnbreak targets can decide:** a target with `is_hit_by_dawnbreak()` is used instead of
+  the 14 m range check (Echoes: every one in view, any distance).
+- **School pieces:** `hallway_module.tscn` (an 8 m hallway slice built in code; `look_seed`
+  and `distortion`), `classroom_door.tscn` (tap E opens; `entered` signal; `locked`,
+  `next_area` = walking in leaves the area), `lens_text.gd` (lens-only error that swaps two
+  Label3Ds: trophy case, calendar, report card), `grade_step.tscn` (`grade` A-F).
+- **Rotations in `.tscn` files:** the 9 numbers of a `Transform3D` are the basis ROWS.
+  Facing +X (turned +90 degrees): `Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, x, y, z)`; facing -X:
+  `Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, x, y, z)`.
+
 ## Assets
 - All assets live in `assets/` and are listed in `assets/ASSETS.md` with their license.
 - Read `assets/ASSETS.md` before using anything, and pick assets by file name.
@@ -182,8 +206,10 @@ Work **one phase at a time**. At the end of each phase:
     (opening, Lamplighter sighting), light puzzle, gears, pendulums, clock-face time puzzle.
   - **2a.5:** the Dream Lens (see Approved adaptations): lens item, 1-1 hand-over, lens-only errors.
   - **2b:** the Lamplighter boss (3 phases), closing cutscene, Anchor 1 and Dawnbreak.
-- **Phase 3 — Chapter 2: The Endless Hallway:** Loop system, Echoes, Stairwell of Grades,
-  the Examiner (including the Mara-Echo and the Yes/No trap), Anchor 2 and Echo Call.
+- **Phase 3 — Chapter 2: The Endless Hallway** (split in two):
+  - **3a:** Areas 2-1 to 2-3: the Loop, the Silent Classroom with Echoes, the Stairwell of Grades.
+  - **3b:** the Examiner (3 phases, including the Mara-Echo and the Yes/No trap), closing
+    cutscene, Anchor 2 and Echo Call.
 - **Phase 4 — Chapter 3: The Drowned House:** Swimming and Air, comfort zones, memory rooms,
   Mote's confession, the Tide Keeper (non-violent), Anchor 3 and Unlock.
 - **Phase 5 — Chapter 4: The Throne of Sleep:** Collapsing Descent remix floors, Hall of Masks,

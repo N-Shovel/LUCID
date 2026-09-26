@@ -1,0 +1,49 @@
+[gd_scene load_steps=6 format=3]
+
+[ext_resource type="Script" path="res://scenes/props/grade_step.gd" id="1_step"]
+
+[sub_resource type="BoxShape3D" id="Shape_step"]
+size = Vector3(1.6, 0.55, 1.2)
+
+[sub_resource type="BoxMesh" id="Mesh_step"]
+size = Vector3(1.6, 0.55, 1.2)
+
+[sub_resource type="StandardMaterial3D" id="Mat_paper"]
+albedo_color = Color(0.9, 0.87, 0.8, 1)
+roughness = 0.9
+
+[sub_resource type="BoxShape3D" id="Shape_sensor"]
+size = Vector3(1.2, 0.4, 0.9)
+
+; PLACEHOLDER grade step (see grade_step.gd). Origin = middle of the top surface;
+; the letter is on the front (+Z). World layer (1), moved by code (sync_to_physics
+; so it carries the player). TopSensor (trigger layer 64) notices Ren landing.
+[node name="GradeStep" type="AnimatableBody3D"]
+collision_mask = 0
+script = ExtResource("1_step")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.275, 0)
+shape = SubResource("Shape_step")
+
+[node name="Mesh" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.275, 0)
+mesh = SubResource("Mesh_step")
+surface_material_override/0 = SubResource("Mat_paper")
+
+[node name="Letter" type="Label3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.27, 0.605)
+pixel_size = 0.0045
+modulate = Color(0.7, 0.05, 0.08, 1)
+text = "C"
+font_size = 110
+outline_size = 0
+
+[node name="TopSensor" type="Area3D" parent="."]
+collision_layer = 64
+collision_mask = 2
+monitorable = false
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="TopSensor"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.2, 0)
+shape = SubResource("Shape_sensor")

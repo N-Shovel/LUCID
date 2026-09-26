@@ -1,0 +1,137 @@
+[gd_scene load_steps=13 format=3]
+
+[ext_resource type="Script" path="res://scenes/props/lens_text.gd" id="1_lens_text"]
+[ext_resource type="Script" path="res://scripts/systems/dream_error.gd" id="2_error"]
+
+[sub_resource type="BoxShape3D" id="Shape_case"]
+size = Vector3(2.4, 2.0, 0.5)
+
+[sub_resource type="BoxMesh" id="Mesh_cabinet"]
+size = Vector3(2.4, 0.9, 0.5)
+
+[sub_resource type="StandardMaterial3D" id="Mat_wood"]
+albedo_color = Color(0.36, 0.24, 0.16, 1)
+roughness = 0.6
+
+[sub_resource type="BoxMesh" id="Mesh_glass"]
+size = Vector3(2.4, 1.1, 0.5)
+
+[sub_resource type="StandardMaterial3D" id="Mat_glass"]
+transparency = 1
+albedo_color = Color(0.7, 0.85, 0.9, 0.18)
+metallic = 0.3
+roughness = 0.05
+
+[sub_resource type="CylinderMesh" id="Mesh_cup"]
+top_radius = 0.12
+bottom_radius = 0.05
+height = 0.3
+
+[sub_resource type="CylinderMesh" id="Mesh_base"]
+top_radius = 0.07
+bottom_radius = 0.1
+height = 0.12
+
+[sub_resource type="StandardMaterial3D" id="Mat_gold"]
+albedo_color = Color(0.95, 0.75, 0.3, 1)
+metallic = 0.9
+roughness = 0.25
+
+[sub_resource type="BoxMesh" id="Mesh_plaque"]
+size = Vector3(2.2, 0.62, 0.02)
+
+[sub_resource type="StandardMaterial3D" id="Mat_plaque"]
+albedo_color = Color(0.92, 0.8, 0.5, 1)
+metallic = 0.2
+roughness = 0.5
+
+; PLACEHOLDER trophy case, facing +Z. A lens-only dream error: the plaque's names
+; look normal, but through the Dream Lens every trophy says MARA ALVAREZ.
+; Layer 4 ("interactable" = 8): solid, and the aim ray can hit it.
+[node name="TrophyCase" type="StaticBody3D"]
+collision_layer = 8
+collision_mask = 0
+script = ExtResource("1_lens_text")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.0, 0)
+shape = SubResource("Shape_case")
+
+[node name="Cabinet" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.45, 0)
+mesh = SubResource("Mesh_cabinet")
+surface_material_override/0 = SubResource("Mat_wood")
+
+[node name="Glass" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.45, 0)
+cast_shadow = 0
+mesh = SubResource("Mesh_glass")
+surface_material_override/0 = SubResource("Mat_glass")
+
+[node name="Trophy1" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.7, 1.22, 0)
+mesh = SubResource("Mesh_cup")
+surface_material_override/0 = SubResource("Mat_gold")
+
+[node name="Base1" type="MeshInstance3D" parent="Trophy1"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.2, 0)
+mesh = SubResource("Mesh_base")
+surface_material_override/0 = SubResource("Mat_gold")
+
+[node name="Trophy2" type="MeshInstance3D" parent="."]
+transform = Transform3D(1.3, 0, 0, 0, 1.3, 0, 0, 0, 1.3, 0, 1.28, 0)
+mesh = SubResource("Mesh_cup")
+surface_material_override/0 = SubResource("Mat_gold")
+
+[node name="Base2" type="MeshInstance3D" parent="Trophy2"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.2, 0)
+mesh = SubResource("Mesh_base")
+surface_material_override/0 = SubResource("Mat_gold")
+
+[node name="Trophy3" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.7, 1.22, 0)
+mesh = SubResource("Mesh_cup")
+surface_material_override/0 = SubResource("Mat_gold")
+
+[node name="Base3" type="MeshInstance3D" parent="Trophy3"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.2, 0)
+mesh = SubResource("Mesh_base")
+surface_material_override/0 = SubResource("Mat_gold")
+
+[node name="Plaque" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.5, 0.26)
+mesh = SubResource("Mesh_plaque")
+surface_material_override/0 = SubResource("Mat_plaque")
+
+[node name="NormalText" type="Label3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.5, 0.275)
+pixel_size = 0.0035
+modulate = Color(0.15, 0.08, 0.03, 1)
+text = "SPELLING BEE - J. PARK
+SCIENCE FAIR - T. OKAFOR
+MATH OLYMPIAD - L. REYES
+DEBATE CUP - S. NGUYEN"
+font_size = 36
+outline_size = 0
+
+[node name="WrongText" type="Label3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.5, 0.277)
+pixel_size = 0.0035
+modulate = Color(0.55, 0.02, 0.05, 1)
+text = "SPELLING BEE - MARA ALVAREZ
+SCIENCE FAIR - MARA ALVAREZ
+MATH OLYMPIAD - MARA ALVAREZ
+DEBATE CUP - MARA ALVAREZ"
+font_size = 36
+outline_size = 0
+
+[node name="NameLabel" type="Label3D" parent="." groups=["debug_label"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.3, 0)
+billboard = 1
+text = "Trophy case (lens-only: every name is Mara)"
+font_size = 32
+outline_size = 8
+
+[node name="DreamError" type="Node" parent="."]
+script = ExtResource("2_error")
+lens_only = true

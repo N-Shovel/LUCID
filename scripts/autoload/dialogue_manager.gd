@@ -27,6 +27,7 @@ const SPEAKER_COLORS := {
 	"LAMPLIGHTER": Color(1.0, 0.7, 0.35),
 	"EXAMINER": Color(1.0, 0.4, 0.4),
 	"TIDE KEEPER": Color(0.5, 0.85, 0.9),
+	"ECHO": Color(0.7, 0.72, 0.78),
 }
 ## The dialogue log keeps at most this many lines (oldest are dropped).
 const HISTORY_LIMIT := 500

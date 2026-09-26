@@ -1,0 +1,124 @@
+{
+	"_comment": "Chapter 2 dialogue. Same format as ch1.json: 'vo': true = voice-over, 'note' = stage direction or reviewer note (never shown). Lines marked 'NEW' in their note are not in the Story Bible (tutorial or connective lines written for the first-person version); everything else is quoted from the Bible. Phase 3a: areas 2-1 to 2-3. Speaker ECHO = an Echo whispering.",
+	"conversations": {
+		"ch2_opening_ren": [
+			{ "speaker": "REN", "text": "No. No, no, no. Not this place.", "note": "Ren has just landed on the checkered floor; the school bell has rung and nobody came." }
+		],
+		"ch2_opening": [
+			{ "speaker": "MOTE", "text": "You know this place?", "note": "(climbing out of Ren's hood, a little crumpled)" },
+			{ "speaker": "REN", "text": "It's every school I've ever been in. At once." }
+		],
+		"ch2_poster": [
+			{ "speaker": "MOTE", "text": "...It said something else a second ago.", "note": "NEW: after the poster changes from 'YOU HAVE ONE CHANCE.' to 'YOU ALREADY MISSED IT.'" }
+		],
+		"ch2_find_way": [
+			{ "speaker": "MOTE", "text": "Pick a direction. Any direction. Hallways end somewhere.", "note": "NEW: start of the Loop." }
+		],
+		"ch2_first_loop": [
+			{ "speaker": "MOTE", "text": "Hang on. That's the same poster. We've been here.", "note": "NEW: the player has walked off one end and come back in at the other." },
+			{ "speaker": "MOTE", "text": "Each time it repeats, something changes. Follow what's different.", "note": "The loop rule (Bible: 'taught by Mote')." }
+		],
+		"ch2_wrong_turn": [
+			{ "speaker": "MOTE", "text": "Back at the start. Is it getting darker in here?", "note": "NEW: first wrong turn (the hallway grows darker and more distorted each time)." }
+		],
+		"ch2_wrong_turn_again": [
+			{ "speaker": "MOTE", "text": "Wrong way again. It's getting worse, Ren.", "note": "NEW: later wrong turns (plays once)." }
+		],
+		"ch2_hint_door": [
+			{ "speaker": "MOTE", "text": "That door. 2-A. Was it open before?", "note": "NEW: Loop 1 hint (after a wrong turn or 30 s). Mote's arrow points at the door." }
+		],
+		"ch2_loop1_enter": [
+			{ "speaker": "MOTE", "text": "In we go...", "note": "NEW: walking into 2-A (plays as the hallway starts over)." }
+		],
+		"ch2_loop2_hint": [
+			{ "speaker": "MOTE", "text": "Do you hear that? Something's humming.", "note": "NEW: Loop 2 hint (after a wrong turn or 30 s)." }
+		],
+		"ch2_hall_pass": [
+			{ "speaker": "MOTE", "text": "A hall pass. Room 2-F? I don't remember a 2-F.", "note": "NEW: the humming locker is open." }
+		],
+		"ch2_2f_appeared": [
+			{ "speaker": "MOTE", "text": "...That door wasn't there before.", "note": "NEW: the first time the player sees door 2-F." }
+		],
+		"ch2_loop3_clock": [
+			{ "speaker": "MOTE", "text": "Ren. The clock. It's running backward.", "note": "NEW: Loop 3, the first time the clock is in view (or after 20 s)." }
+		],
+		"ch2_backward_hint": [
+			{ "speaker": "MOTE", "text": "Backward clock, backward hallway... Maybe we have to go backward too?", "note": "NEW: Loop 3, stuck (a wrong turn or 40 s)." }
+		],
+		"ch2_backward_hint2": [
+			{ "speaker": "MOTE", "text": "Try it. Turn around, then walk BACKWARD down the hall, all the way to the end. Hold S.", "note": "NEW: Loop 3, still stuck (2 wrong turns or 75 s). Approved adaptation: 'walk BACKWARD' = pressing S." }
+		],
+		"ch2_new_section": [
+			{ "speaker": "MOTE", "text": "It stopped repeating. We're out! ...Out of the loop, anyway.", "note": "NEW: arriving in the new section." }
+		],
+		"ch2_noticed_poster": [
+			{ "speaker": "MOTE", "text": "Posters don't change their minds. That one's just a poster now.", "note": "NEW" }
+		],
+		"ch2_noticed_trophies": [
+			{ "speaker": "MOTE", "text": "Every trophy in there had the same name on it.", "note": "NEW: lens-only error (every plaque says MARA ALVAREZ)." },
+			{ "speaker": "REN", "text": "Can we not.", "note": "NEW" }
+		],
+
+		"ch2_classroom_intro": [
+			{ "speaker": "MOTE", "text": "Ren... they don't have faces.", "note": "NEW: (whispering) Ren has just stepped into the Silent Classroom." },
+			{ "speaker": "REN", "text": "I noticed.", "note": "NEW" },
+			{ "speaker": "MOTE", "text": "There's a key on the teacher's desk. Let's get it and get out. Quietly.", "note": "NEW" }
+		],
+		"ch2_door_slam": [
+			{ "speaker": "MOTE", "text": "The other door! That one's locked too. The key has to be for it.", "note": "NEW: first time the player tries the locked exit door." }
+		],
+		"ch2_echo_moved": [
+			{ "speaker": "MOTE", "text": "It MOVED. When you looked away, it moved!", "note": "NEW: the first time an Echo moves while unseen." },
+			{ "speaker": "MOTE", "text": "Keep your eyes on them. They only move when you're not looking.", "note": "NEW: Echo rule (Bible: 'Echoes only move when Ren ISN'T LOOKING at them')." }
+		],
+		"ch2_dawnbreak_hint": [
+			{ "speaker": "MOTE", "text": "There's too many! Your alarm clock light, Q! It'll stun every one you can see.", "note": "NEW: after the first Drowsiness from an Echo, or 25 s in the room." }
+		],
+		"ch2_desk_hint": [
+			{ "speaker": "MOTE", "text": "Those spare desks... Hold E on them. Build a wall and sneak down the side.", "note": "NEW: near the stacked desks (the optional stealth route)." }
+		],
+		"ch2_desk_wall": [
+			{ "speaker": "MOTE", "text": "A wall! They can't get through that. Stick to the edge.", "note": "NEW: the desks are Bent into a wall." }
+		],
+		"ch2_chalkboard": [
+			{ "speaker": "MOTE", "text": "Them? Her? Who's \"her,\" Ren?", "note": "All four answers are on the chalkboard." },
+			{ "speaker": "REN", "text": "Nobody. Let's go." }
+		],
+		"ch2_got_key": [
+			{ "speaker": "MOTE", "text": "Got it! Now the other door at the back. Don't turn your back on them.", "note": "NEW: the key is taken." }
+		],
+		"ch2_noticed_calendar": [
+			{ "speaker": "MOTE", "text": "Every day on that calendar was a test. No wonder you're tired.", "note": "NEW: lens-only error in the classroom." }
+		],
+		"ch2_echo_whisper_1": [
+			{ "speaker": "ECHO", "text": "Why even try?", "note": "An Echo whispering (fills Drowsiness)." }
+		],
+		"ch2_echo_whisper_2": [
+			{ "speaker": "ECHO", "text": "Everyone is better than you.", "note": "An Echo whispering (fills Drowsiness)." }
+		],
+
+		"ch2_stairwell_enter": [
+			{ "speaker": "MOTE", "text": "A staircase made of grades. Of course it is.", "note": "NEW: entering the Stairwell of Grades." },
+			{ "speaker": "MOTE", "text": "Careful where you step. I don't trust any of these.", "note": "NEW" }
+		],
+		"ch2_step_crumbled": [
+			{ "speaker": "MOTE", "text": "The bad grades crumble. Noted.", "note": "NEW: the first D or F step crumbles." }
+		],
+		"ch2_step_rose": [
+			{ "speaker": "MOTE", "text": "The good ones float away. Too high to be any use.", "note": "NEW: the first A or B step rises." }
+		],
+		"ch2_steps_hint": [
+			{ "speaker": "MOTE", "text": "Have you noticed? The C's haven't moved at all.", "note": "NEW: after a few mistakes on the stairs." }
+		],
+		"ch2_swarm": [
+			{ "speaker": "MOTE", "text": "Ren. Something's coming up the stairs.", "note": "NEW: halfway up, the Echoes swarm from below." },
+			{ "speaker": "MOTE", "text": "Keep climbing! Turn and look at them if they get close!", "note": "NEW" }
+		],
+		"ch2_final_exam": [
+			{ "speaker": "MOTE", "text": "\"Final exam.\" Oh, I hate this.", "note": "NEW: the double doors at the top." }
+		],
+		"ch2_noticed_report_card": [
+			{ "speaker": "MOTE", "text": "All F's through the lens. That's not a report card, that's a nightmare.", "note": "NEW: lens-only error in the stairwell." }
+		]
+	}
+}

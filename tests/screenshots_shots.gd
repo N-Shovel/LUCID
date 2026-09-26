@@ -21,6 +21,18 @@ const SHOTS := [
 	["1-boss", "lens_1-boss_candle", Vector3(11, 0, 3), Vector3(14.2, 1.6, 3), true],
 	["1-boss", "lens_1-boss_statue", Vector3(-5.5, 0, -9.5), Vector3(-10, 1.9, -10), true],
 	["1-boss", "1-boss_lookout_town", Vector3(0, 0, 13.3), Vector3(0, -20, 34)],
+	["2-1", "2-1_hallway_north", Vector3(0, 0, 11), Vector3(0, 1.5, -20)],
+	["2-1", "2-1_hallway_south", Vector3(0, 0, -11), Vector3(0, 1.5, 20)],
+	["2-1", "2-1_poster_and_2A", Vector3(0.9, 0, 11), Vector3(-2, 1.4, 5)],
+	["2-1", "2-1_trophies_clock", Vector3(-1.2, 0, -1), Vector3(2, 1.9, -4)],
+	["2-1", "lens_2-1_trophies", Vector3(-1.0, 0, -2.2), Vector3(1.5, 0.6, -4), true],
+	["2-1", "2-1_locker", Vector3(-0.8, 0, 7.5), Vector3(1.6, 1.1, 5.25)],
+	["2-2", "2-2_classroom_from_door", Vector3(-7, 0, 0.6), Vector3(0, 1.0, -12)],
+	["2-2", "2-2_front_chalkboard", Vector3(-2, 0, -13.5), Vector3(0, 1.7, -22)],
+	["2-2", "2-2_desk_pile", Vector3(-6.5, 0, -2.5), Vector3(0, 0.8, 1.2)],
+	["2-3", "2-3_stairs_from_bottom", Vector3(0, 0, 2.5), Vector3(0, 3.5, -12)],
+	["2-3", "2-3_flight2_from_landing", Vector3(0, 4.95, -12.5), Vector3(0, 7.5, -26)],
+	["2-3", "2-3_final_exam_doors", Vector3(0, 9.9, -27.8), Vector3(0, 12, -32)],
 ]
 
 

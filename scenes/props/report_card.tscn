@@ -1,0 +1,74 @@
+[gd_scene load_steps=6 format=3]
+
+[ext_resource type="Script" path="res://scenes/props/lens_text.gd" id="1_lens_text"]
+[ext_resource type="Script" path="res://scripts/systems/dream_error.gd" id="2_error"]
+
+[sub_resource type="BoxShape3D" id="Shape_card"]
+size = Vector3(1.4, 1.6, 0.08)
+
+[sub_resource type="BoxMesh" id="Mesh_card"]
+size = Vector3(1.4, 1.6, 0.02)
+
+[sub_resource type="StandardMaterial3D" id="Mat_card"]
+albedo_color = Color(0.92, 0.9, 0.82, 1)
+roughness = 1.0
+
+; PLACEHOLDER giant report card pinned to the stairwell wall, facing +Z (origin at
+; its middle). A lens-only dream error: through the Dream Lens every grade is an F.
+; Layer 4 ("interactable" = 8) so the aim ray can hit it.
+[node name="ReportCard" type="StaticBody3D"]
+collision_layer = 8
+collision_mask = 0
+script = ExtResource("1_lens_text")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="."]
+shape = SubResource("Shape_card")
+
+[node name="Card" type="MeshInstance3D" parent="."]
+mesh = SubResource("Mesh_card")
+surface_material_override/0 = SubResource("Mat_card")
+
+[node name="Title" type="Label3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.6, 0.015)
+pixel_size = 0.004
+modulate = Color(0.12, 0.1, 0.2, 1)
+text = "REPORT CARD
+REN ALVAREZ"
+font_size = 40
+outline_size = 0
+
+[node name="NormalText" type="Label3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.2, 0.015)
+pixel_size = 0.004
+modulate = Color(0.12, 0.1, 0.2, 1)
+text = "MATH ........ C
+ENGLISH ..... B
+HISTORY ..... C
+SCIENCE ..... C
+ART ......... A"
+font_size = 40
+outline_size = 0
+
+[node name="WrongText" type="Label3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.2, 0.017)
+pixel_size = 0.004
+modulate = Color(0.65, 0.04, 0.06, 1)
+text = "MATH ........ F
+ENGLISH ..... F
+HISTORY ..... F
+SCIENCE ..... F
+ART ......... F
+SEE ME."
+font_size = 40
+outline_size = 0
+
+[node name="NameLabel" type="Label3D" parent="." groups=["debug_label"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.05, 0.05)
+billboard = 1
+text = "Report card (lens-only: every grade is an F)"
+font_size = 32
+outline_size = 8
+
+[node name="DreamError" type="Node" parent="."]
+script = ExtResource("2_error")
+lens_only = true

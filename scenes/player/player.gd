@@ -137,6 +137,12 @@ func is_on_safe_ground(danger_radius: float = 10.0) -> bool:
 	return true
 
 
+## False while Ren is falling asleep (the screen fades to black). Things that
+## react to being looked at (Echoes, SightCheck) treat Ren as not seeing then.
+func eyes_open() -> bool:
+	return not _asleep
+
+
 ## Cutscenes call this to take away (true) or give back (false) control.
 func set_cutscene_mode(active: bool) -> void:
 	_in_cutscene = active

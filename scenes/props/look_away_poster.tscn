@@ -1,0 +1,55 @@
+[gd_scene load_steps=7 format=3]
+
+[ext_resource type="Script" path="res://scenes/props/look_away_poster.gd" id="1_poster"]
+[ext_resource type="Script" path="res://scripts/systems/dream_error.gd" id="2_error"]
+
+[sub_resource type="BoxShape3D" id="Shape_poster"]
+size = Vector3(1.1, 1.5, 0.1)
+
+[sub_resource type="BoxMesh" id="Mesh_poster"]
+size = Vector3(1.0, 1.4, 0.02)
+
+[sub_resource type="StandardMaterial3D" id="Mat_paper"]
+albedo_color = Color(0.93, 0.9, 0.8, 1)
+roughness = 1.0
+
+[sub_resource type="BoxMesh" id="Mesh_stripe"]
+size = Vector3(1.0, 0.12, 0.022)
+
+; PLACEHOLDER school poster, facing +Z. Layer 4 ("interactable" = 8) so the aim
+; ray finds its DreamError without blocking SightCheck's line of sight (layer 1).
+[node name="LookAwayPoster" type="StaticBody3D"]
+collision_layer = 8
+collision_mask = 0
+script = ExtResource("1_poster")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="."]
+shape = SubResource("Shape_poster")
+
+[node name="Paper" type="MeshInstance3D" parent="."]
+mesh = SubResource("Mesh_poster")
+surface_material_override/0 = SubResource("Mat_paper")
+
+[node name="Stripe" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.58, 0)
+mesh = SubResource("Mesh_stripe")
+
+[node name="Label3D" type="Label3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.05, 0.02)
+pixel_size = 0.004
+modulate = Color(0.55, 0.05, 0.08, 1)
+text = "YOU HAVE ONE CHANCE."
+font_size = 48
+outline_size = 0
+autowrap_mode = 3
+width = 220.0
+
+[node name="NameLabel" type="Label3D" parent="." groups=["debug_label"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.0, 0.05)
+billboard = 1
+text = "Poster (changes when you look away)"
+font_size = 32
+outline_size = 8
+
+[node name="DreamError" type="Node" parent="."]
+script = ExtResource("2_error")

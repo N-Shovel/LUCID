@@ -1,0 +1,8 @@
+[gd_scene load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scenes/props/hallway_module.gd" id="1_module"]
+
+; One 8 m slice of the Ch. 2 school hallway. Everything is built by
+; hallway_module.gd from the settings in the Inspector.
+[node name="HallwayModule" type="Node3D"]
+script = ExtResource("1_module")

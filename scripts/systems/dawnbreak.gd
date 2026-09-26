@@ -8,6 +8,8 @@ extends Node
 ## - Every node in the group "dawnbreak_target" within `burst_range` meters that
 ##   Ren has a clear line to gets `on_dawnbreak(full_power)` called. Drowsers use
 ##   it to get stunned; ember wisps burn out; later chapters add more.
+##   A target with an `is_hit_by_dawnbreak()` method decides for itself instead
+##   (Echoes: every Echo in view is stunned, however far away).
 ## - Leaves a pool of dawn light (a LightZone) where Ren stood for a few seconds,
 ##   so Drowsers can't come near ("clears darkness").
 ##
@@ -59,12 +61,17 @@ func try_use() -> bool:
 	for target in get_tree().get_nodes_in_group("dawnbreak_target"):
 		if not target is Node3D or not target.has_method("on_dawnbreak"):
 			continue
-		var point: Vector3 = target.global_position + Vector3.UP * 0.8
-		if origin.distance_to(point) > burst_range:
-			continue
-		# Walls block the light (world geometry only, layer 1).
-		if Pulse.is_blocked(space, origin, point, target):
-			continue
+		if target.has_method("is_hit_by_dawnbreak"):
+			# The target decides (Echoes: every one Ren can see is hit, at any range).
+			if not target.is_hit_by_dawnbreak():
+				continue
+		else:
+			var point: Vector3 = target.global_position + Vector3.UP * 0.8
+			if origin.distance_to(point) > burst_range:
+				continue
+			# Walls block the light (world geometry only, layer 1).
+			if Pulse.is_blocked(space, origin, point, target):
+				continue
 		target.on_dawnbreak(full_power)
 	_flash_light(full_power)
 	_leave_dawn_pool()

@@ -1,0 +1,116 @@
+[gd_scene load_steps=12 format=3]
+
+[ext_resource type="Script" path="res://scenes/enemies/echo.gd" id="1_echo"]
+
+[sub_resource type="CapsuleShape3D" id="Shape_body"]
+radius = 0.3
+height = 1.75
+
+[sub_resource type="CapsuleMesh" id="Mesh_torso"]
+radius = 0.24
+height = 0.9
+
+[sub_resource type="BoxMesh" id="Mesh_legs"]
+size = Vector3(0.36, 0.8, 0.22)
+
+[sub_resource type="SphereMesh" id="Mesh_head"]
+radius = 0.15
+height = 0.34
+
+[sub_resource type="CylinderMesh" id="Mesh_neck"]
+top_radius = 0.05
+bottom_radius = 0.06
+height = 0.14
+
+[sub_resource type="BoxMesh" id="Mesh_arm"]
+size = Vector3(0.1, 0.55, 0.1)
+
+[sub_resource type="SphereMesh" id="Mesh_hand"]
+radius = 0.055
+height = 0.11
+
+[sub_resource type="StandardMaterial3D" id="Mat_uniform"]
+albedo_color = Color(0.3, 0.34, 0.42, 1)
+roughness = 0.9
+
+[sub_resource type="StandardMaterial3D" id="Mat_skirt"]
+albedo_color = Color(0.2, 0.22, 0.28, 1)
+roughness = 0.9
+
+[sub_resource type="StandardMaterial3D" id="Mat_neck"]
+albedo_color = Color(0.8, 0.74, 0.7, 1)
+roughness = 0.4
+
+; PLACEHOLDER Echo: a faceless student (grey-blue uniform, smooth head, no face).
+; Faces -Z. Layer 3 ("enemy" = 4), collides with the world (1).
+; Floating motion mode: it glides at its start height (no gravity).
+; ArmLeft/ArmRight pivot at the shoulders; the script poses them and the head.
+[node name="Echo" type="CharacterBody3D"]
+collision_layer = 4
+collision_mask = 1
+motion_mode = 1
+script = ExtResource("1_echo")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.875, 0)
+shape = SubResource("Shape_body")
+
+[node name="Body" type="Node3D" parent="."]
+
+[node name="Legs" type="MeshInstance3D" parent="Body"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.4, 0)
+mesh = SubResource("Mesh_legs")
+surface_material_override/0 = SubResource("Mat_skirt")
+
+[node name="Torso" type="MeshInstance3D" parent="Body"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.1, 0)
+mesh = SubResource("Mesh_torso")
+surface_material_override/0 = SubResource("Mat_uniform")
+
+[node name="Neck" type="MeshInstance3D" parent="Body"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.55, 0)
+mesh = SubResource("Mesh_neck")
+surface_material_override/0 = SubResource("Mat_neck")
+
+[node name="Head" type="Node3D" parent="Body"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.62, 0)
+
+[node name="Skull" type="MeshInstance3D" parent="Body/Head"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.12, 0)
+mesh = SubResource("Mesh_head")
+
+[node name="ArmLeft" type="Node3D" parent="Body"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.3, 1.45, 0)
+
+[node name="Arm" type="MeshInstance3D" parent="Body/ArmLeft"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.27, 0)
+mesh = SubResource("Mesh_arm")
+surface_material_override/0 = SubResource("Mat_uniform")
+
+[node name="Hand" type="MeshInstance3D" parent="Body/ArmLeft"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.58, 0)
+mesh = SubResource("Mesh_hand")
+
+[node name="ArmRight" type="Node3D" parent="Body"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.3, 1.45, 0)
+
+[node name="Arm" type="MeshInstance3D" parent="Body/ArmRight"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.27, 0)
+mesh = SubResource("Mesh_arm")
+surface_material_override/0 = SubResource("Mat_uniform")
+
+[node name="Hand" type="MeshInstance3D" parent="Body/ArmRight"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.58, 0)
+mesh = SubResource("Mesh_hand")
+
+[node name="Label3D" type="Label3D" parent="." groups=["debug_label"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.2, 0)
+billboard = 1
+text = "Echo"
+font_size = 32
+outline_size = 8
+
+[node name="NavigationAgent3D" type="NavigationAgent3D" parent="."]
+path_desired_distance = 0.6
+target_desired_distance = 0.8
+radius = 0.35

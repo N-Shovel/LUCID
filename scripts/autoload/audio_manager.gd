@@ -66,6 +66,17 @@ const SOUND_FILES := {
 	"shatter": "res://assets/audio/sfx/shatter.ogg",
 	"alarm": "res://assets/audio/sfx/alarm.ogg",
 	"rumble": "res://assets/audio/sfx/rumble.ogg",
+	"bell": "res://assets/audio/sfx/bell.ogg",
+	"thud": "res://assets/audio/sfx/thud.ogg",
+	"hum": "res://assets/audio/sfx/hum.ogg",
+	"locker": "res://assets/audio/sfx/locker.ogg",
+	"locked": "res://assets/audio/sfx/locked.ogg",
+	"door_creak": "res://assets/audio/sfx/door_creak.ogg",
+	"slam": "res://assets/audio/sfx/slam.ogg",
+	"flicker": "res://assets/audio/sfx/flicker.ogg",
+	"whisper": "res://assets/audio/sfx/whisper.ogg",
+	"crumble": "res://assets/audio/sfx/crumble.ogg",
+	"rise": "res://assets/audio/sfx/rise.ogg",
 }
 
 

@@ -1,0 +1,469 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scenes/chapters/ch2/area_2_2.gd" id="1_area"]
+[ext_resource type="PackedScene" path="res://scenes/player/player.tscn" id="2_player"]
+[ext_resource type="PackedScene" path="res://scenes/enemies/echo.tscn" id="3_echo"]
+[ext_resource type="PackedScene" path="res://scenes/props/school_desk.tscn" id="4_desk"]
+[ext_resource type="PackedScene" path="res://scenes/props/desk_stack.tscn" id="5_stack"]
+[ext_resource type="Script" path="res://scripts/systems/bend_rearrange.gd" id="6_bend"]
+[ext_resource type="PackedScene" path="res://scenes/props/classroom_door.tscn" id="7_door"]
+[ext_resource type="PackedScene" path="res://scenes/props/chalkboard.tscn" id="8_board"]
+[ext_resource type="PackedScene" path="res://scenes/props/classroom_key.tscn" id="9_key"]
+[ext_resource type="PackedScene" path="res://scenes/props/wall_calendar.tscn" id="10_calendar"]
+[ext_resource type="PackedScene" path="res://scenes/props/memory_fragment.tscn" id="11_fragment"]
+[ext_resource type="PackedScene" path="res://scenes/props/checkpoint.tscn" id="12_checkpoint"]
+[ext_resource type="Script" path="res://scripts/systems/hint_marker.gd" id="13_hint"]
+[ext_resource type="Shader" path="res://scenes/props/materials/checker.gdshader" id="14_checker"]
+
+[sub_resource type="Environment" id="Env_classroom"]
+background_mode = 1
+background_color = Color(0.01, 0.012, 0.018, 1)
+ambient_light_source = 2
+ambient_light_color = Color(0.75, 0.78, 0.8, 1)
+ambient_light_energy = 0.3
+tonemap_mode = 2
+glow_enabled = true
+fog_enabled = true
+fog_mode = 1
+fog_light_color = Color(0.02, 0.025, 0.035, 1)
+fog_density = 0.6
+fog_depth_begin = 10.0
+fog_depth_end = 40.0
+
+[sub_resource type="ShaderMaterial" id="Mat_floor"]
+render_priority = 0
+shader = ExtResource("14_checker")
+shader_parameter/color_a = Color(0.78, 0.76, 0.7, 1)
+shader_parameter/color_b = Color(0.3, 0.32, 0.3, 1)
+
+[sub_resource type="StandardMaterial3D" id="Mat_wall"]
+albedo_color = Color(0.7, 0.68, 0.58, 1)
+roughness = 0.9
+
+[sub_resource type="StandardMaterial3D" id="Mat_ceiling"]
+albedo_color = Color(0.8, 0.8, 0.76, 1)
+
+[sub_resource type="StandardMaterial3D" id="Mat_wood"]
+albedo_color = Color(0.45, 0.3, 0.18, 1)
+roughness = 0.6
+
+[sub_resource type="StandardMaterial3D" id="Mat_panel"]
+albedo_color = Color(0.92, 0.96, 1, 1)
+emission_enabled = true
+emission = Color(0.92, 0.96, 1, 1)
+emission_energy_multiplier = 2.0
+
+[sub_resource type="StandardMaterial3D" id="Mat_window"]
+albedo_color = Color(0.03, 0.05, 0.1, 1)
+metallic = 0.5
+roughness = 0.1
+emission_enabled = true
+emission = Color(0.05, 0.08, 0.2, 1)
+emission_energy_multiplier = 0.4
+
+; Baked when the area loads (NavBaker) and again after the desk wall is Bent.
+[sub_resource type="NavigationMesh" id="NavMesh"]
+geometry_parsed_geometry_type = 1
+geometry_collision_mask = 1
+cell_size = 0.25
+cell_height = 0.25
+agent_height = 1.5
+agent_radius = 0.5
+agent_max_climb = 0.25
+
+; Area 2-2: The Silent Classroom. Built from placeholders (see assets/NEEDED.md).
+; Layout (meters, -Z is north). One room, x -8 to 8, z +2 (back) to -22 (front):
+;   Entry door    back wall, x -7 (south-west corner). It slams shut behind Ren.
+;   Exit door     west wall, z -1, next to it. Locked until Ren has the key (-> 2-3).
+;   Desks         4 columns (x -4.5, -1.5, 1.5, 4.5) x 5 rows (z -4.5 to -15.5);
+;                 19 Echoes sit at them, the 20th stands by the chalkboard. The desk
+;                 at x -1.5, z -10 is empty: Memory Fragment #4 (the phone) is on it.
+;   Front         teacher's desk (z -18.5) with the key; the chalkboard on the
+;                 front wall; a lens-only calendar on the east wall.
+;   DeskPile      spare desks piled along the back wall. Bent (hold E), they fly
+;                 into a wall at x -6 from the back wall to z -17.2: a safe corridor
+;                 down the west side (the optional stealth route).
+; The floor, walls, desks and the pile are under NavigationRegion3D, so the
+; Echoes' navigation mesh is built from them (and rebuilt when the wall goes up).
+[node name="Area_2_2" type="Node3D"]
+script = ExtResource("1_area")
+
+[node name="WorldEnvironment" type="WorldEnvironment" parent="."]
+environment = SubResource("Env_classroom")
+
+[node name="NavigationRegion3D" type="NavigationRegion3D" parent="."]
+navigation_mesh = SubResource("NavMesh")
+
+[node name="Level" type="CSGCombiner3D" parent="NavigationRegion3D"]
+use_collision = true
+
+[node name="Floor" type="CSGBox3D" parent="NavigationRegion3D/Level"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.5, -10)
+size = Vector3(17, 1, 25)
+material = SubResource("Mat_floor")
+
+[node name="WallNorth" type="CSGBox3D" parent="NavigationRegion3D/Level"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.8, -22.25)
+size = Vector3(17, 3.6, 0.5)
+material = SubResource("Mat_wall")
+
+[node name="WallEast" type="CSGBox3D" parent="NavigationRegion3D/Level"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 8.25, 1.8, -10)
+size = Vector3(0.5, 3.6, 25)
+material = SubResource("Mat_wall")
+
+[node name="WallWestNorth" type="CSGBox3D" parent="NavigationRegion3D/Level"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -8.25, 1.8, -12.05)
+size = Vector3(0.5, 3.6, 20.9)
+material = SubResource("Mat_wall")
+
+[node name="WallWestSouth" type="CSGBox3D" parent="NavigationRegion3D/Level"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -8.25, 1.8, 1.05)
+size = Vector3(0.5, 3.6, 2.9)
+material = SubResource("Mat_wall")
+
+[node name="WallWestTop" type="CSGBox3D" parent="NavigationRegion3D/Level"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -8.25, 2.95, -1)
+size = Vector3(0.5, 1.3, 1.2)
+material = SubResource("Mat_wall")
+
+[node name="WallSouthWest" type="CSGBox3D" parent="NavigationRegion3D/Level"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -8.05, 1.8, 2.25)
+size = Vector3(0.9, 3.6, 0.5)
+material = SubResource("Mat_wall")
+
+[node name="WallSouthMain" type="CSGBox3D" parent="NavigationRegion3D/Level"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.05, 1.8, 2.25)
+size = Vector3(14.9, 3.6, 0.5)
+material = SubResource("Mat_wall")
+
+[node name="WallSouthTop" type="CSGBox3D" parent="NavigationRegion3D/Level"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -7, 2.95, 2.25)
+size = Vector3(1.2, 1.3, 0.5)
+material = SubResource("Mat_wall")
+
+[node name="TeacherDesk" type="CSGBox3D" parent="NavigationRegion3D/Level"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.4, -18.5)
+size = Vector3(2.4, 0.8, 1)
+material = SubResource("Mat_wood")
+
+[node name="Desks" type="Node3D" parent="NavigationRegion3D"]
+
+[node name="Desk_1_1" parent="NavigationRegion3D/Desks" instance=ExtResource("4_desk")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4.5, 0, -4.5)
+
+[node name="Desk_1_2" parent="NavigationRegion3D/Desks" instance=ExtResource("4_desk")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.5, 0, -4.5)
+
+[node name="Desk_1_3" parent="NavigationRegion3D/Desks" instance=ExtResource("4_desk")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.5, 0, -4.5)
+
+[node name="Desk_1_4" parent="NavigationRegion3D/Desks" instance=ExtResource("4_desk")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.5, 0, -4.5)
+
+[node name="Desk_2_1" parent="NavigationRegion3D/Desks" instance=ExtResource("4_desk")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4.5, 0, -7.25)
+
+[node name="Desk_2_2" parent="NavigationRegion3D/Desks" instance=ExtResource("4_desk")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.5, 0, -7.25)
+
+[node name="Desk_2_3" parent="NavigationRegion3D/Desks" instance=ExtResource("4_desk")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.5, 0, -7.25)
+
+[node name="Desk_2_4" parent="NavigationRegion3D/Desks" instance=ExtResource("4_desk")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.5, 0, -7.25)
+
+[node name="Desk_3_1" parent="NavigationRegion3D/Desks" instance=ExtResource("4_desk")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4.5, 0, -10)
+
+[node name="Desk_3_2" parent="NavigationRegion3D/Desks" instance=ExtResource("4_desk")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.5, 0, -10)
+
+[node name="Desk_3_3" parent="NavigationRegion3D/Desks" instance=ExtResource("4_desk")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.5, 0, -10)
+
+[node name="Desk_3_4" parent="NavigationRegion3D/Desks" instance=ExtResource("4_desk")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.5, 0, -10)
+
+[node name="Desk_4_1" parent="NavigationRegion3D/Desks" instance=ExtResource("4_desk")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4.5, 0, -12.75)
+
+[node name="Desk_4_2" parent="NavigationRegion3D/Desks" instance=ExtResource("4_desk")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.5, 0, -12.75)
+
+[node name="Desk_4_3" parent="NavigationRegion3D/Desks" instance=ExtResource("4_desk")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.5, 0, -12.75)
+
+[node name="Desk_4_4" parent="NavigationRegion3D/Desks" instance=ExtResource("4_desk")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.5, 0, -12.75)
+
+[node name="Desk_5_1" parent="NavigationRegion3D/Desks" instance=ExtResource("4_desk")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4.5, 0, -15.5)
+
+[node name="Desk_5_2" parent="NavigationRegion3D/Desks" instance=ExtResource("4_desk")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.5, 0, -15.5)
+
+[node name="Desk_5_3" parent="NavigationRegion3D/Desks" instance=ExtResource("4_desk")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.5, 0, -15.5)
+
+[node name="Desk_5_4" parent="NavigationRegion3D/Desks" instance=ExtResource("4_desk")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.5, 0, -15.5)
+
+; Spare desks piled along the back wall. Hold E on them (Bend, 25 Lucidity):
+; they fly to the WallTargets and make a wall (the stealth route).
+[node name="DeskPile" type="Node3D" parent="NavigationRegion3D"]
+
+[node name="Stack1" parent="NavigationRegion3D/DeskPile" instance=ExtResource("5_stack")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -3.6, 0, 1.3)
+
+[node name="Stack2" parent="NavigationRegion3D/DeskPile" instance=ExtResource("5_stack")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -1.2, 0, 1.3)
+
+[node name="Stack3" parent="NavigationRegion3D/DeskPile" instance=ExtResource("5_stack")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 1.2, 0, 1.3)
+
+[node name="Stack4" parent="NavigationRegion3D/DeskPile" instance=ExtResource("5_stack")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 3.6, 0, 1.3)
+
+[node name="Stack5" parent="NavigationRegion3D/DeskPile" instance=ExtResource("5_stack")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -3.6, 0, 0.5)
+
+[node name="Stack6" parent="NavigationRegion3D/DeskPile" instance=ExtResource("5_stack")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -1.2, 0, 0.5)
+
+[node name="Stack7" parent="NavigationRegion3D/DeskPile" instance=ExtResource("5_stack")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 1.2, 0, 0.5)
+
+[node name="Stack8" parent="NavigationRegion3D/DeskPile" instance=ExtResource("5_stack")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 3.6, 0, 0.5)
+
+[node name="WallTargets" type="Node3D" parent="NavigationRegion3D/DeskPile"]
+
+[node name="T1" type="Marker3D" parent="NavigationRegion3D/DeskPile/WallTargets"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6, 0, 0.8)
+
+[node name="T2" type="Marker3D" parent="NavigationRegion3D/DeskPile/WallTargets"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6, 0, -1.6)
+
+[node name="T3" type="Marker3D" parent="NavigationRegion3D/DeskPile/WallTargets"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6, 0, -4)
+
+[node name="T4" type="Marker3D" parent="NavigationRegion3D/DeskPile/WallTargets"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6, 0, -6.4)
+
+[node name="T5" type="Marker3D" parent="NavigationRegion3D/DeskPile/WallTargets"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6, 0, -8.8)
+
+[node name="T6" type="Marker3D" parent="NavigationRegion3D/DeskPile/WallTargets"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6, 0, -11.2)
+
+[node name="T7" type="Marker3D" parent="NavigationRegion3D/DeskPile/WallTargets"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6, 0, -13.6)
+
+[node name="T8" type="Marker3D" parent="NavigationRegion3D/DeskPile/WallTargets"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6, 0, -16)
+
+[node name="Bend" type="Node" parent="NavigationRegion3D/DeskPile" node_paths=PackedStringArray("pieces", "targets")]
+script = ExtResource("6_bend")
+pieces = [NodePath("../Stack1"), NodePath("../Stack2"), NodePath("../Stack3"), NodePath("../Stack4"), NodePath("../Stack5"), NodePath("../Stack6"), NodePath("../Stack7"), NodePath("../Stack8")]
+targets = [NodePath("../WallTargets/T1"), NodePath("../WallTargets/T2"), NodePath("../WallTargets/T3"), NodePath("../WallTargets/T4"), NodePath("../WallTargets/T5"), NodePath("../WallTargets/T6"), NodePath("../WallTargets/T7"), NodePath("../WallTargets/T8")]
+prompt = "Build a wall"
+
+[node name="Ceiling" type="CSGBox3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3.7, -10)
+use_collision = true
+size = Vector3(17, 0.2, 25)
+material = SubResource("Mat_ceiling")
+
+[node name="Lights" type="Node3D" parent="."]
+
+[node name="Panel1" type="CSGBox3D" parent="Lights"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4, 3.57, -5)
+size = Vector3(0.8, 0.06, 3)
+material = SubResource("Mat_panel")
+
+[node name="Light1" type="OmniLight3D" parent="Lights"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4, 3.2, -5)
+light_color = Color(0.9, 0.96, 1, 1)
+light_energy = 1.2
+omni_range = 10.0
+
+[node name="Panel2" type="CSGBox3D" parent="Lights"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4, 3.57, -5)
+size = Vector3(0.8, 0.06, 3)
+material = SubResource("Mat_panel")
+
+[node name="Light2" type="OmniLight3D" parent="Lights"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4, 3.2, -5)
+light_color = Color(0.9, 0.96, 1, 1)
+light_energy = 1.2
+omni_range = 10.0
+
+[node name="Panel3" type="CSGBox3D" parent="Lights"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4, 3.57, -15)
+size = Vector3(0.8, 0.06, 3)
+material = SubResource("Mat_panel")
+
+[node name="Light3" type="OmniLight3D" parent="Lights"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4, 3.2, -15)
+light_color = Color(0.9, 0.96, 1, 1)
+light_energy = 1.2
+omni_range = 10.0
+
+[node name="Panel4" type="CSGBox3D" parent="Lights"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4, 3.57, -15)
+size = Vector3(0.8, 0.06, 3)
+material = SubResource("Mat_panel")
+
+[node name="Light4" type="OmniLight3D" parent="Lights"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4, 3.2, -15)
+light_color = Color(0.9, 0.96, 1, 1)
+light_energy = 1.2
+omni_range = 10.0
+
+[node name="Window1" type="CSGBox3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 7.98, 1.9, -3.5)
+size = Vector3(0.04, 1.4, 2.2)
+material = SubResource("Mat_window")
+
+[node name="Window2" type="CSGBox3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 7.98, 1.9, -13.5)
+size = Vector3(0.04, 1.4, 2.2)
+material = SubResource("Mat_window")
+
+; 19 Echoes at the desks (seated) and one standing by the chalkboard.
+; A few of them whisper (whisper_line): their words fill Drowsiness.
+[node name="Echoes" type="Node3D" parent="."]
+
+[node name="Echo1" parent="Echoes" instance=ExtResource("3_echo")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4.5, 0, -3.88)
+seated = true
+
+[node name="Echo2" parent="Echoes" instance=ExtResource("3_echo")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.5, 0, -3.88)
+seated = true
+
+[node name="Echo3" parent="Echoes" instance=ExtResource("3_echo")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.5, 0, -3.88)
+seated = true
+whisper_line = "ch2_echo_whisper_1"
+
+[node name="Echo4" parent="Echoes" instance=ExtResource("3_echo")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.5, 0, -3.88)
+seated = true
+
+[node name="Echo5" parent="Echoes" instance=ExtResource("3_echo")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4.5, 0, -6.63)
+seated = true
+
+[node name="Echo6" parent="Echoes" instance=ExtResource("3_echo")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.5, 0, -6.63)
+seated = true
+
+[node name="Echo7" parent="Echoes" instance=ExtResource("3_echo")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.5, 0, -6.63)
+seated = true
+whisper_line = "ch2_echo_whisper_2"
+
+[node name="Echo8" parent="Echoes" instance=ExtResource("3_echo")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.5, 0, -6.63)
+seated = true
+
+[node name="Echo9" parent="Echoes" instance=ExtResource("3_echo")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4.5, 0, -9.38)
+seated = true
+
+[node name="Echo10" parent="Echoes" instance=ExtResource("3_echo")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.5, 0, -9.38)
+seated = true
+whisper_line = "ch2_echo_whisper_1"
+
+[node name="Echo11" parent="Echoes" instance=ExtResource("3_echo")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.5, 0, -9.38)
+seated = true
+
+[node name="Echo12" parent="Echoes" instance=ExtResource("3_echo")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4.5, 0, -12.13)
+seated = true
+
+[node name="Echo13" parent="Echoes" instance=ExtResource("3_echo")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.5, 0, -12.13)
+seated = true
+
+[node name="Echo14" parent="Echoes" instance=ExtResource("3_echo")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.5, 0, -12.13)
+seated = true
+whisper_line = "ch2_echo_whisper_2"
+
+[node name="Echo15" parent="Echoes" instance=ExtResource("3_echo")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.5, 0, -12.13)
+seated = true
+
+[node name="Echo16" parent="Echoes" instance=ExtResource("3_echo")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4.5, 0, -14.88)
+seated = true
+
+[node name="Echo17" parent="Echoes" instance=ExtResource("3_echo")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.5, 0, -14.88)
+seated = true
+whisper_line = "ch2_echo_whisper_1"
+
+[node name="Echo18" parent="Echoes" instance=ExtResource("3_echo")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.5, 0, -14.88)
+seated = true
+
+[node name="Echo19" parent="Echoes" instance=ExtResource("3_echo")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.5, 0, -14.88)
+seated = true
+
+[node name="Echo20" parent="Echoes" instance=ExtResource("3_echo")]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, -5.5, 0, -20.5)
+whisper_line = "ch2_echo_whisper_2"
+
+; The door Ren came in through (it slams shut and locks).
+[node name="EntryDoor" parent="." instance=ExtResource("7_door")]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, -7, 0, 2)
+label = "2-?"
+locked_message = "It slammed shut. It won't open."
+
+; The way out (-> 2-3). Locked until Ren has the key.
+[node name="ExitDoor" parent="." instance=ExtResource("7_door")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -8, 0, -1)
+label = "EXIT"
+locked = true
+locked_message = "It's locked."
+next_area = "2-3"
+
+[node name="Chalkboard" parent="." instance=ExtResource("8_board")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.75, -21.95)
+
+[node name="Key" parent="." instance=ExtResource("9_key")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.5, 0.8, -18.5)
+
+[node name="WallCalendar" parent="." instance=ExtResource("10_calendar")]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 7.97, 1.8, -8)
+
+[node name="DreamError" parent="WallCalendar"]
+mote_line = "ch2_noticed_calendar"
+
+; Fragment #4: the phone, on the one empty desk.
+[node name="MemoryFragment4" parent="." instance=ExtResource("11_fragment")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.5, -0.075, -10)
+fragment_id = 4
+show_stand = false
+
+[node name="CheckpointEntrance" parent="." instance=ExtResource("12_checkpoint")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -7.6, 0, 1.4)
+
+[node name="Hints" type="Node3D" parent="."]
+
+[node name="Key" type="Marker3D" parent="Hints"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.5, 1.4, -18.5)
+script = ExtResource("13_hint")
+
+[node name="Exit" type="Marker3D" parent="Hints"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -7.6, 2.2, -1)
+script = ExtResource("13_hint")
+
+[node name="Player" parent="." instance=ExtResource("2_player")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -7, 0, 0.6)

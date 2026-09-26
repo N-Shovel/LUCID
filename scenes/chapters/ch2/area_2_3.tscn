@@ -1,0 +1,612 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scenes/chapters/ch2/area_2_3.gd" id="1_area"]
+[ext_resource type="PackedScene" path="res://scenes/player/player.tscn" id="2_player"]
+[ext_resource type="PackedScene" path="res://scenes/props/grade_step.tscn" id="3_step"]
+[ext_resource type="PackedScene" path="res://scenes/enemies/echo.tscn" id="4_echo"]
+[ext_resource type="PackedScene" path="res://scenes/props/checkpoint.tscn" id="5_checkpoint"]
+[ext_resource type="PackedScene" path="res://scenes/props/area_exit.tscn" id="6_exit"]
+[ext_resource type="PackedScene" path="res://scenes/props/story_trigger.tscn" id="7_trigger"]
+[ext_resource type="PackedScene" path="res://scenes/props/report_card.tscn" id="8_report"]
+[ext_resource type="Script" path="res://scripts/systems/hint_marker.gd" id="9_hint"]
+[ext_resource type="Shader" path="res://scenes/props/materials/checker.gdshader" id="10_checker"]
+
+[sub_resource type="Environment" id="Env_stairwell"]
+background_mode = 1
+background_color = Color(0.008, 0.01, 0.015, 1)
+ambient_light_source = 2
+ambient_light_color = Color(0.7, 0.74, 0.8, 1)
+ambient_light_energy = 0.35
+tonemap_mode = 2
+glow_enabled = true
+fog_enabled = true
+fog_mode = 1
+fog_light_color = Color(0.015, 0.02, 0.03, 1)
+fog_density = 0.7
+fog_depth_begin = 12.0
+fog_depth_end = 45.0
+
+[sub_resource type="ShaderMaterial" id="Mat_floor"]
+render_priority = 0
+shader = ExtResource("10_checker")
+shader_parameter/color_a = Color(0.78, 0.76, 0.7, 1)
+shader_parameter/color_b = Color(0.16, 0.16, 0.18, 1)
+
+[sub_resource type="StandardMaterial3D" id="Mat_wall"]
+albedo_color = Color(0.55, 0.6, 0.55, 1)
+roughness = 0.9
+
+[sub_resource type="StandardMaterial3D" id="Mat_landing"]
+albedo_color = Color(0.5, 0.48, 0.44, 1)
+roughness = 0.85
+
+[sub_resource type="StandardMaterial3D" id="Mat_pit"]
+albedo_color = Color(0.03, 0.03, 0.04, 1)
+
+[sub_resource type="StandardMaterial3D" id="Mat_doors"]
+albedo_color = Color(0.45, 0.06, 0.08, 1)
+roughness = 0.5
+
+[sub_resource type="StandardMaterial3D" id="Mat_panel"]
+albedo_color = Color(0.92, 0.96, 1, 1)
+emission_enabled = true
+emission = Color(0.92, 0.96, 1, 1)
+emission_energy_multiplier = 2.0
+
+; Area 2-3: The Stairwell of Grades. Built from placeholders (see assets/NEEDED.md).
+; Layout (meters, -Z is north; climb north). The stairwell is 10 m wide (x -5 to 5).
+;   Bottom landing  y 0, z +6 to -0.6. Ren starts here. Lens-only report card on the west wall.
+;   Flight 1        8 rows of 5 steps (lanes at x -4, -2, 0, 2, 4). Row r: top at
+;                   y 0.55 r, center z -1.4 r. Falling off only drops you to the floor.
+;   Landing         y 4.95, z -12 to -16. Checkpoint. Stepping onto it starts the Echo swarm.
+;   Flight 2        8 more rows (top y 5.5 to 9.35, z -16.8 to -26.6) over a pit
+;                   (falling = falling asleep). One checkpoint on the C of row 4.
+;   Top landing     y 9.9, z -27.4 to -32: the FINAL EXAM doors (-> the Examiner).
+; Each step's grade is in its `grade` setting (the letter on its front):
+;   D/F crumble, A/B rise out of reach, C holds. The C path, bottom to top, by lane
+;   (0 = west): flight 1: 2 1 1 0 1(or 3) 2 3 3; flight 2: 0 1 2 3 4 4 3 2.
+[node name="Area_2_3" type="Node3D"]
+script = ExtResource("1_area")
+
+[node name="WorldEnvironment" type="WorldEnvironment" parent="."]
+environment = SubResource("Env_stairwell")
+
+[node name="Level" type="CSGCombiner3D" parent="."]
+use_collision = true
+
+[node name="Floor" type="CSGBox3D" parent="Level"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.5, -5)
+size = Vector3(11, 1, 22.2)
+material = SubResource("Mat_floor")
+
+[node name="PitFloor" type="CSGBox3D" parent="Level"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -8.5, -21.75)
+size = Vector3(11, 1, 11.5)
+material = SubResource("Mat_pit")
+
+[node name="Landing" type="CSGBox3D" parent="Level"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.475, -14)
+size = Vector3(10, 4.95, 4)
+material = SubResource("Mat_landing")
+
+[node name="TopLanding" type="CSGBox3D" parent="Level"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.95, -29.7)
+size = Vector3(10, 17.9, 4.6)
+material = SubResource("Mat_landing")
+
+[node name="WallWest" type="CSGBox3D" parent="Level"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -5.25, 4, -13.25)
+size = Vector3(0.5, 26, 39)
+material = SubResource("Mat_wall")
+
+[node name="WallEast" type="CSGBox3D" parent="Level"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5.25, 4, -13.25)
+size = Vector3(0.5, 26, 39)
+material = SubResource("Mat_wall")
+
+[node name="WallSouth" type="CSGBox3D" parent="Level"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 4, 6.25)
+size = Vector3(11, 26, 0.5)
+material = SubResource("Mat_wall")
+
+[node name="WallNorth" type="CSGBox3D" parent="Level"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 4, -32.25)
+size = Vector3(11, 26, 0.5)
+material = SubResource("Mat_wall")
+
+[node name="Ceiling" type="CSGBox3D" parent="Level"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 17.25, -13.25)
+size = Vector3(11, 0.5, 39)
+material = SubResource("Mat_wall")
+
+; The steps: Row1_1..Row1_8 (flight 1), Row2_1..Row2_8 (flight 2); lanes a-e from the west.
+[node name="Stairs" type="Node3D" parent="."]
+
+[node name="Step1_1a" parent="Stairs" instance=ExtResource("3_step")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4, 0.55, -1.4)
+grade = "F"
+
+[node name="Step1_1b" parent="Stairs" instance=ExtResource("3_step")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2, 0.55, -1.4)
+grade = "D"
+
+[node name="Step1_1c" parent="Stairs" instance=ExtResource("3_step")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.55, -1.4)
+grade = "C"
+
+[node name="Step1_1d" parent="Stairs" instance=ExtResource("3_step")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2, 0.55, -1.4)
+grade = "B"
+
+[node name="Step1_1e" parent="Stairs" instance=ExtResource("3_step")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4, 0.55, -1.4)
+grade = "A"
+
+[node name="Step1_2a" parent="Stairs" instance=ExtResource("3_step")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4, 1.1, -2.8)
+grade = "A"
+
+[node name="Step1_2b" parent="Stairs" instance=ExtResource("3_step")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2, 1.1, -2.8)
+grade = "C"
+
+[node name="Step1_2c" parent="Stairs" instance=ExtResource("3_step")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.1, -2.8)
+grade = "D"
+
+[node name="Step1_2d" parent="Stairs" instance=ExtResource("3_step")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2, 1.1, -2.8)
+grade = "F"
+
+[node name="Step1_2e" parent="Stairs" instance=ExtResource("3_step")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4, 1.1, -2.8)
+grade = "B"
+
+[node name="Step1_3a" parent="Stairs" instance=ExtResource("3_step")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4, 1.65, -4.2)
+grade = "B"
+
+[node name="Step1_3b" parent="Stairs" instance=ExtResource("3_step")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2, 1.65, -4.2)
+grade = "C"
+
+[node name="Step1_3c" parent="Stairs" instance=ExtResource("3_step")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.65, -4.2)
+grade = "A"
+
+[node name="Step1_3d" parent="Stairs" instance=ExtResource("3_step")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2, 1.65, -4.2)
+grade = "F"
+
+[node name="Step1_3e" parent="Stairs" instance=ExtResource("3_step")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4, 1.65, -4.2)
+grade = "D"
+
+[node name="Step1_4a" parent="Stairs" instance=ExtResource("3_step")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4, 2.2, -5.6)
+grade = "C"
+
+[node name="Step1_4b" parent="Stairs" instance=ExtResource("3_step")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2, 2.2, -5.6)
+grade = "D"
+
+[node name="Step1_4c" parent="Stairs" instance=ExtResource("3_step")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.2, -5.6)
+grade = "B"
+
+[node name="Step1_4d" parent="Stairs" instance=ExtResource("3_step")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2, 2.2, -5.6)
+grade = "A"
+
+[node name="Step1_4e" parent="Stairs" instance=ExtResource("3_step")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4, 2.2, -5.6)
+grade = "F"
+
+[node name="Step1_5a" parent="Stairs" instance=ExtResource("3_step")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4, 2.75, -7)
+grade = "D"
+
+[node name="Step1_5b" parent="Stairs" instance=ExtResource("3_step")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2, 2.75, -7)
+grade = "C"
+
+[node name="Step1_5c" parent="Stairs" instance=ExtResource("3_step")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.75, -7)
+grade = "F"
+
+[node name="Step1_5d" parent="Stairs" instance=ExtResource("3_step")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2, 2.75, -7)
+grade = "C"
+
+[node name="Step1_5e" parent="Stairs" instance=ExtResource("3_step")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4, 2.75, -7)
+grade = "B"
+
+[node name="Step1_6a" parent="Stairs" instance=ExtResource("3_step")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4, 3.3, -8.4)
+grade = "F"
+
+[node name="Step1_6b" parent="Stairs" instance=ExtResource("3_step")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2, 3.3, -8.4)
+grade = "B"
+
+[node name="Step1_6c" parent="Stairs" instance=ExtResource("3_step")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3.3, -8.4)
+grade = "C"
+
+[node name="Step1_6d" parent="Stairs" instance=ExtResource("3_step")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2, 3.3, -8.4)
+grade = "D"
+
+[node name="Step1_6e" parent="Stairs" instance=ExtResource("3_step")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4, 3.3, -8.4)
+grade = "A"
+
+[node name="Step1_7a" parent="Stairs" instance=ExtResource("3_step")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4, 3.85, -9.8)
+grade = "A"
+
+[node name="Step1_7b" parent="Stairs" instance=ExtResource("3_step")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2, 3.85, -9.8)
+grade = "D"
+
+[node name="Step1_7c" parent="Stairs" instance=ExtResource("3_step")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3.85, -9.8)
+grade = "B"
+
+[node name="Step1_7d" parent="Stairs" instance=ExtResource("3_step")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2, 3.85, -9.8)
+grade = "C"
+
+[node name="Step1_7e" parent="Stairs" instance=ExtResource("3_step")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4, 3.85, -9.8)
+grade = "F"
+
+[node name="Step1_8a" parent="Stairs" instance=ExtResource("3_step")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4, 4.4, -11.2)
+grade = "B"
+
+[node name="Step1_8b" parent="Stairs" instance=ExtResource("3_step")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2, 4.4, -11.2)
+grade = "F"
+
+[node name="Step1_8c" parent="Stairs" instance=ExtResource("3_step")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 4.4, -11.2)
+grade = "D"
+
+[node name="Step1_8d" parent="Stairs" instance=ExtResource("3_step")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2, 4.4, -11.2)
+grade = "C"
+
+[node name="Step1_8e" parent="Stairs" instance=ExtResource("3_step")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4, 4.4, -11.2)
+grade = "A"
+
+[node name="Step2_1a" parent="Stairs" instance=ExtResource("3_step")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4, 5.5, -16.8)
+grade = "C"
+
+[node name="Step2_1b" parent="Stairs" instance=ExtResource("3_step")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2, 5.5, -16.8)
+grade = "F"
+
+[node name="Step2_1c" parent="Stairs" instance=ExtResource("3_step")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 5.5, -16.8)
+grade = "A"
+
+[node name="Step2_1d" parent="Stairs" instance=ExtResource("3_step")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2, 5.5, -16.8)
+grade = "D"
+
+[node name="Step2_1e" parent="Stairs" instance=ExtResource("3_step")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4, 5.5, -16.8)
+grade = "B"
+
+[node name="Step2_2a" parent="Stairs" instance=ExtResource("3_step")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4, 6.05, -18.2)
+grade = "D"
+
+[node name="Step2_2b" parent="Stairs" instance=ExtResource("3_step")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2, 6.05, -18.2)
+grade = "C"
+
+[node name="Step2_2c" parent="Stairs" instance=ExtResource("3_step")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 6.05, -18.2)
+grade = "B"
+
+[node name="Step2_2d" parent="Stairs" instance=ExtResource("3_step")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2, 6.05, -18.2)
+grade = "F"
+
+[node name="Step2_2e" parent="Stairs" instance=ExtResource("3_step")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4, 6.05, -18.2)
+grade = "A"
+
+[node name="Step2_3a" parent="Stairs" instance=ExtResource("3_step")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4, 6.6, -19.6)
+grade = "B"
+
+[node name="Step2_3b" parent="Stairs" instance=ExtResource("3_step")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2, 6.6, -19.6)
+grade = "F"
+
+[node name="Step2_3c" parent="Stairs" instance=ExtResource("3_step")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 6.6, -19.6)
+grade = "C"
+
+[node name="Step2_3d" parent="Stairs" instance=ExtResource("3_step")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2, 6.6, -19.6)
+grade = "A"
+
+[node name="Step2_3e" parent="Stairs" instance=ExtResource("3_step")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4, 6.6, -19.6)
+grade = "D"
+
+[node name="Step2_4a" parent="Stairs" instance=ExtResource("3_step")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4, 7.15, -21)
+grade = "A"
+
+[node name="Step2_4b" parent="Stairs" instance=ExtResource("3_step")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2, 7.15, -21)
+grade = "D"
+
+[node name="Step2_4c" parent="Stairs" instance=ExtResource("3_step")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 7.15, -21)
+grade = "B"
+
+[node name="Step2_4d" parent="Stairs" instance=ExtResource("3_step")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2, 7.15, -21)
+grade = "C"
+
+[node name="Step2_4e" parent="Stairs" instance=ExtResource("3_step")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4, 7.15, -21)
+grade = "F"
+
+[node name="Step2_5a" parent="Stairs" instance=ExtResource("3_step")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4, 7.7, -22.4)
+grade = "F"
+
+[node name="Step2_5b" parent="Stairs" instance=ExtResource("3_step")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2, 7.7, -22.4)
+grade = "B"
+
+[node name="Step2_5c" parent="Stairs" instance=ExtResource("3_step")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 7.7, -22.4)
+grade = "D"
+
+[node name="Step2_5d" parent="Stairs" instance=ExtResource("3_step")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2, 7.7, -22.4)
+grade = "A"
+
+[node name="Step2_5e" parent="Stairs" instance=ExtResource("3_step")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4, 7.7, -22.4)
+grade = "C"
+
+[node name="Step2_6a" parent="Stairs" instance=ExtResource("3_step")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4, 8.25, -23.8)
+grade = "D"
+
+[node name="Step2_6b" parent="Stairs" instance=ExtResource("3_step")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2, 8.25, -23.8)
+grade = "A"
+
+[node name="Step2_6c" parent="Stairs" instance=ExtResource("3_step")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 8.25, -23.8)
+grade = "F"
+
+[node name="Step2_6d" parent="Stairs" instance=ExtResource("3_step")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2, 8.25, -23.8)
+grade = "B"
+
+[node name="Step2_6e" parent="Stairs" instance=ExtResource("3_step")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4, 8.25, -23.8)
+grade = "C"
+
+[node name="Step2_7a" parent="Stairs" instance=ExtResource("3_step")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4, 8.8, -25.2)
+grade = "B"
+
+[node name="Step2_7b" parent="Stairs" instance=ExtResource("3_step")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2, 8.8, -25.2)
+grade = "F"
+
+[node name="Step2_7c" parent="Stairs" instance=ExtResource("3_step")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 8.8, -25.2)
+grade = "D"
+
+[node name="Step2_7d" parent="Stairs" instance=ExtResource("3_step")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2, 8.8, -25.2)
+grade = "C"
+
+[node name="Step2_7e" parent="Stairs" instance=ExtResource("3_step")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4, 8.8, -25.2)
+grade = "A"
+
+[node name="Step2_8a" parent="Stairs" instance=ExtResource("3_step")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4, 9.35, -26.6)
+grade = "A"
+
+[node name="Step2_8b" parent="Stairs" instance=ExtResource("3_step")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2, 9.35, -26.6)
+grade = "F"
+
+[node name="Step2_8c" parent="Stairs" instance=ExtResource("3_step")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 9.35, -26.6)
+grade = "C"
+
+[node name="Step2_8d" parent="Stairs" instance=ExtResource("3_step")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2, 9.35, -26.6)
+grade = "D"
+
+[node name="Step2_8e" parent="Stairs" instance=ExtResource("3_step")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4, 9.35, -26.6)
+grade = "B"
+
+[node name="Lights" type="Node3D" parent="."]
+
+[node name="Panel1" type="CSGBox3D" parent="Lights"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4.78, 3, 2)
+size = Vector3(0.08, 0.1, 1.6)
+material = SubResource("Mat_panel")
+
+[node name="Light1" type="OmniLight3D" parent="Lights"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -3.92, 2.7, 2)
+light_color = Color(0.9, 0.96, 1, 1)
+light_energy = 1.3
+omni_range = 11.0
+
+[node name="Panel2" type="CSGBox3D" parent="Lights"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.78, 4.5, -6)
+size = Vector3(0.08, 0.1, 1.6)
+material = SubResource("Mat_panel")
+
+[node name="Light2" type="OmniLight3D" parent="Lights"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3.92, 4.2, -6)
+light_color = Color(0.9, 0.96, 1, 1)
+light_energy = 1.3
+omni_range = 11.0
+
+[node name="Panel3" type="CSGBox3D" parent="Lights"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4.78, 7.5, -14)
+size = Vector3(0.08, 0.1, 1.6)
+material = SubResource("Mat_panel")
+
+[node name="Light3" type="OmniLight3D" parent="Lights"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -3.92, 7.2, -14)
+light_color = Color(0.9, 0.96, 1, 1)
+light_energy = 1.3
+omni_range = 11.0
+
+[node name="Panel4" type="CSGBox3D" parent="Lights"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.78, 9, -20)
+size = Vector3(0.08, 0.1, 1.6)
+material = SubResource("Mat_panel")
+
+[node name="Light4" type="OmniLight3D" parent="Lights"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3.92, 8.7, -20)
+light_color = Color(0.9, 0.96, 1, 1)
+light_energy = 1.3
+omni_range = 11.0
+
+[node name="Panel5" type="CSGBox3D" parent="Lights"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4.78, 11, -25)
+size = Vector3(0.08, 0.1, 1.6)
+material = SubResource("Mat_panel")
+
+[node name="Light5" type="OmniLight3D" parent="Lights"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -3.92, 10.7, -25)
+light_color = Color(0.9, 0.96, 1, 1)
+light_energy = 1.3
+omni_range = 11.0
+
+[node name="Panel6" type="CSGBox3D" parent="Lights"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 16.95, -30)
+size = Vector3(1.6, 0.1, 1.6)
+material = SubResource("Mat_panel")
+
+[node name="Light6" type="OmniLight3D" parent="Lights"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 14.5, -30)
+light_color = Color(0.9, 0.96, 1, 1)
+light_energy = 1.3
+omni_range = 11.0
+
+; The swarm: asleep at the bottom until Ren reaches the landing. direct_chase =
+; they glide straight up the stairwell after Ren (only while unseen).
+[node name="Echoes" type="Node3D" parent="."]
+
+[node name="Echo1" parent="Echoes" instance=ExtResource("4_echo")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -3.6, 0, 5.4)
+move_speed = 1.8
+direct_chase = true
+chase_range = 60.0
+
+[node name="Echo2" parent="Echoes" instance=ExtResource("4_echo")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.8, 0, 5.6)
+move_speed = 1.8
+direct_chase = true
+chase_range = 60.0
+whisper_line = "ch2_echo_whisper_1"
+
+[node name="Echo3" parent="Echoes" instance=ExtResource("4_echo")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 5.3)
+move_speed = 1.8
+direct_chase = true
+chase_range = 60.0
+
+[node name="Echo4" parent="Echoes" instance=ExtResource("4_echo")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.8, 0, 5.6)
+move_speed = 1.8
+direct_chase = true
+chase_range = 60.0
+
+[node name="Echo5" parent="Echoes" instance=ExtResource("4_echo")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3.6, 0, 5.4)
+move_speed = 1.8
+direct_chase = true
+chase_range = 60.0
+whisper_line = "ch2_echo_whisper_2"
+
+[node name="Echo6" parent="Echoes" instance=ExtResource("4_echo")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.9, 0, 4.5)
+move_speed = 1.8
+direct_chase = true
+chase_range = 60.0
+
+; FINAL EXAM: two tall red doors on the north wall of the top landing.
+[node name="Doors" type="Node3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 9.9, -31.95)
+
+[node name="Left" type="CSGBox3D" parent="Doors"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.8, 1.6, 0)
+size = Vector3(1.55, 3.2, 0.12)
+material = SubResource("Mat_doors")
+
+[node name="Right" type="CSGBox3D" parent="Doors"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.8, 1.6, 0)
+size = Vector3(1.55, 3.2, 0.12)
+material = SubResource("Mat_doors")
+
+[node name="Sign" type="Label3D" parent="Doors"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 5.2, 0.1)
+pixel_size = 0.008
+modulate = Color(0.95, 0.9, 0.85, 1)
+outline_modulate = Color(0.3, 0, 0.02, 1)
+text = "FINAL EXAM"
+font_size = 96
+outline_size = 16
+
+[node name="AreaExit" parent="." instance=ExtResource("6_exit")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 9.9, -31)
+next_area = "2-boss"
+
+[node name="ReportCard" parent="." instance=ExtResource("8_report")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -4.97, 2, 2.5)
+
+[node name="DreamError" parent="ReportCard"]
+mote_line = "ch2_noticed_report_card"
+
+[node name="CheckpointLanding" parent="." instance=ExtResource("5_checkpoint")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -3.5, 4.95, -13.2)
+
+[node name="CheckpointFlight2" parent="." instance=ExtResource("5_checkpoint")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.5, 7.15, -21)
+
+[node name="Triggers" type="Node3D" parent="."]
+
+; Stepping onto the halfway landing: the Echoes swarm from below.
+[node name="Landing" parent="Triggers" instance=ExtResource("7_trigger")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 4.95, -14)
+size = Vector3(10, 3, 3.2)
+
+[node name="Top" parent="Triggers" instance=ExtResource("7_trigger")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 9.9, -29)
+size = Vector3(10, 3, 3)
+
+[node name="Hints" type="Node3D" parent="."]
+
+[node name="Exit" type="Marker3D" parent="Hints"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 12.1, -31)
+script = ExtResource("9_hint")
+
+[node name="Player" parent="." instance=ExtResource("2_player")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 1.5)

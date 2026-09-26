@@ -23,9 +23,12 @@
 			"number": 2,
 			"title": "The Endless Hallway",
 			"areas": [
-				{ "id": "2-1", "name": "The Loop", "scene": "", "phase": 3 },
-				{ "id": "2-2", "name": "The Silent Classroom", "scene": "", "phase": 3 },
-				{ "id": "2-3", "name": "The Stairwell of Grades", "scene": "", "phase": 3 },
+				{ "id": "2-1", "name": "The Loop", "scene": "res://scenes/chapters/ch2/area_2_1.tscn", "phase": 3,
+				  "debug_starts": ["Loop 1: door 2-A is open", "Loop 2: the humming locker", "Loop 3: the backward clock", "The new section (Fragment #3, exit)"] },
+				{ "id": "2-2", "name": "The Silent Classroom", "scene": "res://scenes/chapters/ch2/area_2_2.tscn", "phase": 3,
+				  "debug_starts": ["Key in hand (the way out)"] },
+				{ "id": "2-3", "name": "The Stairwell of Grades", "scene": "res://scenes/chapters/ch2/area_2_3.tscn", "phase": 3,
+				  "debug_starts": ["Halfway landing: the Echo swarm"] },
 				{ "id": "2-boss", "name": "Boss: The Examiner", "scene": "", "phase": 3 }
 			]
 		},
