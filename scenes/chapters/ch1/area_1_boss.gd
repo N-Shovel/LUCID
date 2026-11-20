@@ -269,6 +269,8 @@ func _light_the_sky(look: Dictionary, seconds: float) -> void:
 	tween.tween_property(environment, "ambient_light_energy", look["ambient"], duration)
 	tween.tween_property(environment, "fog_light_color", look["fog"], duration)
 	tween.tween_property(sun, "light_energy", look["sun"], duration)
+	# Fade the painted cloud layer with the sky as the lamps go out.
+	tween.tween_property(sky, "sky_cover_modulate:a", clampf(look["sun"], 0.0, 1.0), duration)
 	tween.tween_property(sky, "sky_top_color", look["top"], duration)
 	tween.tween_property(sky, "sky_horizon_color", look["horizon"], duration)
 	tween.tween_property(sky, "ground_horizon_color", look["ground"], duration)

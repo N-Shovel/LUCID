@@ -16,31 +16,26 @@
 [ext_resource type="PackedScene" path="res://scenes/props/area_exit.tscn" id="14_area_exit"]
 [ext_resource type="PackedScene" path="res://scenes/props/story_trigger.tscn" id="15_story_trig"]
 [ext_resource type="Script" path="res://scripts/systems/hint_marker.gd" id="16_hint_marke"]
-[ext_resource type="Shader" path="res://scenes/props/materials/placeholder_grid.gdshader" id="17_placeholde"]
+
+[ext_resource type="Shader" path="res://scenes/props/materials/town_masonry.gdshader" id="masonry"]
 
 [sub_resource type="ShaderMaterial" id="Mat_cobble"]
-render_priority = 0
-shader = ExtResource("17_placeholde")
-shader_parameter/base_color = Color(0.36, 0.31, 0.38, 1)
-shader_parameter/line_color = Color(0.45, 0.39, 0.47, 1)
-shader_parameter/cell_size = 1
-shader_parameter/line_width = 0.03
+shader = ExtResource("masonry")
+shader_parameter/stone = Color(0.59, 0.54, 0.53, 1)
+shader_parameter/mortar = Color(0.40, 0.38, 0.43, 1)
+shader_parameter/block_size = Vector2(0.8, 0.43)
 
 [sub_resource type="ShaderMaterial" id="Mat_wall"]
-render_priority = 0
-shader = ExtResource("17_placeholde")
-shader_parameter/base_color = Color(0.44, 0.36, 0.42, 1)
-shader_parameter/line_color = Color(0.52, 0.43, 0.5, 1)
-shader_parameter/cell_size = 1
-shader_parameter/line_width = 0.03
+shader = ExtResource("masonry")
+shader_parameter/stone = Color(0.60, 0.49, 0.49, 1)
+shader_parameter/mortar = Color(0.41, 0.35, 0.38, 1)
+shader_parameter/block_size = Vector2(1.26, 0.52)
 
 [sub_resource type="ShaderMaterial" id="Mat_alley"]
-render_priority = 0
-shader = ExtResource("17_placeholde")
-shader_parameter/base_color = Color(0.32, 0.27, 0.34, 1)
-shader_parameter/line_color = Color(0.4, 0.34, 0.42, 1)
-shader_parameter/cell_size = 1
-shader_parameter/line_width = 0.03
+shader = ExtResource("masonry")
+shader_parameter/stone = Color(0.39, 0.37, 0.43, 1)
+shader_parameter/mortar = Color(0.25, 0.24, 0.32, 1)
+shader_parameter/block_size = Vector2(0.92, 0.48)
 
 ; Baked when the area loads by NavBaker (scripts/systems/nav_baker.gd) from the level's boxes and the houses.
 [sub_resource type="NavigationMesh" id="NavMesh"]

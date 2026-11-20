@@ -5,10 +5,13 @@
 ; Shared by areas 1-1 and 1-2. Scripts that change it at runtime should
 ; duplicate() it first (area_1_2.gd does).
 
+[ext_resource type="Texture2D" path="res://assets/town/dusk_clouds.png" id="clouds"]
+
 [sub_resource type="ProceduralSkyMaterial" id="SkyMat_dusk"]
-sky_top_color = Color(0.2, 0.11, 0.36, 1)
-sky_horizon_color = Color(0.98, 0.55, 0.36, 1)
-sky_curve = 0.12
+sky_top_color = Color(0.17, 0.18, 0.35, 1)
+sky_horizon_color = Color(1.0, 0.61, 0.43, 1)
+sky_curve = 0.28
+sky_cover = ExtResource("clouds")
 ground_bottom_color = Color(0.08, 0.06, 0.12, 1)
 ground_horizon_color = Color(0.6, 0.36, 0.4, 1)
 sun_angle_max = 12.0
@@ -20,8 +23,10 @@ sky_material = SubResource("SkyMat_dusk")
 [resource]
 background_mode = 2
 sky = SubResource("Sky_dusk")
-ambient_light_source = 3
-ambient_light_energy = 0.85
+ambient_light_source = 2
+ambient_light_color = Color(0.79, 0.77, 0.86, 1)
+ambient_light_sky_contribution = 0.45
+ambient_light_energy = 0.65
 tonemap_mode = 2
 glow_enabled = true
 fog_enabled = true

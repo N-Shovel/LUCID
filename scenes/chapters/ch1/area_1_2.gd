@@ -116,6 +116,7 @@ func _go_dark(seconds: float) -> void:
 	tween.tween_property(environment, "ambient_light_energy", 0.12, duration)
 	tween.tween_property(environment, "fog_light_color", Color(0.08, 0.06, 0.14), duration)
 	tween.tween_property(sun, "light_energy", 0.05, duration)
+	tween.tween_property(sky, "sky_cover_modulate:a", 0.0, duration)
 	tween.tween_property(sky, "sky_top_color", Color(0.05, 0.03, 0.1), duration)
 	tween.tween_property(sky, "sky_horizon_color", Color(0.22, 0.12, 0.2), duration)
 	tween.tween_property(sky, "ground_horizon_color", Color(0.12, 0.08, 0.12), duration)

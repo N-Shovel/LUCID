@@ -1,5 +1,5 @@
 extends AnimatableBody3D
-## A stand-in townsperson (or any talking character) until real models exist.
+## A talking character with an optional model and a capsule fallback.
 ## Set the name, color and conversations in the Inspector.
 ## - walk_radius above 0: walks in a slow circle around where it was placed
 ##   (the Ch. 1 townsfolk "walk in slow circles, each repeating a single line").
@@ -8,6 +8,7 @@ extends AnimatableBody3D
 ## - While you talk to it, it stops and faces you.
 ## AnimatableBody3D = a solid body that code moves; it pushes the player aside.
 
+@export var appearance: PackedScene
 @export var display_name := "NPC"
 @export var color := Color(0.8, 0.5, 0.5)
 ## Passed to the Interactable: each talk plays the next id; the last one repeats.
@@ -29,9 +30,14 @@ var _talking := false
 
 func _ready() -> void:
 	label.text = display_name
-	var material := StandardMaterial3D.new()
-	material.albedo_color = color
-	body_mesh.material_override = material
+	if appearance:
+		body_mesh.hide()
+		$Nose.hide()
+		add_child(appearance.instantiate())
+	else:
+		var material := StandardMaterial3D.new()
+		material.albedo_color = color
+		body_mesh.material_override = material
 	interactable.conversations = conversations
 	interactable.interacted.connect(_on_interacted)
 	_center = position

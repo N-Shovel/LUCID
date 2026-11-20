@@ -1,5 +1,8 @@
 [gd_scene format=3]
 
+[ext_resource type="PackedScene" path="res://assets/town/child.glb" id="art_child"]
+[ext_resource type="PackedScene" path="res://assets/town/old_woman.glb" id="art_old_woman"]
+[ext_resource type="PackedScene" path="res://assets/town/baker.glb" id="art_baker"]
 [ext_resource type="Script" path="res://scenes/chapters/ch1/area_1_boss.gd" id="1_area"]
 [ext_resource type="PackedScene" path="res://scenes/player/player.tscn" id="2_player"]
 [ext_resource type="PackedScene" path="res://scenes/bosses/lamplighter.tscn" id="3_lamplighter"]
@@ -377,6 +380,7 @@ wall_color = Color(0.5, 0.52, 0.6, 1)
 
 [node name="Baker" parent="TownBelow" instance=ExtResource("12_npc")]
 transform = Transform3D(2, 0, 0, 0, 2, 0, 0, 0, 2, -3, 0, 30)
+appearance = ExtResource("art_baker")
 display_name = "Baker"
 color = Color(0.95, 0.75, 0.55, 1)
 walk_radius = 1.5
@@ -384,6 +388,7 @@ walk_speed = 0.8
 
 [node name="OldWoman" parent="TownBelow" instance=ExtResource("12_npc")]
 transform = Transform3D(2, 0, 0, 0, 2, 0, 0, 0, 2, 5, 0, 34)
+appearance = ExtResource("art_old_woman")
 display_name = "Old Woman"
 color = Color(0.7, 0.65, 0.85, 1)
 walk_radius = 1.5
@@ -391,6 +396,7 @@ walk_speed = 0.8
 
 [node name="Child" parent="TownBelow" instance=ExtResource("12_npc")]
 transform = Transform3D(2, 0, 0, 0, 2, 0, 0, 0, 2, 1, 0, 40)
+appearance = ExtResource("art_child")
 display_name = "Child"
 color = Color(0.55, 0.85, 0.6, 1)
 walk_radius = 1.5

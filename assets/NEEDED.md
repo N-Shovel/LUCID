@@ -32,15 +32,13 @@ Status key: **[placeholder]** = something in the game stands in for it now.
 - [placeholder] Warm Memory bubble: can stay a glowing sphere, but a soft bubble texture or particle would help.
 - [placeholder] Wooden crates, low-poly 3D (.glb). (Now: orange boxes.)
 - [placeholder] Old-fashioned street lantern on a pole, low-poly 3D. (Now: pole + glowing box.)
-- [placeholder] Stone fountain, low-poly 3D. (Now: cylinder basin.)
 - [placeholder] Wooden signpost, low-poly 3D. (Now: post + board.)
-- [placeholder] Floor/wall textures (cobblestone, plaster, wood). (Now: purple grid material.)
+- [placeholder] Floor/wall textures (cobblestone, plaster, wood). (Chapter 1 town exteriors use procedural masonry. Other blockout surfaces still use the grid.)
 - [upcoming] Footstep sounds (stone, wood, tile) and swimming/splash sounds.
 
 ## Phase 2: Chapter 1, The Drifting Town
-- [placeholder] Low-poly town kit: houses, rooftops, doors, windows (.glb). (Now: `scenes/props/town_house.tscn`, colored boxes with prism roofs.)
+- [placeholder] Low-poly town kit: houses, rooftops, doors, windows (.glb). (Now: `scenes/props/town_house.tscn`, modular timber fronts, glazed windows and pitched roofs.)
 - [placeholder] Wooden park bench, low-poly 3D. (Now: two brown boxes in area 1-1.)
-- [placeholder] Clock tower exterior, low-poly 3D. (Now: a tall box with a prism roof in area 1-1.)
 - [placeholder] Clock face with separate hour and minute hands (.glb), so the hands can still turn in code. (Now: `scenes/props/clock_face.tscn`, disc + Label3D numbers + box hands.)
 - [placeholder] Big brass gear, low-poly 3D, plus a small platform/cog piece to ride on. (Now: `scenes/props/gear_lift.tscn`, disc + box teeth + orange boxes.)
 - [placeholder] Clock pendulum (rod + round bob), low-poly 3D. (Now: `scenes/props/pendulum.tscn`.)
@@ -49,7 +47,6 @@ Status key: **[placeholder]** = something in the game stands in for it now.
 - [placeholder] Stone staircase piece (for the stairs hanging upside down). (Now: boxes, `scenes/props/upside_down_stairs.tscn`.)
 - [placeholder] Lantern-head character (the Lamplighter), low-poly, 3D. Tall and thin, long arms, a lantern for a head. No rig needed; arms can be separate pieces. (Now: `scenes/bosses/lamplighter.tscn`.)
 - [placeholder] Blanket-like ghost creature (Drowser), low-poly, 3D. (Now: purple cone with a hood and slit eyes, `scenes/enemies/drowser.tscn`.)
-- [placeholder] Simple low-poly villager characters: baker, old woman, child. (Now: colored capsules, `scenes/props/npc_placeholder.tscn`.)
 - [placeholder] Wall graffiti texture or decal reading "Morning comes at six, if you let it." (Now: a Label3D on the alley wall in area 1-2.)
 - [placeholder] Dusk skybox (purple-orange sunset). (Now: Godot's procedural sky, `scenes/chapters/ch1/ch1_dusk_environment.tres`; fine to keep if you like it.)
 - [placeholder] Sound effects (.ogg) in `assets/audio/sfx/`, same drop-in rule as Phase 1:
