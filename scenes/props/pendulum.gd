@@ -3,7 +3,7 @@ extends Node3D
 ## The node's origin is the PIVOT at the top; the bob hangs `length` meters below.
 ## It swings left/right along its local X axis, so turn the node to aim the swing
 ## across a walkway. The bob's lowest point should be about 1 m above the walkway.
-## PLACEHOLDER look: iron rod with a brass disc.
+## Both faces carry the same engraved regulator dial.
 
 @export var length := 4.0
 ## Widest swing, in degrees either side of straight down.

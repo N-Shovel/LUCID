@@ -255,6 +255,12 @@ func _apply_morning(seconds: float) -> void:
 	var to_basis := Basis.looking_at(Vector3(1.0, -0.6, 0.25))
 	rise.tween_method(func(t: float): sun.basis = from_basis.slerp(to_basis, t), 0.0, 1.0, duration)
 	rise.tween_property(sun, "light_color", Color(1, 0.88, 0.65), duration)
+	var environment := world_environment.environment
+	rise.tween_property(environment, "ambient_light_color", Color(0.94, 0.88, 0.78), duration)
+	var sky := environment.sky.sky_material as ProceduralSkyMaterial
+	rise.tween_property(sky, "sky_cover_modulate:r", 1.0, duration)
+	rise.tween_property(sky, "sky_cover_modulate:g", 0.94, duration)
+	rise.tween_property(sky, "sky_cover_modulate:b", 0.86, duration)
 	await _light_the_sky({
 		"ambient": 1.1, "fog": Color(0.95, 0.8, 0.62), "sun": 1.5,
 		"top": Color(0.35, 0.55, 0.85), "horizon": Color(1.0, 0.82, 0.55), "ground": Color(0.7, 0.55, 0.42),

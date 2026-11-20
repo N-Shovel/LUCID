@@ -12,6 +12,7 @@ extends StaticBody3D
 @export_multiline var wrong_text := ""
 
 @onready var normal_label: Label3D = $NormalText
+@onready var inscriptions := get_node_or_null("LensInscriptions") as Node3D
 @onready var wrong_label: Label3D = $WrongText
 
 
@@ -26,10 +27,10 @@ func _ready() -> void:
 
 ## 0 = the normal words, 1 = the wrong ones (the lens is fully up).
 func _on_lens_amount_changed(amount: float) -> void:
-	normal_label.modulate.a = 1.0 - amount
-	wrong_label.modulate.a = amount
-	normal_label.visible = amount < 1.0
-	wrong_label.visible = amount > 0.0
+	normal_label.visible = amount < 0.5
+	wrong_label.visible = amount >= 0.5
+	if inscriptions:
+		inscriptions.visible = wrong_label.visible
 
 
 func shows_wrong_text() -> bool:

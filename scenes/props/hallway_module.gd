@@ -16,6 +16,7 @@ extends Node3D
 ## look identical (the loop's seamless wrap-around relies on that).
 ## PLACEHOLDER look: boxes with a checker floor, see assets/NEEDED.md.
 
+const LOCKER_DOOR_SHADER := preload("res://scenes/props/materials/locker_door.gdshader")
 const DOOR_SCENE := preload("res://scenes/props/classroom_door.tscn")
 const CHECKER_SHADER := preload("res://scenes/props/materials/checker.gdshader")
 
@@ -200,9 +201,11 @@ func _build_lockers() -> void:
 	var body := BoxMesh.new()
 	body.size = Vector3(LOCKER_DEPTH, LOCKER_HEIGHT, LOCKER_WIDTH - 0.03)
 	body.material = _material(LOCKER_COLOR, 0.5, 0.4)
-	var vent := BoxMesh.new()
-	vent.size = Vector3(0.01, 0.2, LOCKER_WIDTH * 0.5)
-	vent.material = _material(Color(0.08, 0.1, 0.12), 1.0)
+	var door_face := QuadMesh.new()
+	door_face.size = Vector2(LOCKER_WIDTH - 0.04, LOCKER_HEIGHT - 0.04)
+	var enamel := ShaderMaterial.new()
+	enamel.shader = LOCKER_DOOR_SHADER
+	door_face.material = enamel
 	var x := HALF_WIDTH - LOCKER_DEPTH / 2
 	var first_z := -LOCKER_COUNT * LOCKER_WIDTH / 2 + LOCKER_WIDTH / 2
 	# Solid collision per run of lockers (split where a locker is left out).
@@ -223,10 +226,11 @@ func _build_lockers() -> void:
 		locker.mesh = body
 		locker.position = Vector3(x, LOCKER_HEIGHT / 2, z)
 		_locker_root.add_child(locker)
-		var slats := MeshInstance3D.new()
-		slats.mesh = vent
-		slats.position = Vector3(-LOCKER_DEPTH / 2 - 0.005, 0.6, 0)
-		locker.add_child(slats)
+		var face := MeshInstance3D.new()
+		face.mesh = door_face
+		face.rotation.y = -PI / 2.0
+		face.position.x = -LOCKER_DEPTH / 2 - 0.003
+		locker.add_child(face)
 
 
 func _build_light() -> void:

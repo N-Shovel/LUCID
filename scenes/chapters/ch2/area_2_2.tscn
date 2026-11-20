@@ -349,6 +349,7 @@ material = SubResource("Mat_window")
 [node name="Echo1" parent="Echoes" instance=ExtResource("3_echo")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4.5, 0, -3.88)
 seated = true
+resting_head_turn = 32.0
 
 [node name="Echo2" parent="Echoes" instance=ExtResource("3_echo")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.5, 0, -3.88)
@@ -357,6 +358,7 @@ seated = true
 [node name="Echo3" parent="Echoes" instance=ExtResource("3_echo")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.5, 0, -3.88)
 seated = true
+resting_head_turn = 78.0
 whisper_line = "ch2_echo_whisper_1"
 
 [node name="Echo4" parent="Echoes" instance=ExtResource("3_echo")]
@@ -374,6 +376,7 @@ seated = true
 [node name="Echo7" parent="Echoes" instance=ExtResource("3_echo")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.5, 0, -6.63)
 seated = true
+resting_head_turn = -42.0
 whisper_line = "ch2_echo_whisper_2"
 
 [node name="Echo8" parent="Echoes" instance=ExtResource("3_echo")]

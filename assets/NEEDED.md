@@ -38,8 +38,6 @@ Status key: **[placeholder]** = something in the game stands in for it now.
 ## Phase 2: Chapter 1, The Drifting Town
 - [placeholder] Low-poly town kit: houses, rooftops, doors, windows (.glb). (Now: `scenes/props/town_house.tscn`, modular timber fronts, glazed windows and pitched roofs.)
 - [placeholder] Clock face with separate hour and minute hands (.glb), so the hands can still turn in code. (Now: `scenes/props/clock_face.tscn`, disc + Label3D numbers + box hands.)
-- [placeholder] Clock pendulum (rod + round bob), low-poly 3D. (Now: `scenes/props/pendulum.tscn`.)
-- [placeholder] Mailbox and small street lamp (for the "wrong shadow" dream error). (Now: boxes, `scenes/props/wrong_shadow.tscn`.)
 - [placeholder] Stone staircase piece (for the stairs hanging upside down). (Now: boxes, `scenes/props/upside_down_stairs.tscn`.)
 - [placeholder] Wall graffiti texture or decal reading "Morning comes at six, if you let it." (Now: a Label3D on the alley wall in area 1-2.)
 - [placeholder] Dusk skybox (purple-orange sunset). (Now: Godot's procedural sky, `scenes/chapters/ch1/ch1_dusk_environment.tres`; fine to keep if you like it.)
@@ -82,11 +80,8 @@ Status key: **[placeholder]** = something in the game stands in for it now.
 - [upcoming] Boss music for the Lamplighter fight (.ogg), and a gentle "morning" cue for the closing.
 
 ## Phase 3a: Chapter 2, areas 2-1 to 2-3
-- [placeholder] Faceless student (Echo), low-poly 3D: school uniform, smooth featureless head. Arms as separate pieces (the script poses them), so no rig is needed. (Now: `scenes/enemies/echo.tscn`, capsule + sphere + box arms.)
 - [placeholder] School hallway kit, low-poly 3D: wall sections, a ceiling fluorescent light panel, a bank of metal lockers, a classroom door with a small window and a number plate. (Now: `scenes/props/hallway_module.tscn` builds boxes in code; `scenes/props/classroom_door.tscn`.)
 - [placeholder] Checkered floor tile texture (black and white). (Now: `scenes/props/materials/checker.gdshader`; fine to keep.)
-- [placeholder] Single locker with an opening door, plus a small hall pass card. (Now: `scenes/props/humming_locker.tscn`.)
-- [placeholder] Trophy case (glass cabinet with 3 trophies and a name plaque). (Now: `scenes/props/trophy_case.tscn`.)
 - [placeholder] School wall poster, wall calendar and a big report card (flat boards; the words are separate so they can change). (Now: `look_away_poster.tscn`, `wall_calendar.tscn`, `report_card.tscn`.)
 - [placeholder] Student desk with chair, and a teacher's desk. (Now: `scenes/props/school_desk.tscn`, a box in area 2-2.)
 - [placeholder] A pile of stacked spare desks (for the desk wall). (Now: `scenes/props/desk_stack.tscn`.)

@@ -241,7 +241,7 @@ func _test_area_1_2() -> void:
 	var shadow: Node = area.get_node("WrongShadow")
 	var shadow_error: DreamError = shadow.get_node("DreamError")
 	await _place(player, Vector3(3.8, 0, -15.5), 0)
-	await Cutscene.look_at(player, shadow.global_position + Vector3(-0.8, 0.3, 0), 0.02)
+	await Cutscene.look_at(player, shadow.to_global(Vector3(-0.8, 0.3, 0)), 0.02)
 	await _frames(5)
 	_check(shadow.normal_shadow.get_active_material(0).albedo_color.a > 0.7 and shadow.wrong_shadow.get_active_material(0).albedo_color.a < 0.05, "without the lens the shadow looks normal")
 	Input.action_press("lens")

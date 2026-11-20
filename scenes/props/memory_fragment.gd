@@ -7,6 +7,8 @@ extends StaticBody3D
 ## Off = just the note, no stand (e.g. stuck on a lamppost). Place the node
 ## so the note (1.05 m above the origin) sits where you want it.
 @export var show_stand := true
+## A fragment with a physical form, such as the broken alarm in the alley.
+@export var pickup_model: PackedScene
 ## Optional: a conversation that plays when it's picked up, without stopping the
 ## player (Fragment #2, the broken alarm clock, plays Ren's voice).
 @export var pickup_conversation := ""
@@ -21,6 +23,11 @@ func _ready() -> void:
 		queue_free()
 		return
 	$Stand.visible = show_stand
+	if pickup_model:
+		$Note.hide()
+		var model := pickup_model.instantiate() as Node3D
+		add_child(model)
+		model.position.y = 1.16
 	var fragment := GameState.get_fragment(fragment_id)
 	label.text = "Memory Fragment #%d\n%s" % [fragment_id, fragment.get("title", "?")]
 	interactable.interacted.connect(_on_interacted)

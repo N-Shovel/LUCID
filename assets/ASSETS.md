@@ -22,3 +22,9 @@ screen is generated from this table.
 | town/dusk_crucible.glb | Bronze-banded lantern plinth | LUCID project | Original Blender model | Project-owned, all rights reserved |
 | town/dusk_crown.glb | Helical Dusk Lantern cage | LUCID project | Original Blender model | Project-owned, all rights reserved |
 | town/ember_heart.glb | Faceted heart-shaped dusk crystal | LUCID project | Original Blender model | Project-owned, all rights reserved |
+| town/regulator_pendulum.glb | Machined brass clock regulator with a two-sided engraved compass plate | LUCID project | Original Blender model | Project-owned, all rights reserved |
+| town/regulator_pendulum_pendulum_enamel.png | Enamel compass rose, lathe marks and graduation rings from the regulator model | LUCID project | Original procedural artwork | Project-owned, all rights reserved |
+| town/postbox.glb | Arched enamel postbox with brass letter slot and delivery flag | LUCID project | Original Blender model | Project-owned, all rights reserved |
+| town/broken_alarm.glb | Cracked twin-bell alarm clock for the Lantern Streets memory fragment | LUCID project | Original Blender model | Project-owned, all rights reserved |
+| school/faceless_student.glb | Echo student with a blank wax face, tailored uniform and articulated limbs | LUCID project | Original Blender model | Project-owned, all rights reserved |
+| school/honours_display.glb | Framed walnut trophy display with three handled brass cups | LUCID project | Original Blender model | Project-owned, all rights reserved |

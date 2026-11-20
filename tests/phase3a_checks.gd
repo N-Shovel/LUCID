@@ -233,11 +233,13 @@ func _test_2_1_dream_errors() -> void:
 	_check(not trophies.shows_wrong_text(), "without the lens the plaque reads normally")
 	await _look_through_lens(player, plaque, 5)
 	_check(trophies.shows_wrong_text(), "through the lens every name says MARA ALVAREZ")
+	_check(trophies.get_node("LensInscriptions").visible, "the same name appears over all three cups")
 	await _frames(45)
 	_check(trophies.get_node("DreamError").is_noticed, "the lens-only trophy case is noticed")
 	Input.action_release("lens")
 	await _frames(80)
 	_check(not trophies.shows_wrong_text(), "once noticed the names are normal again")
+	_check(not trophies.get_node("LensInscriptions").visible, "the impossible glass inscriptions disappear")
 	await _wait_said("Can we not.")
 	_check(_said("Can we not."), "Mote comments, Ren shuts it down")
 
