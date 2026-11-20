@@ -4,7 +4,7 @@ extends StaticBody3D
 ## it out: it takes a few seconds of standing still (bend_time on its BendSnuff),
 ## usually while he throws wisps at you.
 ## Its light is also a LightZone, so Drowsers can't follow you in while it burns.
-## PLACEHOLDER look: stone pedestal with a big glowing lantern box on top.
+## A brass-framed lantern sits on a stone pedestal.
 
 signal snuffed
 

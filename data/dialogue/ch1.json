@@ -171,7 +171,7 @@
 			{ "speaker": "MOTE", "text": "That candle was burning DOWN. Fire doesn't do that.", "note": "NEW: lens-only error in the boss arena." }
 		],
 		"ch1_noticed_statue": [
-			{ "speaker": "MOTE", "text": "Did that owl just... watch you? Nope. Not anymore.", "note": "NEW: lens-only error in the boss arena." }
+			{ "speaker": "MOTE", "text": "Did that cat just... watch you? Nope. Not anymore.", "note": "NEW: lens-only error in the boss arena." }
 		]
 	}
 }

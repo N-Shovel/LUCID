@@ -3,13 +3,14 @@
 [ext_resource type="Script" path="res://scenes/props/gear_lift.gd" id="1_gear"]
 [ext_resource type="Script" path="res://scripts/systems/bend_reverse.gd" id="2_reverse"]
 
-[sub_resource type="CylinderMesh" id="Mesh_disc"]
-top_radius = 3.4
-bottom_radius = 3.4
-height = 0.3
+[sub_resource type="TorusMesh" id="Mesh_rim"]
+inner_radius = 2.93
+outer_radius = 3.50
+rings = 56
+ring_segments = 8
 
 [sub_resource type="StandardMaterial3D" id="Mat_gear"]
-albedo_color = Color(0.45, 0.36, 0.2, 1)
+albedo_color = Color(0.76, 0.53, 0.29, 1)
 metallic = 0.5
 roughness = 0.5
 
@@ -22,7 +23,7 @@ height = 0.6
 size = Vector3(6.6, 0.35, 0.4)
 
 [sub_resource type="StandardMaterial3D" id="Mat_spoke"]
-albedo_color = Color(0.3, 0.24, 0.15, 1)
+albedo_color = Color(0.35, 0.39, 0.43, 1)
 metallic = 0.6
 
 [sub_resource type="CylinderShape3D" id="Shape_aim"]
@@ -52,9 +53,9 @@ script = ExtResource("1_gear")
 
 [node name="Wheel" type="Node3D" parent="."]
 
-[node name="Disc" type="MeshInstance3D" parent="Wheel"]
+[node name="Rim" type="MeshInstance3D" parent="Wheel"]
 transform = Transform3D(1, 0, 0, 0, -4.37114e-08, -1, 0, 1, -4.37114e-08, 0, 0, 0)
-mesh = SubResource("Mesh_disc")
+mesh = SubResource("Mesh_rim")
 surface_material_override/0 = SubResource("Mat_gear")
 
 [node name="Hub" type="MeshInstance3D" parent="Wheel"]
@@ -69,6 +70,16 @@ surface_material_override/0 = SubResource("Mat_spoke")
 
 [node name="SpokeB" type="MeshInstance3D" parent="Wheel"]
 transform = Transform3D(-4.37114e-08, -1, 0, 1, -4.37114e-08, 0, 0, 0, 1, 0, 0, 0.2)
+mesh = SubResource("Mesh_spoke")
+surface_material_override/0 = SubResource("Mat_spoke")
+
+[node name="SpokeC" type="MeshInstance3D" parent="Wheel"]
+rotation = Vector3(0, 0, 0.7854)
+mesh = SubResource("Mesh_spoke")
+surface_material_override/0 = SubResource("Mat_spoke")
+
+[node name="SpokeD" type="MeshInstance3D" parent="Wheel"]
+rotation = Vector3(0, 0, -0.7854)
 mesh = SubResource("Mesh_spoke")
 surface_material_override/0 = SubResource("Mat_spoke")
 
@@ -119,6 +130,7 @@ outline_size = 8
 
 [node name="Bend" type="Node" parent="."]
 script = ExtResource("2_reverse")
+required = true
 lucidity_cost = 20.0
 bend_time = 1.0
 prompt = "Reverse the gear"

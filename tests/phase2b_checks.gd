@@ -216,8 +216,11 @@ func _test_1_3_puzzle_dialogue() -> void:
 	# Ride a Gear C platform up through the landing's trigger.
 	var gear_c: Node3D = area.gear_c
 	if gear_c.is_backward():
+		var restored_height: float = gear_c.position.y + gear_c.rise_on_reverse
+		var maximum_jump: float = player.jump_velocity ** 2 / (2.0 * player._gravity * player.gravity_scale)
+		_check(gear_c.position.y + gear_c.radius + gear_c.platform_size.y / 2 + maximum_jump < 11.7, "neither rim of unrepaired Gear C reaches the upper landing")
 		gear_c.get_node("Bend").bend()
-	await _frames(90)
+		await _wait_for(180, func(): return is_equal_approx(gear_c.position.y, restored_height))
 	# Board a platform on the RISING side, level with the L3 ledge, like a player
 	# would (the bottom of Gear C is a grinder).
 	var platform: Node3D = null

@@ -47,6 +47,13 @@ albedo_color = Color(0.8, 0.8, 0.76, 1)
 albedo_color = Color(0.45, 0.3, 0.18, 1)
 roughness = 0.6
 
+[sub_resource type="StandardMaterial3D" id="Mat_tape"]
+albedo_color = Color(0.98, 0.69, 0.12, 1)
+
+[sub_resource type="BoxMesh" id="Mesh_tape"]
+material = SubResource("Mat_tape")
+size = Vector3(16, 0.005, 0.13)
+
 [sub_resource type="StandardMaterial3D" id="Mat_panel"]
 albedo_color = Color(0.92, 0.96, 1, 1)
 emission_enabled = true
@@ -90,6 +97,10 @@ script = ExtResource("1_area")
 
 [node name="WorldEnvironment" type="WorldEnvironment" parent="."]
 environment = SubResource("Env_classroom")
+
+[node name="EntryLine" type="MeshInstance3D" parent="."]
+position = Vector3(0, 0.009, -1.9)
+mesh = SubResource("Mesh_tape")
 
 [node name="NavigationRegion3D" type="NavigationRegion3D" parent="."]
 navigation_mesh = SubResource("NavMesh")

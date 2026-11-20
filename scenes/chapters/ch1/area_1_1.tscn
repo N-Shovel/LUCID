@@ -22,6 +22,8 @@
 [ext_resource type="Shader" path="res://scenes/props/materials/town_masonry.gdshader" id="masonry"]
 [ext_resource type="PackedScene" path="res://assets/town/clocktower_belfry.glb" id="belfry"]
 
+[ext_resource type="PackedScene" path="res://assets/town/square_bench.glb" id="bench"]
+
 [sub_resource type="ShaderMaterial" id="Mat_cobble"]
 shader = ExtResource("masonry")
 shader_parameter/stone = Color(0.59, 0.54, 0.53, 1)
@@ -48,6 +50,12 @@ shader_parameter/base_color = Color(0.42, 0.29, 0.2, 1)
 shader_parameter/line_color = Color(0.5, 0.36, 0.26, 1)
 shader_parameter/cell_size = 1
 shader_parameter/line_width = 0.03
+
+[sub_resource type="BoxShape3D" id="BenchSeat"]
+size = Vector3(2.2, 0.10, 0.55)
+
+[sub_resource type="BoxShape3D" id="BenchBack"]
+size = Vector3(2.2, 0.55, 0.10)
 
 [sub_resource type="SphereMesh" id="Mesh_bulb"]
 radius = 0.2
@@ -143,21 +151,25 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 16, -24)
 size = Vector3(8, 32, 8)
 material = SubResource("Mat_tower")
 
-[node name="BenchSeat" type="CSGBox3D" parent="Level"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -10.675, 0.45, 8)
-size = Vector3(0.55, 0.1, 2.2)
-material = SubResource("Mat_wood")
-
-[node name="BenchBack" type="CSGBox3D" parent="Level"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -11, 0.775, 8)
-size = Vector3(0.1, 0.55, 2.2)
-material = SubResource("Mat_wood")
-
 [node name="LamppostPole" type="CSGCylinder3D" parent="Level"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -8.6, 1.75, -10)
 radius = 0.08
 height = 3.5
 material = SubResource("Mat_wood")
+
+[node name="SquareBench" type="StaticBody3D" parent="."]
+position = Vector3(-10.675, 0, 8)
+rotation = Vector3(0, -1.5708, 0)
+
+[node name="Art" parent="SquareBench" instance=ExtResource("bench")]
+
+[node name="Seat" type="CollisionShape3D" parent="SquareBench"]
+position = Vector3(0, 0.45, 0)
+shape = SubResource("BenchSeat")
+
+[node name="Back" type="CollisionShape3D" parent="SquareBench"]
+position = Vector3(0, 0.775, 0.325)
+shape = SubResource("BenchBack")
 
 [node name="LamppostBulb" type="MeshInstance3D" parent="."]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -8.6, 3.55, -10)

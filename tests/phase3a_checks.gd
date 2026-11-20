@@ -38,6 +38,7 @@ func _ready() -> void:
 		GameState.debug_skip_cutscenes = true
 		await _test_2_3_wrong_grades()
 		await _test_2_3_report_card()
+		await _test_under_first_flight()
 		await _test_2_3_climb_and_swarm()
 		await _test_2_3_fall_and_debug_start()
 	print("\nphase3a_test: %s (%d failures)" % ["PASSED" if _failures == 0 else "FAILED", _failures])
@@ -394,7 +395,13 @@ func _test_2_2_intro() -> void:
 	_check(not echo.active and not echo.is_threatening(), "the Echoes are still asleep during it (safe ground)")
 	await _press_through_dialogue(3000, func(): return GameState.has_flag("2-2:intro"))
 	await _frames(10)
-	_check(not player.is_in_cutscene() and area.echoes_awake, "then control returns and the Echoes wake up")
+	await _frames(120)
+	_check(not player.is_in_cutscene() and not area.echoes_awake and not echo.is_threatening(), "looking around the entrance stays safe after the intro")
+	await _settle()
+	Input.action_press("move_forward")
+	await _wait_for(160, func(): return area.echoes_awake)
+	Input.action_release("move_forward")
+	_check(area.echoes_awake and echo.active, "walking over the marked line wakes the class")
 	_check(area.entry_door.locked and not area.entry_door.is_open(), "the door slammed shut behind Ren")
 	_check(GameState.objective == "Get the key from the teacher's desk", "objective: the key on the teacher's desk")
 	_check(_said("Ren... they don't have faces."), "Mote: they don't have faces")
@@ -408,6 +415,7 @@ func _test_2_2_echo_rule() -> void:
 	print("\n[2-2] The Echo rule: they only move when you're not looking")
 	var area := await _load_area("2-2")
 	var player: CharacterBody3D = area.player
+	await _place(player, Vector3(-7, 0, -2.2), 0)
 	GameState.debug_invincible = true
 	var echo: Node3D = _echo_near_door(area)
 	await _place(player, Vector3(-6.9, 0, 0.4), 0)
@@ -437,6 +445,7 @@ func _test_2_2_lens_narrows_view() -> void:
 	print("\n[2-2] The Dream Lens narrows the view: Echoes creep in from the edges")
 	var area := await _load_area("2-2")
 	var player: CharacterBody3D = area.player
+	await _place(player, Vector3(-7, 0, -2.2), 0)
 	GameState.debug_invincible = true
 	var echo: Node3D = _echo_near_door(area)
 	await _place(player, Vector3(-7, 0, 0.6), 0)
@@ -464,6 +473,7 @@ func _test_2_2_dawnbreak_and_pulse() -> void:
 	print("\n[2-2] Dawnbreak stuns every Echo in view; Pulse shoves them")
 	var area := await _load_area("2-2")
 	var player: CharacterBody3D = area.player
+	await _place(player, Vector3(-7, 0, -2.2), 0)
 	GameState.debug_invincible = true
 	await _place(player, Vector3(-3, 0, -1.2), 0)
 	await _aim(player, Vector3(-1.5, 1.0, -10))
@@ -504,6 +514,7 @@ func _test_2_2_touch_and_sleep() -> void:
 	print("\n[2-2] Their touch makes Ren fall asleep; the class resets")
 	var area := await _load_area("2-2")
 	var player: CharacterBody3D = area.player
+	await _place(player, Vector3(-7, 0, -2.2), 0)
 	GameState.set_drowsiness_floor(0.0)
 	player.drowsiness.value = 0.0
 	# Stand in the aisle with Ren's back to the class.
@@ -519,6 +530,8 @@ func _test_2_2_touch_and_sleep() -> void:
 	var echo: Node3D = _echo_near_door(area)
 	_check(echo._sitting and echo.global_position.distance_to(echo._home.origin) < 0.01, "waking up: every Echo is back in its seat")
 	_check(player.global_position.distance_to(GameState.checkpoint_position) < 0.3 and player.global_position.distance_to(Vector3(-7, 0, 0.6)) < 1.5, "and Ren is back at the entrance")
+	await _frames(120)
+	_check(not area.echoes_awake and not echo.active, "the entrance stays safe after respawning")
 	GameState.set_drowsiness_floor(0.0)
 
 
@@ -617,7 +630,7 @@ func _test_2_2_chalkboard_key_exit() -> void:
 	# F1 debug start: key already in hand.
 	area = await _load_area("2-2", 1)
 	await _frames(3)
-	_check(area.has_key and not area.exit_door.locked and area.echoes_awake, "F1 'Key in hand' starts with the key and the Echoes awake")
+	_check(area.has_key and not area.exit_door.locked and not area.echoes_awake, "F1 key-in-hand starts at the safe entrance")
 
 
 # --- Area 2-3: The Stairwell of Grades --------------------------------------------
@@ -704,7 +717,7 @@ func _test_2_3_wrong_grades() -> void:
 	print("\n[2-3] The Stairwell of Grades: D/F crumble, A/B rise, C holds")
 	var area := await _load_area("2-3")
 	var player: CharacterBody3D = area.player
-	_check(GameState.objective == "Climb the stairs", "objective: climb the stairs")
+	_check(GameState.objective.contains("C on every row"), "objective: climb the stairs")
 	# Jump onto the F at the bottom-left.
 	var f_step := _step(area, 1, 1, 0)
 	_check(f_step.grade == "F", "row 1, west lane is an F")
@@ -755,6 +768,17 @@ func _test_2_3_report_card() -> void:
 	_check(card.get_node("DreamError").is_noticed, "noticed")
 	Input.action_release("lens")
 	await _frames(30)
+
+
+func _test_under_first_flight() -> void:
+	var area := await _load_area("2-3")
+	var player: CharacterBody3D = area.player
+	await _place(player, Vector3(0, 1.0, -10), 0)
+	await _wait_for(60, func(): return player._asleep)
+	_check(player._asleep, "slipping beneath the first flight triggers recovery")
+	await _wait_for(300, func(): return not player._asleep)
+	_check(player.global_position.distance_to(GameState.checkpoint_position) < 0.4, "the player returns to the stair entrance")
+	GameState.set_drowsiness_floor(0.0)
 
 
 func _test_2_3_climb_and_swarm() -> void:

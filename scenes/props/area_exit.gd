@@ -1,7 +1,7 @@
 extends Area3D
 ## Walk through it to go to the next area (fades to black first).
 ## The sign above it shows the next area's name from data/areas.json.
-## PLACEHOLDER look: a glowing archway.
+## The rippling veil is visual only. The Area3D handles travel from either side.
 
 @export var next_area := "1-2"
 

@@ -370,6 +370,8 @@ func _test_area_1_3() -> void:
 
 	# Gear B turns backward; its grinder puts you to sleep. Bend reverses it.
 	var gear_b: Node3D = area.gear_b
+	var maximum_jump: float = player.jump_velocity ** 2 / (2.0 * player._gravity * player.gravity_scale)
+	_check(gear_b.position.y + gear_b.radius + gear_b.platform_size.y / 2 + maximum_jump < 7.15, "neither rim of unrepaired Gear B reaches the north walk")
 	_check(gear_b.is_backward() and gear_b.get_node("Bend").can_bend(), "Gear B starts backward and can be Bent")
 	_check(not gear_a.get_node("Bend").can_bend(), "Gear A (forward) can't be Bent")
 	var grinder: Area3D = gear_b.get_node("Grinder")

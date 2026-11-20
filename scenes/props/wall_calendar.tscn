@@ -38,7 +38,7 @@ outline_size = 0
 
 [node name="NormalText" type="Label3D" parent="."]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.08, 0.015)
-pixel_size = 0.0035
+pixel_size = 0.00255
 modulate = Color(0.15, 0.12, 0.18, 1)
 text = " 1   2   3   4   5   6   7
  8   9  10  11  12  13  14
@@ -50,7 +50,7 @@ outline_size = 0
 
 [node name="WrongText" type="Label3D" parent="."]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.08, 0.017)
-pixel_size = 0.0035
+pixel_size = 0.0020
 modulate = Color(0.6, 0.05, 0.08, 1)
 text = "TEST TEST TEST TEST TEST TEST TEST
 TEST TEST TEST TEST TEST TEST TEST

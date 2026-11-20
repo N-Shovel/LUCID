@@ -1,17 +1,13 @@
-[gd_scene load_steps=5 format=3]
+[gd_scene format=3]
 
 [ext_resource type="Script" path="res://scripts/systems/bend_rearrange.gd" id="1_bend"]
+
+[ext_resource type="PackedScene" path="res://assets/town/shipping_crate.glb" id="crate"]
 
 [sub_resource type="BoxShape3D" id="Shape_crate"]
 size = Vector3(1.2, 0.7, 1.2)
 
-[sub_resource type="BoxMesh" id="Mesh_crate"]
-size = Vector3(1.2, 0.7, 1.2)
-
-[sub_resource type="StandardMaterial3D" id="Mat_crate"]
-albedo_color = Color(0.62, 0.42, 0.24, 1)
-
-; PLACEHOLDER crates: a stack that Bends into floating stairs.
+; Shipping crates: a stack that Bends into floating stairs.
 ; Move the Target markers (Editable Children) to aim the stairs somewhere else.
 ; Each crate step is 0.7 m tall: a jump (about 0.85 m) clears one step.
 [node name="CrateStairs" type="Node3D"]
@@ -22,9 +18,7 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.35, 0)
 [node name="CollisionShape3D" type="CollisionShape3D" parent="Crate1"]
 shape = SubResource("Shape_crate")
 
-[node name="Mesh" type="MeshInstance3D" parent="Crate1"]
-mesh = SubResource("Mesh_crate")
-surface_material_override/0 = SubResource("Mat_crate")
+[node name="Mesh" parent="Crate1" instance=ExtResource("crate")]
 
 [node name="Crate2" type="StaticBody3D" parent="."]
 transform = Transform3D(0.97, 0, 0.24, 0, 1, 0, -0.24, 0, 0.97, 0, 1.05, 0)
@@ -32,9 +26,7 @@ transform = Transform3D(0.97, 0, 0.24, 0, 1, 0, -0.24, 0, 0.97, 0, 1.05, 0)
 [node name="CollisionShape3D" type="CollisionShape3D" parent="Crate2"]
 shape = SubResource("Shape_crate")
 
-[node name="Mesh" type="MeshInstance3D" parent="Crate2"]
-mesh = SubResource("Mesh_crate")
-surface_material_override/0 = SubResource("Mat_crate")
+[node name="Mesh" parent="Crate2" instance=ExtResource("crate")]
 
 [node name="Crate3" type="StaticBody3D" parent="."]
 transform = Transform3D(0.94, 0, -0.34, 0, 1, 0, 0.34, 0, 0.94, 0, 1.75, 0)
@@ -42,9 +34,7 @@ transform = Transform3D(0.94, 0, -0.34, 0, 1, 0, 0.34, 0, 0.94, 0, 1.75, 0)
 [node name="CollisionShape3D" type="CollisionShape3D" parent="Crate3"]
 shape = SubResource("Shape_crate")
 
-[node name="Mesh" type="MeshInstance3D" parent="Crate3"]
-mesh = SubResource("Mesh_crate")
-surface_material_override/0 = SubResource("Mat_crate")
+[node name="Mesh" parent="Crate3" instance=ExtResource("crate")]
 
 [node name="Targets" type="Node3D" parent="."]
 

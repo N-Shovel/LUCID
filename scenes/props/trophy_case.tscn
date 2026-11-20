@@ -105,7 +105,7 @@ surface_material_override/0 = SubResource("Mat_plaque")
 
 [node name="NormalText" type="Label3D" parent="."]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.5, 0.275)
-pixel_size = 0.0035
+pixel_size = 0.0028
 modulate = Color(0.15, 0.08, 0.03, 1)
 text = "SPELLING BEE - J. PARK
 SCIENCE FAIR - T. OKAFOR
@@ -116,7 +116,7 @@ outline_size = 0
 
 [node name="WrongText" type="Label3D" parent="."]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.5, 0.277)
-pixel_size = 0.0035
+pixel_size = 0.0028
 modulate = Color(0.55, 0.02, 0.05, 1)
 text = "SPELLING BEE - MARA ALVAREZ
 SCIENCE FAIR - MARA ALVAREZ

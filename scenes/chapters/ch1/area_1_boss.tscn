@@ -80,7 +80,7 @@ size = Vector3(3.8, 4, 0.3)
 ;   Four big lanterns stand at the NE/SE/SW/NW edges; the Dusk Lantern is in the
 ;   middle. The sun (a lens-only dream error) hangs low in the west.
 ;   Lens-only dream errors: the sun (rope), the candle on the east parapet (flame
-;   burns down), the owl statue on the NW parapet (eyes open, watching).
+;   burns down), the cat statue on the NW parapet (eyes open, watching).
 ;   Far below (20 m down, to the south): a few houses and the townsfolk, seen in the
 ;   closing cutscene.
 [node name="Area_1_Boss" type="Node3D"]
@@ -315,7 +315,7 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 14.2, 1.1, 3)
 mote_line = "ch1_noticed_flame"
 
 [node name="WatchingStatue" parent="." instance=ExtResource("11_statue")]
-transform = Transform3D(-0.7071, 0, 0.7071, 0, 1, 0, -0.7071, 0, -0.7071, -10.04, 1.1, -10.04)
+transform = Transform3D(-0.7071, 0, -0.7071, 0, 1, 0, 0.7071, 0, -0.7071, -10.04, 1.1, -10.04)
 
 [node name="DreamError" parent="WatchingStatue"]
 mote_line = "ch1_noticed_statue"

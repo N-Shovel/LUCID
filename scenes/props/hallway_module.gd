@@ -184,12 +184,13 @@ func _build_board() -> void:
 		board.add_child(sheet)
 		var text := Label3D.new()
 		text.text = paper[1]
-		text.font_size = 36
+		text.font_size = 40
+		text.pixel_size = 0.0022
 		text.outline_size = 0
 		text.modulate = Color(0.12, 0.1, 0.15)
-		text.position = paper[0] + Vector3(0.04, 0, 0)
+		text.position.x = 0.009
 		text.rotation.y = PI / 2
-		board.add_child(text)
+		sheet.add_child(text)
 
 
 func _build_lockers() -> void:

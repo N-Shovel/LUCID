@@ -7,14 +7,14 @@ extends Node3D
 ## Being hit: Pulse calls apply_pulse() and Bend-freeze calls freeze(); both just
 ## pass the news on through the `pulsed` / `frozen` signals, so the fight script
 ## decides whether the hit counts (shielded, out of breath...).
-## PLACEHOLDER look: tall dark coat, thin limbs, glowing lantern head.
+## The split coat and hinged sleeves frame the light in the lantern head.
 
 signal pulsed(impulse: Vector3)
 signal frozen(seconds: float)
 
 const HEAD_COLOR := Color(1, 0.6, 0.2)
 const CRACKED_HEAD_COLOR := Color(1, 0.3, 0.1)
-const COAT_COLOR := Color(0.12, 0.09, 0.12)
+const COAT_COLOR := Color(0.33, 0.22, 0.31)
 const FROZEN_COAT_COLOR := Color(0.45, 0.65, 0.95)
 
 ## Mote's enemy warnings show a chevron while this is true (the fight sets it).
@@ -45,10 +45,15 @@ func _ready() -> void:
 	add_to_group("pulse_target")
 	_head_material = head_glow.get_active_material(0).duplicate()
 	head_glow.material_override = _head_material
-	_coat_material = $Coat.get_active_material(0).duplicate()
-	$Coat.material_override = _coat_material
-	for limb in [$ArmLeft/Mesh, $ArmRight/Mesh, $Neck]:
-		limb.material_override = _coat_material
+	# Tint the wool for Freeze and Pulse while keeping boots, buttons and iron fittings intact.
+	_coat_material = StandardMaterial3D.new()
+	_coat_material.albedo_color = COAT_COLOR
+	for branch in [$Coat, $ArmLeft, $ArmRight]:
+		for piece: MeshInstance3D in branch.find_children("*", "MeshInstance3D", true, false):
+			for surface in piece.mesh.get_surface_count():
+				var cloth := piece.mesh.surface_get_material(surface)
+				if cloth != null and cloth.resource_name.begins_with("Porphyry"):
+					piece.set_surface_override_material(surface, _coat_material)
 	_arc_material = swing_arc.get_active_material(0).duplicate()
 	swing_arc.material_override = _arc_material
 	shield.visible = false

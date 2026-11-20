@@ -1,28 +1,22 @@
-[gd_scene load_steps=13 format=3]
+[gd_scene format=3]
 
 [ext_resource type="Script" path="res://scenes/props/boss_lantern.gd" id="1_lantern"]
 [ext_resource type="Script" path="res://scripts/systems/lantern_glow.gd" id="2_glow"]
 [ext_resource type="Script" path="res://scripts/systems/light_zone.gd" id="3_zone"]
 [ext_resource type="Script" path="res://scripts/systems/bend_snuff.gd" id="4_snuff"]
 
+[ext_resource type="PackedScene" path="res://assets/town/lantern_housing.glb" id="housing"]
+
+[ext_resource type="PackedScene" path="res://assets/town/dusk_crucible.glb" id="column"]
+
 [sub_resource type="BoxShape3D" id="Shape_pedestal"]
 size = Vector3(1.4, 4.2, 1.4)
 
-[sub_resource type="BoxMesh" id="Mesh_pedestal"]
-size = Vector3(1.2, 2.2, 1.2)
-
-[sub_resource type="StandardMaterial3D" id="Mat_stone"]
-albedo_color = Color(0.38, 0.32, 0.36, 1)
-
-[sub_resource type="BoxMesh" id="Mesh_cage"]
-size = Vector3(1.3, 1.6, 1.3)
-
-[sub_resource type="StandardMaterial3D" id="Mat_iron"]
-albedo_color = Color(0.16, 0.13, 0.12, 1)
-metallic = 0.7
-
-[sub_resource type="BoxMesh" id="Mesh_glass"]
-size = Vector3(1.0, 1.3, 1.0)
+[sub_resource type="SphereMesh" id="Mesh_glass"]
+radius = 0.43
+height = 1.03
+radial_segments = 12
+rings = 6
 
 [sub_resource type="StandardMaterial3D" id="Mat_glow"]
 albedo_color = Color(1, 0.8, 0.45, 1)
@@ -30,10 +24,7 @@ emission_enabled = true
 emission = Color(1, 0.6, 0.25, 1)
 emission_energy_multiplier = 2.0
 
-[sub_resource type="BoxMesh" id="Mesh_cap"]
-size = Vector3(1.6, 0.25, 1.6)
-
-; PLACEHOLDER arena lantern (about 4.2 m tall). Solid (layer 1), so the aim ray
+; Arena lantern (about 4.2 m tall). Solid (layer 1), so the aim ray
 ; finds the Bend on it. Light pool (LightZone) 3.5 m around it.
 [node name="BossLantern" type="StaticBody3D"]
 script = ExtResource("1_lantern")
@@ -42,27 +33,19 @@ script = ExtResource("1_lantern")
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.1, 0)
 shape = SubResource("Shape_pedestal")
 
-[node name="Pedestal" type="MeshInstance3D" parent="."]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.1, 0)
-mesh = SubResource("Mesh_pedestal")
-surface_material_override/0 = SubResource("Mat_stone")
+[node name="Pedestal" parent="." instance=ExtResource("column")]
+position = Vector3(0, 1.12, 0)
+scale = Vector3(0.44, 1.53, 0.44)
 
-[node name="Cage" type="MeshInstance3D" parent="."]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3.0, 0)
-transparency = 0.7
-mesh = SubResource("Mesh_cage")
-surface_material_override/0 = SubResource("Mat_iron")
+[node name="Cage" parent="." instance=ExtResource("housing")]
+position = Vector3(0, 2.97, 0)
+scale = Vector3(1.62, 1.37, 1.62)
 
 [node name="Glass" type="MeshInstance3D" parent="."]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3.0, 0)
 cast_shadow = 0
 mesh = SubResource("Mesh_glass")
 surface_material_override/0 = SubResource("Mat_glow")
-
-[node name="Cap" type="MeshInstance3D" parent="."]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3.9, 0)
-mesh = SubResource("Mesh_cap")
-surface_material_override/0 = SubResource("Mat_iron")
 
 [node name="Light" type="OmniLight3D" parent="."]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3.0, 0)

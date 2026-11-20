@@ -24,14 +24,13 @@ signal reversed
 @export var angular_speed := 0.3
 ## Spinning the wrong way (right side goes down).
 @export var backward := false
+## The axle starts wound down in its guides. Reversing raises the wheel to the exit.
+@export var rise_on_reverse := 0.0
 @export var platform_size := Vector3(2.2, 0.3, 2.0)
 ## Grinding teeth at the bottom: riding a platform through them = falling asleep.
 @export var grinder := false
 ## Angle of the first platform, in degrees (0 = right side, 90 = top).
 @export var start_angle := 0.0
-
-const PLATFORM_COLOR := Color(0.72, 0.55, 0.25)
-const GEAR_COLOR := Color(0.45, 0.36, 0.2)
 
 var _angle := 0.0
 ## Current signed speed (eases through zero when reversed).
@@ -45,6 +44,7 @@ var _platforms: Array[AnimatableBody3D] = []
 func _ready() -> void:
 	_angle = deg_to_rad(start_angle)
 	_speed = angular_speed * (-1.0 if backward else 1.0)
+	wheel.scale = Vector3.ONE * (radius / 3.5)
 	_build_teeth()
 	_build_platforms()
 	_place_grinder()
@@ -69,8 +69,11 @@ func reverse() -> void:
 	backward = not backward
 	AudioManager.play_sound_at("gear", global_position, 6.0)
 	var target := angular_speed * (-1.0 if backward else 1.0)
-	var tween := create_tween().set_trans(Tween.TRANS_SINE)
+	var tween := create_tween().set_process_mode(Tween.TWEEN_PROCESS_PHYSICS).set_trans(Tween.TRANS_SINE)
 	tween.tween_property(self, "_speed", target, 1.2)
+	if rise_on_reverse > 0.0:
+		var rise := -rise_on_reverse if backward else rise_on_reverse
+		tween.parallel().tween_property(self, "position:y", position.y + rise, 1.8)
 	_update_label()
 	reversed.emit()
 
@@ -96,10 +99,10 @@ func _build_platforms() -> void:
 	shape.size = platform_size
 	var mesh := BoxMesh.new()
 	mesh.size = platform_size
-	var material := StandardMaterial3D.new()
-	material.albedo_color = PLATFORM_COLOR
-	material.metallic = 0.4
-	mesh.material = material
+	mesh.material = $Wheel/Hub.get_active_material(0)
+	var tread := BoxMesh.new()
+	tread.size = Vector3(platform_size.x * 0.97, 0.08, platform_size.z * 0.17)
+	tread.material = $Wheel/Rim.get_active_material(0)
 	for i in platform_count:
 		# AnimatableBody3D: a solid body moved by code that carries whoever stands on it.
 		var body := AnimatableBody3D.new()
@@ -112,7 +115,13 @@ func _build_platforms() -> void:
 		body.add_child(collision)
 		var visual := MeshInstance3D.new()
 		visual.mesh = mesh
+		visual.position.y = -0.08
 		body.add_child(visual)
+		for slat in 5:
+			var strip := MeshInstance3D.new()
+			strip.mesh = tread
+			strip.position = Vector3(0, platform_size.y / 2.0 - 0.04, (slat - 2) * platform_size.z / 5.0)
+			body.add_child(strip)
 		# Under $Platforms, so the aim ray finds the BendReverse on this node.
 		$Platforms.add_child(body)
 		_platforms.append(body)
@@ -120,19 +129,21 @@ func _build_platforms() -> void:
 
 ## Gear teeth around the wheel's edge (visual only).
 func _build_teeth() -> void:
-	var tooth := BoxMesh.new()
-	tooth.size = Vector3(0.5, 0.6, 0.35)
-	var material := StandardMaterial3D.new()
-	material.albedo_color = GEAR_COLOR
-	material.metallic = 0.5
-	tooth.material = material
-	var count := int(radius * 5.0)
+	var tooth := CylinderMesh.new()
+	tooth.radial_segments = 4
+	tooth.rings = 0
+	tooth.top_radius = 0.32
+	tooth.bottom_radius = 0.48
+	tooth.height = 0.50
+	tooth.material = $Wheel/Rim.get_active_material(0)
+	var count := 28
 	for i in count:
 		var a := TAU * i / count
 		var t := MeshInstance3D.new()
 		t.mesh = tooth
-		t.position = Vector3(cos(a), sin(a), 0.0) * (radius + 0.15)
+		t.position = Vector3(cos(a), sin(a), 0.0) * 3.48
 		t.rotation.z = a - PI / 2.0
+		t.rotate_object_local(Vector3.UP, PI / 4.0)
 		wheel.add_child(t)
 
 

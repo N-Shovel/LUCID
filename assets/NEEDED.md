@@ -30,7 +30,6 @@ Status key: **[placeholder]** = something in the game stands in for it now.
 - [placeholder] Checkpoint: a candle, lamp, or small glowing shrine, low-poly 3D. (Now: pillar + glowing sphere.)
 - [placeholder] Memory Fragment pickup: a sticky note or paper scrap, low-poly 3D. (Now: yellow square on a stand.)
 - [placeholder] Warm Memory bubble: can stay a glowing sphere, but a soft bubble texture or particle would help.
-- [placeholder] Wooden crates, low-poly 3D (.glb). (Now: orange boxes.)
 - [placeholder] Old-fashioned street lantern on a pole, low-poly 3D. (Now: pole + glowing box.)
 - [placeholder] Wooden signpost, low-poly 3D. (Now: post + board.)
 - [placeholder] Floor/wall textures (cobblestone, plaster, wood). (Chapter 1 town exteriors use procedural masonry. Other blockout surfaces still use the grid.)
@@ -38,15 +37,10 @@ Status key: **[placeholder]** = something in the game stands in for it now.
 
 ## Phase 2: Chapter 1, The Drifting Town
 - [placeholder] Low-poly town kit: houses, rooftops, doors, windows (.glb). (Now: `scenes/props/town_house.tscn`, modular timber fronts, glazed windows and pitched roofs.)
-- [placeholder] Wooden park bench, low-poly 3D. (Now: two brown boxes in area 1-1.)
 - [placeholder] Clock face with separate hour and minute hands (.glb), so the hands can still turn in code. (Now: `scenes/props/clock_face.tscn`, disc + Label3D numbers + box hands.)
-- [placeholder] Big brass gear, low-poly 3D, plus a small platform/cog piece to ride on. (Now: `scenes/props/gear_lift.tscn`, disc + box teeth + orange boxes.)
 - [placeholder] Clock pendulum (rod + round bob), low-poly 3D. (Now: `scenes/props/pendulum.tscn`.)
-- [placeholder] Floating paper lantern, low-poly 3D. (Now: glowing cylinder, `scenes/props/floating_lantern.tscn`.)
 - [placeholder] Mailbox and small street lamp (for the "wrong shadow" dream error). (Now: boxes, `scenes/props/wrong_shadow.tscn`.)
 - [placeholder] Stone staircase piece (for the stairs hanging upside down). (Now: boxes, `scenes/props/upside_down_stairs.tscn`.)
-- [placeholder] Lantern-head character (the Lamplighter), low-poly, 3D. Tall and thin, long arms, a lantern for a head. No rig needed; arms can be separate pieces. (Now: `scenes/bosses/lamplighter.tscn`.)
-- [placeholder] Blanket-like ghost creature (Drowser), low-poly, 3D. (Now: purple cone with a hood and slit eyes, `scenes/enemies/drowser.tscn`.)
 - [placeholder] Wall graffiti texture or decal reading "Morning comes at six, if you let it." (Now: a Label3D on the alley wall in area 1-2.)
 - [placeholder] Dusk skybox (purple-orange sunset). (Now: Godot's procedural sky, `scenes/chapters/ch1/ch1_dusk_environment.tres`; fine to keep if you like it.)
 - [placeholder] Sound effects (.ogg) in `assets/audio/sfx/`, same drop-in rule as Phase 1:
@@ -69,12 +63,9 @@ Status key: **[placeholder]** = something in the game stands in for it now.
 - [upcoming] Footstep sounds on cobblestone and wood.
 
 ## Phase 2b: The Lamplighter boss, Anchor 1, Dawnbreak
-- [placeholder] Boss arena lanterns: four big lanterns on stone pedestals, low-poly 3D. (Now: `scenes/props/boss_lantern.tscn`, boxes.)
-- [placeholder] The Dusk Lantern: a huge ornate lantern on a wide stone base (about 5 m tall), low-poly 3D. The glass part should be a separate piece so it can glow. (Now: `scenes/props/dusk_lantern.tscn`, cylinder + cage + sphere.)
 - [placeholder] Ember wisp: a small fireball or glowing ember, particles or a textured sphere. (Now: orange sphere, `scenes/bosses/ember_wisp.tscn`.)
 - [placeholder] Anchor 1, a twin-bell alarm clock, low-poly 3D. (Now: gold cylinders, `scenes/props/alarm_clock.tscn`.)
 - [placeholder] Candle in a brass holder, low-poly 3D (the "flame burns down" dream error). (Now: `scenes/props/downward_flame.tscn`.)
-- [placeholder] Stone owl statue, low-poly 3D, with the eyes as separate pieces (they open through the lens). (Now: `scenes/props/watching_statue.tscn`.)
 - [placeholder] Clock-face floor texture for the tower top (big numbers around the edge). (Now: grid material + Label3D numbers + box hands in `area_1_boss.tscn`.)
 - [placeholder] Sound effects (.ogg) in `assets/audio/sfx/`, same drop-in rule:
   - `dawnbreak.ogg`: a bright rising chime / light burst

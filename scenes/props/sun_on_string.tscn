@@ -1,4 +1,4 @@
-[gd_scene load_steps=9 format=3]
+[gd_scene format=3]
 
 [ext_resource type="Script" path="res://scenes/props/sun_on_string.gd" id="1_sun"]
 [ext_resource type="Script" path="res://scripts/systems/dream_error.gd" id="2_error"]
@@ -13,6 +13,17 @@ height = 8.0
 [sub_resource type="StandardMaterial3D" id="Mat_sun"]
 shading_mode = 0
 albedo_color = Color(1, 0.62, 0.35, 1)
+disable_fog = true
+
+[sub_resource type="TorusMesh" id="Eyelet"]
+inner_radius = 0.49
+outer_radius = 0.80
+rings = 24
+ring_segments = 8
+
+[sub_resource type="StandardMaterial3D" id="Mat_eyelet"]
+shading_mode = 0
+albedo_color = Color(0.50, 0.22, 0.11, 1)
 disable_fog = true
 
 [sub_resource type="CylinderMesh" id="Mesh_rope"]
@@ -45,6 +56,14 @@ shape = SubResource("Shape_sun")
 cast_shadow = 0
 mesh = SubResource("Mesh_sun")
 surface_material_override/0 = SubResource("Mat_sun")
+
+; A loop of dark brass interrupts the round silhouette, even with the lens lowered.
+[node name="SuspensionEye" type="MeshInstance3D" parent="."]
+position = Vector3(0, 4.20, 0)
+rotation = Vector3(0, 0, 1.5708)
+mesh = SubResource("Eyelet")
+surface_material_override/0 = SubResource("Mat_eyelet")
+cast_shadow = 0
 
 [node name="Rope" type="MeshInstance3D" parent="."]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 43.5, 0)

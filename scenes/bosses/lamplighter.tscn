@@ -1,13 +1,13 @@
-[gd_scene load_steps=18 format=3]
+[gd_scene format=3]
 
 [ext_resource type="Script" path="res://scenes/bosses/lamplighter.gd" id="1_lamp"]
 [ext_resource type="Script" path="res://scripts/systems/bend_freeze.gd" id="2_freeze"]
 
-[sub_resource type="CylinderMesh" id="Mesh_coat"]
-top_radius = 0.28
-bottom_radius = 0.55
-height = 2.4
-radial_segments = 8
+[ext_resource type="PackedScene" path="res://assets/town/lamplighter_coat.glb" id="coat"]
+
+[ext_resource type="PackedScene" path="res://assets/town/lamplighter_sleeve.glb" id="sleeve"]
+
+[ext_resource type="PackedScene" path="res://assets/town/lantern_housing.glb" id="housing"]
 
 [sub_resource type="StandardMaterial3D" id="Mat_coat"]
 albedo_color = Color(0.12, 0.09, 0.12, 1)
@@ -15,13 +15,6 @@ roughness = 1.0
 
 [sub_resource type="BoxMesh" id="Mesh_limb"]
 size = Vector3(0.1, 1.5, 0.1)
-
-[sub_resource type="BoxMesh" id="Mesh_cage"]
-size = Vector3(0.6, 0.75, 0.6)
-
-[sub_resource type="StandardMaterial3D" id="Mat_iron"]
-albedo_color = Color(0.2, 0.17, 0.15, 1)
-metallic = 0.7
 
 [sub_resource type="SphereMesh" id="Mesh_glass"]
 radius = 0.24
@@ -64,32 +57,24 @@ size = Vector3(0.03, 0.5, 0.02)
 shading_mode = 0
 albedo_color = Color(0.1, 0.02, 0, 1)
 
-; PLACEHOLDER Lamplighter (about 3.4 m tall). Faces -Z. Origin at his feet.
+; Lamplighter (about 3.4 m tall). Faces -Z. Origin at his feet.
 ; Hitbox: layer 3 ("enemy" = 4), so the aim ray (Freeze) and nothing else hits it;
 ; the player walks through him, like through Drowsers.
 [node name="Lamplighter" type="Node3D"]
 script = ExtResource("1_lamp")
 
-[node name="Coat" type="MeshInstance3D" parent="."]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.2, 0)
-mesh = SubResource("Mesh_coat")
-surface_material_override/0 = SubResource("Mat_coat")
+[node name="Coat" parent="." instance=ExtResource("coat")]
 
 [node name="ArmLeft" type="Node3D" parent="."]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.4, 2.3, 0)
 
-[node name="Mesh" type="MeshInstance3D" parent="ArmLeft"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.75, 0)
-mesh = SubResource("Mesh_limb")
-surface_material_override/0 = SubResource("Mat_coat")
+[node name="Mesh" parent="ArmLeft" instance=ExtResource("sleeve")]
+scale = Vector3(-1, 1, 1)
 
 [node name="ArmRight" type="Node3D" parent="."]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.4, 2.3, 0)
 
-[node name="Mesh" type="MeshInstance3D" parent="ArmRight"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.75, 0)
-mesh = SubResource("Mesh_limb")
-surface_material_override/0 = SubResource("Mat_coat")
+[node name="Mesh" parent="ArmRight" instance=ExtResource("sleeve")]
 
 [node name="Neck" type="MeshInstance3D" parent="."]
 transform = Transform3D(1, 0, 0, 0, 0.3, 0, 0, 0, 1, 0, 2.55, 0)
@@ -99,10 +84,8 @@ surface_material_override/0 = SubResource("Mat_coat")
 [node name="Head" type="Node3D" parent="."]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3.05, 0)
 
-[node name="Cage" type="MeshInstance3D" parent="Head"]
-mesh = SubResource("Mesh_cage")
-surface_material_override/0 = SubResource("Mat_iron")
-transparency = 0.6
+[node name="Cage" parent="Head" instance=ExtResource("housing")]
+scale = Vector3(0.90, 0.80, 0.90)
 
 [node name="Glass" type="MeshInstance3D" parent="Head"]
 cast_shadow = 0

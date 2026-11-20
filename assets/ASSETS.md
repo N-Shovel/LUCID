@@ -11,3 +11,14 @@ screen is generated from this table.
 | town/old_woman.glb | Old Woman with wool shawl and cane | LUCID project | Original Blender model | Project-owned, all rights reserved |
 | town/child.glb | Child with wool cap and scarf | LUCID project | Original Blender model | Project-owned, all rights reserved |
 | town/dusk_clouds.png | Seamless transparent dusk cloud layer | LUCID project | Original procedural artwork | Project-owned, all rights reserved |
+| town/square_bench.glb | Park bench with slatted seat and cast iron feet | LUCID project | Original Blender model | Project-owned, all rights reserved |
+| town/shipping_crate.glb | Braced timber shipping crate | LUCID project | Original Blender model | Project-owned, all rights reserved |
+| town/watching_cat_body.glb | Bronze cat and stone plinth | LUCID project | Original Blender model | Project-owned, all rights reserved |
+| town/watching_cat_head.glb | Turning cat head | LUCID project | Original Blender model | Project-owned, all rights reserved |
+| town/drowser_quilt.glb | Patchwork Drowser and tasselled hood | LUCID project | Original Blender model | Project-owned, all rights reserved |
+| town/lamplighter_coat.glb | Lamplighter boots, mantle and split coat | LUCID project | Original Blender model | Project-owned, all rights reserved |
+| town/lamplighter_sleeve.glb | Articulated sleeve and gauntlet | LUCID project | Original Blender model | Project-owned, all rights reserved |
+| town/lantern_housing.glb | Eight-pane lantern housing and copper cap | LUCID project | Original Blender model | Project-owned, all rights reserved |
+| town/dusk_crucible.glb | Bronze-banded lantern plinth | LUCID project | Original Blender model | Project-owned, all rights reserved |
+| town/dusk_crown.glb | Helical Dusk Lantern cage | LUCID project | Original Blender model | Project-owned, all rights reserved |
+| town/ember_heart.glb | Faceted heart-shaped dusk crystal | LUCID project | Original Blender model | Project-owned, all rights reserved |

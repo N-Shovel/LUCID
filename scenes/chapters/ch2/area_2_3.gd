@@ -17,7 +17,7 @@ extends Node3D
 ## Optional: a lens-only dream error (the report card by the bottom landing).
 
 ## How far you can drop before it counts as falling asleep. Falling off flight 1
-## only drops you to the floor (walk back to the bottom); flight 2 is over a pit.
+## and flight 2 leads into the same recovery pit.
 const MAX_FALL := 4.5
 ## Mote points out the C's after this many wrong steps.
 const HINT_AFTER_MISTAKES := 2
@@ -44,7 +44,7 @@ func _ready() -> void:
 	player.respawned.connect(_on_player_respawned)
 	var start := GameState.debug_boss_start
 	GameState.debug_boss_start = 0
-	GameState.set_objective("Climb the stairs")
+	GameState.set_objective("Follow a C on every row. The C steps hold.")
 	await get_tree().physics_frame
 	if start == 1:
 		# Debug: start on the halfway landing, with the Echoes on their way.
@@ -55,6 +55,21 @@ func _ready() -> void:
 		return
 	await Cutscene.wait(self, 1.0)
 	DialogueManager.start("ch2_stairwell_enter", false)
+
+
+func _physics_process(_delta: float) -> void:
+	# A crumbled or raised tile can leave Ren below a flight without a long fall.
+	# Use the original stair slope so moving tiles cannot drag the boundary upward.
+	var z := player.position.z
+	var height := 0.0
+	if z < -0.8 and z > -12.0:
+		height = -z * (0.55 / 1.4)
+	elif z < -16.0 and z > -27.5:
+		height = 4.95 + (-z - 15.4) * (0.55 / 1.4)
+	else:
+		return
+	if player.position.y < height - 1.25:
+		player.fall_asleep()
 
 
 func _on_wrong_step(kind: String) -> void:
@@ -75,7 +90,7 @@ func _start_swarm() -> void:
 	GameState.set_flag("2-3:swarm")
 	# The landing is the checkpoint for flight 2 (wherever on it Ren stands).
 	GameState.set_checkpoint(landing_checkpoint.global_position, landing_checkpoint.global_rotation.y)
-	GameState.set_objective("Keep climbing. Turn around to freeze the Echoes")
+	GameState.set_objective("Keep to the C steps. Look back to freeze the Echoes")
 	for echo in echoes:
 		echo.set_active(true)
 	DialogueManager.start("ch2_swarm", false)

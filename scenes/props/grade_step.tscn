@@ -39,6 +39,15 @@ text = "C"
 font_size = 110
 outline_size = 0
 
+[node name="TopLetter" type="Label3D" parent="."]
+position = Vector3(0, 0.009, 0)
+rotation = Vector3(-1.5708, 0, 0)
+pixel_size = 0.005
+modulate = Color(0.40, 0.11, 0.14, 1)
+text = "C"
+font_size = 100
+outline_size = 0
+
 [node name="TopSensor" type="Area3D" parent="."]
 collision_layer = 64
 collision_mask = 2

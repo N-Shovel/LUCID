@@ -1,6 +1,15 @@
-[gd_scene load_steps=6 format=3]
+[gd_scene format=3]
 
 [ext_resource type="Script" path="res://scenes/props/area_exit.gd" id="1_exit"]
+
+[ext_resource type="Shader" path="res://scenes/props/materials/dream_portal.gdshader" id="portal"]
+
+[sub_resource type="ShaderMaterial" id="Veil"]
+shader = ExtResource("portal")
+
+[sub_resource type="QuadMesh" id="Aperture"]
+size = Vector2(3.03, 3.28)
+material = SubResource("Veil")
 
 [sub_resource type="BoxShape3D" id="Shape_exit"]
 size = Vector3(3, 3, 1)
@@ -17,7 +26,7 @@ emission_enabled = true
 emission = Color(1, 0.75, 0.4, 1)
 emission_energy_multiplier = 1.5
 
-; PLACEHOLDER exit archway. Trigger layer 7 (64), watches the player (2).
+; Dream portal. Trigger layer 7 (64), watches the player (2).
 ; Walk through it along -Z or +Z.
 [node name="AreaExit" type="Area3D"]
 collision_layer = 64
@@ -43,6 +52,11 @@ surface_material_override/0 = SubResource("Mat_glow")
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3.4, 0)
 mesh = SubResource("Mesh_beam")
 surface_material_override/0 = SubResource("Mat_glow")
+
+[node name="Veil" type="MeshInstance3D" parent="."]
+position = Vector3(0, 1.64, 0)
+cast_shadow = 0
+mesh = SubResource("Aperture")
 
 [node name="Light" type="OmniLight3D" parent="."]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.5, 0)

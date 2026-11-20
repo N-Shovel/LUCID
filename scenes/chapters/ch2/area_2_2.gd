@@ -5,7 +5,7 @@ extends Node3D
 ## Story flow:
 ##   1. Ren steps in and the door slams shut behind them. Twenty students sit
 ##      perfectly still. They have no faces. (A short cutscene while they're
-##      still asleep, so it's safe.) Then the Echoes wake up.
+##      still asleep, so it's safe.) Entering the aisles wakes the class.
 ##   2. Get the key from the teacher's desk at the front. Tools:
 ##      - Keep your eyes on them; walk backward; turn quickly.
 ##      - Dawnbreak (Q) stuns every Echo in view for a few seconds: the mad dash.
@@ -45,6 +45,7 @@ var _said: Dictionary = {}
 
 
 func _ready() -> void:
+	set_physics_process(false)
 	NavBaker.bake(navigation)
 	key.taken.connect(_on_key_taken)
 	chalkboard.finished.connect(func(): DialogueManager.start("ch2_chalkboard", false))
@@ -57,9 +58,9 @@ func _ready() -> void:
 	GameState.debug_boss_start = 0
 	await get_tree().physics_frame
 	if start == 1:
-		# Debug: key already in hand, Echoes awake.
-		GameState.set_flag("2-2:intro")
+		# Debug: key already in hand at the same safe entrance.
 		key.queue_free()
+		_slam_door()
 		_after_intro()
 		_on_key_taken()
 	elif GameState.has_flag("2-2:intro") or GameState.debug_skip_cutscenes:
@@ -113,15 +114,31 @@ func _slam_door() -> void:
 func _after_intro() -> void:
 	GameState.set_flag("2-2:intro")
 	if not has_key:
-		GameState.set_objective("Get the key from the teacher's desk")
 		key_hint.active = true
-	_wake_echoes()
+	_prepare_entry()
 
 
-func _wake_echoes() -> void:
+func _prepare_entry() -> void:
+	if not has_key:
+		GameState.set_objective("Cross the yellow line when ready. Get the key from the teacher's desk")
+	# A key held through the previous doorway or the fade mustn't walk Ren
+	# over the line. A fresh movement press works immediately.
+	for action in ["move_forward", "move_back", "move_left", "move_right"]:
+		Input.action_release(action)
+	set_physics_process(true)
+
+
+func _physics_process(_delta: float) -> void:
+	if not player.can_act():
+		return
+	if player.position.z >= $EntryLine.position.z:
+		return
+	set_physics_process(false)
 	echoes_awake = true
 	for echo in echoes:
 		echo.set_active(true)
+	if not has_key:
+		GameState.set_objective("Get the key from the teacher's desk")
 
 
 func _on_first_echo_moved() -> void:
@@ -162,8 +179,11 @@ func _on_exit_door_tried(_door: Node3D) -> void:
 ## Falling asleep: back at the entrance, and the class is seated again.
 ## (The key stays in Ren's pocket.)
 func _on_player_respawned() -> void:
+	echoes_awake = false
 	for echo in echoes:
+		echo.set_active(false)
 		echo.reset()
+	_prepare_entry()
 
 
 func _say_once(key_name: String, conversation: String) -> void:

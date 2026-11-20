@@ -245,15 +245,17 @@ omni_range = 5
 [node name="GearA" parent="Gears" instance=ExtResource("3_gear_lift")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -5, 0, 1.5)
 
-; Backward: faces north, boarded from the L1 north walkway. Bend it, then ride up to L2.
+; Backward winds the axle down. Even the highest tooth is below L2 until reversed.
 [node name="GearB" parent="Gears" instance=ExtResource("3_gear_lift")]
-transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 2, 3.5, -7.5)
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 2, 0.7, -7.5)
+rise_on_reverse = 2.8
 backward = true
 grinder = true
 
 ; Backward: faces east, boarded from L3. Bend it, then ride up to L4.
 [node name="GearC" parent="Gears" instance=ExtResource("3_gear_lift")]
-transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 6.5, 8.55, 7.9)
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 6.5, 5.75, 7.9)
+rise_on_reverse = 2.8
 radius = 3
 backward = true
 grinder = true

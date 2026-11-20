@@ -1,5 +1,5 @@
 extends StaticBody3D
-## A lens-only dream error for the Lamplighter's arena: a stone owl on the parapet.
+## A lens-only dream error for the Lamplighter's arena: a bronze cat on the parapet.
 ## To the naked eye it's a sleeping statue with its eyes shut. Through the Dream
 ## Lens its eyes are open, glowing, and its head turns to follow you.
 ## Noticed: back to a sleeping statue, for good.
@@ -30,7 +30,7 @@ func _process(delta: float) -> void:
 	var player := get_tree().get_first_node_in_group("player") as Node3D
 	if player == null:
 		return
-	# Turn the head toward the player (only around Y, like an owl).
+	# Turn the head toward the player (only around Y, on its neck pivot).
 	var to_player := head.global_position.direction_to(player.global_position)
 	var local := global_basis.inverse() * to_player
 	var target := atan2(-local.x, -local.z)

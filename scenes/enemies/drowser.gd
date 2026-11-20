@@ -7,7 +7,7 @@ extends CharacterBody3D
 ## - Pulse knocks it back; Bend (its BendFreeze child) freezes it; Dawnbreak
 ##   stuns it (it glows gold and stops, like frozen).
 ## - Only chases while you're near its home, then drifts back.
-## PLACEHOLDER look: a purple drape with two sleepy eyes.
+## The sleepy eyes follow the state of the quilted body and nightcap.
 
 @export var move_speed := 1.7
 ## Starts chasing when the player is this close...
@@ -40,7 +40,7 @@ var _material := StandardMaterial3D.new()
 
 @onready var agent: NavigationAgent3D = $NavigationAgent3D
 @onready var body_mesh: Node3D = $Body
-@onready var drape: MeshInstance3D = $Body/Drape
+@onready var quilt_parts := $Body.find_children("*", "MeshInstance3D", true, false)
 
 
 func _ready() -> void:
@@ -50,8 +50,6 @@ func _ready() -> void:
 	_home = global_position
 	_material.albedo_color = NORMAL_COLOR
 	_material.roughness = 1.0
-	drape.material_override = _material
-	$Body/Drape/Hood.material_override = _material
 
 
 ## Called by Pulse.
@@ -109,10 +107,15 @@ func _physics_process(delta: float) -> void:
 func _update_state(player: Node3D, delta: float) -> void:
 	if _frozen_left > 0.0:
 		_frozen_left -= delta
+		if state != State.FROZEN:
+			for part: MeshInstance3D in quilt_parts:
+				part.material_override = _material
 		state = State.FROZEN
 		_material.albedo_color = STUNNED_COLOR if _stunned else FROZEN_COLOR
 		return
-	_material.albedo_color = NORMAL_COLOR
+	if state == State.FROZEN:
+		for part: MeshInstance3D in quilt_parts:
+			part.material_override = null
 	var chase := false
 	if player and not player.is_movement_locked():
 		var near_me := global_position.distance_to(player.global_position) < notice_range
