@@ -52,6 +52,8 @@ func _ready() -> void:
 	$Room.visible = dark_room
 	if Engine.is_editor_hint():
 		return
+	if not next_area.is_empty():
+		GameState.preload_area(next_area)  # load it in the background
 	if not dark_room:
 		$Room.process_mode = Node.PROCESS_MODE_DISABLED
 		for body in $Room.find_children("*", "StaticBody3D"):

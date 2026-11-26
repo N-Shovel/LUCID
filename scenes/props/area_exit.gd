@@ -12,6 +12,8 @@ func _ready() -> void:
 	var area := GameState.get_area(next_area)
 	$Label3D.text = "To %s" % area.get("name", next_area)
 	body_entered.connect(_on_body_entered)
+	# Load the next area in the background while the player plays this one.
+	GameState.preload_area(next_area)
 
 
 func _on_body_entered(body: Node3D) -> void:
@@ -19,5 +21,5 @@ func _on_body_entered(body: Node3D) -> void:
 		return
 	_leaving = true
 	body.set_cutscene_mode(true)
-	await body.hud.fade_to(1.0, 0.6).finished
+	await body.hud.fade_to(1.0, 0.4).finished
 	GameState.go_to_area(next_area)

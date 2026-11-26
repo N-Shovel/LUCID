@@ -52,8 +52,8 @@ agent_max_climb = 0.25
 ; Layout (meters, -Z is north). Walk north the whole way:
 ;   z 0 to -44     LANTERN STREET, 10 m wide. Floating lanterns down the middle; dark
 ;                  alcoves between the houses hide three Drowsers. Three dream errors:
-;                  a mailbox shadow that points at its lamp (lens-only: looks normal
-;                  without the Dream Lens), stairs hanging off a wall, a scrambling sign.
+;                  a mailbox shadow that points at its lamp, stairs hanging off a
+;                  wall, and a scrambling sign.
 ;   z -44 to -64   PLAZA. On the rooftops across it (8 m up) the Lamplighter lights
 ;                  lanterns. Walking into the plaza triggers the sighting cutscene.
 ;   z -64 to -105  DARK ALLEY, 8 m wide, between the two tall houses. Four lantern posts
@@ -392,12 +392,14 @@ text = "MORNING COMES AT SIX,\nIF YOU LET IT."
 font_size = 72
 outline_size = 10
 
-; Fragment #2: the broken alarm clock, in the dead-end nook.
+; Fragment #2: a shard carrying the memory of the broken alarm in the nook.
 [node name="MemoryFragment2" parent="." instance=ExtResource("12_memory_fra")]
 transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 6.8, 0, -90)
 fragment_id = 2
-pickup_model = ExtResource("alarm_fragment")
 pickup_conversation = "ch1_fragment2_voice"
+
+[node name="BrokenAlarm" parent="." instance=ExtResource("alarm_fragment")]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 7.2, 0.28, -90.6)
 
 [node name="CheckpointStreetEnd" parent="." instance=ExtResource("13_checkpoint")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -42)
@@ -427,7 +429,7 @@ script = ExtResource("16_hint_marke")
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -6)
 size = Vector3(10, 3, 2)
 
-; Near the mailbox: Mote hints at the first lens-only dream error.
+; Near the mailbox: Mote hints at the shadow dream error.
 [node name="LensHint" parent="Triggers" instance=ExtResource("15_story_trig")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -16)
 size = Vector3(10, 3, 4)
@@ -444,3 +446,7 @@ ambient_conversation = "ch1_graffiti"
 
 [node name="Player" parent="." instance=ExtResource("3_player")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 3)
+
+[editable path="WrongShadow"]
+[editable path="UpsideDownStairs"]
+[editable path="ScrambleSign"]

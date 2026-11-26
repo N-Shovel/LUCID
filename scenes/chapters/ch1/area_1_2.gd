@@ -5,7 +5,7 @@ extends Node3D
 ## Story flow:
 ##   1. Lantern Street: floating lanterns light the way; Drowsers lurk in the dark
 ##      alcoves between them. Mote explains Drowsers, Pulse and freezing. The
-##      first lens-only dream error (the mailbox's shadow) is here.
+##      mailbox's shadow points toward the lantern until noticed.
 ##   2. The plaza: far off on a rooftop, the Lamplighter is lighting lanterns.
 ##      Walking closer triggers the cutscene where he blows them all out.
 ##   3. The dark alley: only the lantern posts in the side nooks still burn.

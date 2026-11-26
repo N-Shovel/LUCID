@@ -363,3 +363,9 @@ size = Vector3(3, 2, 6)
 ; On the bench, facing east.
 [node name="Player" parent="." instance=ExtResource("3_player")]
 transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, -10, 0, 8)
+
+[editable path="ClockTower/Clock13"]
+[editable path="UpwardFountain"]
+[editable path="ScrambleSign"]
+[editable path="CrateStairs"]
+[editable path="CrateStairs/Targets"]

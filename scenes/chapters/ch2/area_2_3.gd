@@ -14,7 +14,7 @@ extends Node3D
 ## Falling more than a few meters = falling asleep (back to the last checkpoint;
 ## the stairs and the Echoes reset). This is a platforming and chase area, so
 ## every Mote line here is ambient (the safety rule in cutscene.gd).
-## Optional: a lens-only dream error (the report card by the bottom landing).
+## Optional: a dream error (the report card by the bottom landing).
 
 ## How far you can drop before it counts as falling asleep. Falling off flight 1
 ## and flight 2 leads into the same recovery pit.

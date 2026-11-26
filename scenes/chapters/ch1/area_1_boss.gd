@@ -45,6 +45,8 @@ func _ready() -> void:
 	world_environment.environment = world_environment.environment.duplicate(true)
 	NavBaker.bake(navigation)
 	player.max_fall_height = MAX_FALL
+	player.lens.raised_changed.connect(lamplighter.set_lens_raised)
+	player.lens.raised_changed.connect(dusk_lantern.set_lens_raised)
 	alarm_clock.taken.connect(_on_alarm_clock_taken)
 	GameState.set_objective("")
 	var start := GameState.debug_boss_start
@@ -95,7 +97,7 @@ func _run_fight(from_phase: int) -> void:
 	await _closing()
 
 
-## Not much Lucidity a little while into phase 1? Point at the lens-only errors.
+## Not much Lucidity a little while into phase 1? Point out the dream errors.
 func _lens_hint_later() -> void:
 	await Cutscene.wait(self, 10.0)
 	if fight.phase == 1 and fight.is_active() and player.lucidity.value < 30.0:
@@ -247,6 +249,7 @@ func _last_light(seconds: float) -> void:
 ## The closing: morning. The sun rises, and the light turns gold.
 func _apply_morning(seconds: float) -> void:
 	_set_sun_prop_shown(true)
+	sun_prop.restore_normal()
 	var duration := maxf(seconds, 0.001)
 	var rise := create_tween().set_parallel().set_trans(Tween.TRANS_SINE)
 	rise.tween_property(sun_prop, "position", sun_prop.position + Vector3(8, 24, 0), duration)
@@ -283,7 +286,7 @@ func _light_the_sky(look: Dictionary, seconds: float) -> void:
 	await tween.finished
 
 
-## The sun disc (and its lens-only dream error) disappears with the sky in phase 2.
+## The sun disc and its rope disappear with the sky in phase 2.
 func _set_sun_prop_shown(shown: bool) -> void:
 	sun_prop.visible = shown
 	sun_prop.collision_layer = 128 if shown else 0

@@ -7,22 +7,26 @@
 [ext_resource type="PackedScene" path="res://assets/town/dusk_crown.glb" id="cage"]
 
 [ext_resource type="PackedScene" path="res://assets/town/ember_heart.glb" id="heart"]
+[ext_resource type="Shader" path="res://scenes/props/materials/dusk_fracture.gdshader" id="fracture"]
 
 [sub_resource type="CylinderShape3D" id="Shape_base"]
 height = 1.6
 radius = 1.6
 
-[sub_resource type="BoxMesh" id="Mesh_crack"]
-size = Vector3(0.08, 0.9, 0.04)
+[sub_resource type="ShaderMaterial" id="Mat_base_fracture"]
+shader = ExtResource("fracture")
 
-[sub_resource type="StandardMaterial3D" id="Mat_crack"]
-shading_mode = 0
-albedo_color = Color(1, 0.75, 0.4, 1)
+[sub_resource type="ShaderMaterial" id="Mat_heart_fracture"]
+shader = ExtResource("fracture")
+shader_parameter/edge_color = Color(1, 0.46, 0.83, 1)
+shader_parameter/projection = Vector3(4, 0.59, 0.55)
 
 ; Dusk Lantern (about 5 m tall) for the middle of the boss arena.
 ; Solid base (layer 1). Golden cracks appear on the base as Pulse hits land.
 [node name="DuskLantern" type="StaticBody3D"]
 script = ExtResource("1_dusk")
+base_fracture = SubResource("Mat_base_fracture")
+heart_fracture = SubResource("Mat_heart_fracture")
 
 [node name="CollisionShape3D" type="CollisionShape3D" parent="."]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.8, 0)
@@ -30,39 +34,6 @@ shape = SubResource("Shape_base")
 
 [node name="Base" parent="." instance=ExtResource("base")]
 position = Vector3(0, 0.75, 0)
-
-[node name="Cracks" type="Node3D" parent="Base"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.75, 0)
-
-[node name="Crack1" type="MeshInstance3D" parent="Base/Cracks"]
-transform = Transform3D(0.939, 0.343, 0.000, -0.343, 0.939, 0.000, -0.000, -0.000, 1.000, 0.000, 0.75, 1.520)
-mesh = SubResource("Mesh_crack")
-surface_material_override/0 = SubResource("Mat_crack")
-
-[node name="Crack2" type="MeshInstance3D" parent="Base/Cracks"]
-transform = Transform3D(0.470, -0.171, 0.866, 0.343, 0.939, 0.000, -0.814, 0.297, 0.500, 1.316, 0.75, 0.760)
-mesh = SubResource("Mesh_crack")
-surface_material_override/0 = SubResource("Mat_crack")
-
-[node name="Crack3" type="MeshInstance3D" parent="Base/Cracks"]
-transform = Transform3D(-0.470, -0.171, 0.866, -0.343, 0.939, 0.000, -0.814, -0.297, -0.500, 1.316, 0.75, -0.760)
-mesh = SubResource("Mesh_crack")
-surface_material_override/0 = SubResource("Mat_crack")
-
-[node name="Crack4" type="MeshInstance3D" parent="Base/Cracks"]
-transform = Transform3D(-0.939, 0.343, 0.000, 0.343, 0.939, 0.000, -0.000, 0.000, -1.000, 0.000, 0.75, -1.520)
-mesh = SubResource("Mesh_crack")
-surface_material_override/0 = SubResource("Mat_crack")
-
-[node name="Crack5" type="MeshInstance3D" parent="Base/Cracks"]
-transform = Transform3D(-0.470, -0.171, -0.866, -0.343, 0.939, 0.000, 0.814, 0.297, -0.500, -1.316, 0.75, -0.760)
-mesh = SubResource("Mesh_crack")
-surface_material_override/0 = SubResource("Mat_crack")
-
-[node name="Crack6" type="MeshInstance3D" parent="Base/Cracks"]
-transform = Transform3D(0.470, -0.171, -0.866, 0.343, 0.939, 0.000, 0.814, -0.297, 0.500, -1.316, 0.75, 0.760)
-mesh = SubResource("Mesh_crack")
-surface_material_override/0 = SubResource("Mat_crack")
 
 [node name="Cage" parent="." instance=ExtResource("cage")]
 position = Vector3(0, 3.2, 0)

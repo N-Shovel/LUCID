@@ -24,3 +24,4 @@ func _ready() -> void:
 
 	# Lets the menu be driven with arrow keys + Enter as well as the mouse.
 	new_game_button.grab_focus()
+	GameState.preload_area("1-1")

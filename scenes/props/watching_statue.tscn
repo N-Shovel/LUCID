@@ -45,6 +45,7 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.05, 0)
 
 ; Closed eyes: two dark lines. Open eyes: two glowing yellow balls.
 [node name="Lids" type="Node3D" parent="Head"]
+visible = false
 
 [node name="LidLeft" type="MeshInstance3D" parent="Head/Lids"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.106, 0.069, -0.203)
@@ -55,7 +56,6 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.106, 0.069, -0.203)
 mesh = SubResource("Mesh_lid")
 
 [node name="Eyes" type="Node3D" parent="Head"]
-visible = false
 
 [node name="EyeLeft" type="MeshInstance3D" parent="Head/Eyes"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.106, 0.069, -0.203)
@@ -70,11 +70,10 @@ surface_material_override/0 = SubResource("Mat_eye")
 [node name="Label3D" type="Label3D" parent="." groups=["debug_label"]]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.7, 0)
 billboard = 1
-text = "Cat statue (through the lens: eyes open, watching)"
+text = "Cat statue (tracks Ren)"
 font_size = 28
 outline_size = 8
 
 [node name="DreamError" type="Node" parent="."]
 script = ExtResource("2_error")
 lucidity_reward = 30.0
-lens_only = true

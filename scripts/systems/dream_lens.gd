@@ -5,7 +5,6 @@ extends Node
 ## While it's up:
 ## - the view zooms in a little and a lens frame covers the edges (HUD),
 ## - dream errors can be noticed (ONLY while it's up; see aim_ray.gd),
-## - lens-only errors show what's wrong with them (group "lens_reveal"),
 ## - you move at half speed, can't sprint and can't Pulse (Bend still works),
 ## - Mote hides.
 ## Because it really changes the camera's FOV, anything that checks what's on
@@ -42,7 +41,6 @@ func _process(delta: float) -> void:
 	if amount != old:
 		# Only touch the FOV while the lens moves, so Pulse's FOV kick still works.
 		camera.fov = lerpf(_base_fov, zoom_fov, _smooth(amount))
-		get_tree().call_group("lens_reveal", "set_lens_amount", amount)
 		if old == 0.0:
 			AudioManager.play_sound("lens")
 	var raised := is_raised()

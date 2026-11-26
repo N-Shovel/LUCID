@@ -86,7 +86,7 @@ agent_max_climb = 0.25
 ;                 19 Echoes sit at them, the 20th stands by the chalkboard. The desk
 ;                 at x -1.5, z -10 is empty: Memory Fragment #4 (the phone) is on it.
 ;   Front         teacher's desk (z -18.5) with the key; the chalkboard on the
-;                 front wall; a lens-only calendar on the east wall.
+;                 front wall; an all-TEST calendar on the east wall.
 ;   DeskPile      spare desks piled along the back wall. Bent (hold E), they fly
 ;                 into a wall at x -6 from the back wall to z -17.2: a safe corridor
 ;                 down the west side (the optional stealth route).
@@ -481,3 +481,5 @@ script = ExtResource("13_hint")
 
 [node name="Player" parent="." instance=ExtResource("2_player")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -7, 0, 0.6)
+
+[editable path="WallCalendar"]

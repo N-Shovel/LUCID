@@ -10,9 +10,13 @@ signal pulsed
 
 const GLOW_COLOR := Color(0.85, 0.4, 0.7)
 
+@export var base_fracture: ShaderMaterial
+@export var heart_fracture: ShaderMaterial
+
 @onready var globe: Node3D = $Globe
 @onready var light: OmniLight3D = $Light
-@onready var cracks: Node3D = $Base/Cracks
+@onready var _base_mesh: MeshInstance3D = $Base.find_children("*", "MeshInstance3D", true, false)[0]
+@onready var _heart_mesh: MeshInstance3D = $Globe.find_children("*", "MeshInstance3D", true, false)[0]
 
 var shattered := false
 
@@ -23,14 +27,15 @@ var _beat := 0.0
 
 func _ready() -> void:
 	add_to_group("pulse_target")
-	var crystal := globe.find_children("*", "MeshInstance3D", true, false)[0] as MeshInstance3D
 	_globe_material.emission_enabled = true
 	_globe_material.emission = GLOW_COLOR
 	_globe_material.metallic = 0.33
 	_globe_material.roughness = 0.29
-	crystal.material_override = _globe_material
+	_heart_mesh.material_override = _globe_material
+	_base_mesh.material_overlay = base_fracture
+	_heart_mesh.material_overlay = heart_fracture
 	set_progress(0.0)
-	set_cracks(0)
+	set_fracture(0.0)
 
 
 func _process(delta: float) -> void:
@@ -60,10 +65,15 @@ func set_progress(ratio: float) -> void:
 	light.omni_range = 4.0 + 16.0 * ratio
 
 
-## Show the first `count` crack marks on the base.
-func set_cracks(count: int) -> void:
-	for i in cracks.get_child_count():
-		cracks.get_child(i).visible = i < count
+## Each successful Pulse widens the fractures and extends their branches.
+func set_fracture(amount: float) -> void:
+	_base_mesh.set_instance_shader_parameter("fracture", amount)
+	_heart_mesh.set_instance_shader_parameter("fracture", amount)
+
+
+func set_lens_raised(raised: bool) -> void:
+	_base_mesh.set_instance_shader_parameter("lens_raised", raised)
+	_heart_mesh.set_instance_shader_parameter("lens_raised", raised)
 
 
 ## Defeat: the cage and globe burst apart and the light goes out.
@@ -92,4 +102,4 @@ func reset() -> void:
 	$Base.scale = Vector3.ONE
 	$CollisionShape3D.disabled = false
 	set_progress(0.0)
-	set_cracks(0)
+	set_fracture(0.0)

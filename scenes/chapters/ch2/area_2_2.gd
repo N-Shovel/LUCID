@@ -15,7 +15,7 @@ extends Node3D
 ##      new answer appears. Once all four are up, Mote asks who "her" is.
 ##   4. With the key, unlock the side door by the entrance (-> 2-3).
 ## Optional: Memory Fragment #4 (the phone) on the one empty desk in the middle,
-## and a lens-only dream error (the calendar on the east wall).
+## and a dream error (the calendar on the east wall).
 ## Echoes are everywhere once awake, so every Mote line after the intro is
 ## ambient (the safety rule in cutscene.gd).
 

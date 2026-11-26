@@ -225,17 +225,19 @@ func _test_2_1_dream_errors() -> void:
 	await _aim(player, poster_point)
 	_check(poster.current_text() == "NO RUNNING\nIN THE HALLS", "and it stops changing when you look away")
 
-	# The trophy case only looks wrong through the lens.
+	# The case starts with the same winner on every trophy.
 	var trophies: Node3D = area.get_node("TrophyCase")
 	var plaque: Vector3 = trophies.get_node("Plaque").global_position
 	await _place(player, Vector3(-1.0, 0, -1.5), -90)
 	await _aim(player, plaque)
-	_check(not trophies.shows_wrong_text(), "without the lens the plaque reads normally")
-	await _look_through_lens(player, plaque, 5)
-	_check(trophies.shows_wrong_text(), "through the lens every name says MARA ALVAREZ")
+	await _frames(40)
+	_check(trophies.shows_wrong_text(), "with the lens down, every award says MARA ALVAREZ")
+	_check(not trophies.get_node("DreamError").is_noticed, "looking without the lens does not correct the case")
 	_check(trophies.get_node("LensInscriptions").visible, "the same name appears over all three cups")
+	await _look_through_lens(player, plaque, 5)
+	_check(trophies.shows_wrong_text(), "a brief look through the lens leaves the anomaly visible")
 	await _frames(45)
-	_check(trophies.get_node("DreamError").is_noticed, "the lens-only trophy case is noticed")
+	_check(trophies.get_node("DreamError").is_noticed, "the trophy case is noticed")
 	Input.action_release("lens")
 	await _frames(80)
 	_check(not trophies.shows_wrong_text(), "once noticed the names are normal again")
@@ -592,15 +594,15 @@ func _test_2_2_chalkboard_key_exit() -> void:
 	await _frames(5)
 	_check(4 in GameState.fragments_collected, "Memory Fragment #4 (the unsent text) collected")
 
-	# The lens-only calendar.
+	# The calendar starts with every day marked TEST.
 	var calendar: Node3D = area.get_node("WallCalendar")
 	await _place(player, Vector3(6.2, 0, -8), -90)
 	await _aim(player, calendar.global_position)
-	_check(not calendar.shows_wrong_text(), "the calendar looks normal")
+	_check(calendar.shows_wrong_text(), "without the lens every day says TEST")
 	await _look_through_lens(player, calendar.global_position, 5)
-	_check(calendar.shows_wrong_text(), "through the lens every day says TEST")
-	await _frames(45)
+	await _frames(55)
 	_check(calendar.get_node("DreamError").is_noticed, "and it can be noticed")
+	_check(not calendar.shows_wrong_text(), "the calendar returns to ordinary dates")
 	Input.action_release("lens")
 
 	# The exit is locked without the key.
@@ -757,19 +759,20 @@ func _test_2_3_wrong_grades() -> void:
 
 
 func _test_2_3_report_card() -> void:
-	print("\n[2-3] The lens-only report card")
+	print("\n[2-3] The report card")
 	var area := get_tree().current_scene
 	var player: CharacterBody3D = area.player
 	var card: Node3D = area.get_node("ReportCard")
 	await _place(player, Vector3(-2.5, 0, 2.5), 90)
 	await _aim(player, card.global_position)
-	_check(not card.shows_wrong_text(), "it reads C, B, C, C, A")
+	_check(card.shows_wrong_text(), "without the lens the report card shows all F's")
 	await _look_through_lens(player, card.global_position, 5)
-	_check(card.shows_wrong_text(), "through the lens: all F's")
-	await _frames(45)
+	await _frames(55)
 	_check(card.get_node("DreamError").is_noticed, "noticed")
+	_check(not card.shows_wrong_text(), "the report card shows the original grades through the lens")
 	Input.action_release("lens")
 	await _frames(30)
+	_check(not card.shows_wrong_text(), "the original grades stay when the lens is lowered")
 
 
 func _test_under_first_flight() -> void:

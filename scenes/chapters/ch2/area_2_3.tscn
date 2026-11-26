@@ -55,7 +55,7 @@ emission_energy_multiplier = 2.0
 
 ; Area 2-3: The Stairwell of Grades. Built from placeholders (see assets/NEEDED.md).
 ; Layout (meters, -Z is north; climb north). The stairwell is 10 m wide (x -5 to 5).
-;   Bottom landing  y 0, z +6 to -0.6. Ren starts here. Lens-only report card on the west wall.
+;   Bottom landing  y 0, z +6 to -0.6. Ren starts here. All-F report card on the west wall.
 ;   Flight 1        8 rows of 5 steps (lanes at x -4, -2, 0, 2, 4). Row r: top at
 ;                   y 0.55 r, center z -1.4 r. Falling off only drops you to the floor.
 ;   Landing         y 4.95, z -12 to -16. Checkpoint. Stepping onto it starts the Echo swarm.
@@ -610,3 +610,5 @@ script = ExtResource("9_hint")
 
 [node name="Player" parent="." instance=ExtResource("2_player")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 1.5)
+
+[editable path="ReportCard"]

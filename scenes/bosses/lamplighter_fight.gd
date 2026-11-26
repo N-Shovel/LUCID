@@ -141,7 +141,7 @@ func start_phase(new_phase: int) -> void:
 			lamplighter.set_cracked(true)
 			lamplighter.freeze_bend.enabled = true
 			dusk_progress = 0.0
-			dusk_lantern.set_cracks(base_cracks)
+			dusk_lantern.set_fracture(float(base_cracks) / BASE_HITS_NEEDED)
 			_wisp_timer = PHASE3_WISP_INTERVAL
 			GameState.set_objective("Stop him lighting the Dusk Lantern: knock him away, hit its base")
 			_return_to_lantern(_run_id)
@@ -400,7 +400,7 @@ func _on_dusk_lantern_pulsed() -> void:
 		_tip_once("ch1_boss_phase3_tip")
 		return
 	base_cracks += 1
-	dusk_lantern.set_cracks(base_cracks)
+	dusk_lantern.set_fracture(float(base_cracks) / BASE_HITS_NEEDED)
 	AudioManager.play_sound_at("crack", dusk_lantern.global_position + Vector3.UP, 4.0)
 	if base_cracks >= BASE_HITS_NEEDED:
 		_win(3)

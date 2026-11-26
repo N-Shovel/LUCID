@@ -5,14 +5,14 @@
 [ext_resource type="Script" path="res://scripts/systems/light_zone.gd" id="3_zone"]
 [ext_resource type="Script" path="res://scripts/systems/bend_snuff.gd" id="4_snuff"]
 
-[ext_resource type="PackedScene" path="res://assets/town/lantern_housing.glb" id="housing"]
+[ext_resource type="PackedScene" path="res://scenes/props/lantern_housing.tscn" id="housing"]
 
 [ext_resource type="PackedScene" path="res://assets/town/dusk_crucible.glb" id="column"]
 
 [sub_resource type="BoxShape3D" id="Shape_pedestal"]
 size = Vector3(1.4, 4.2, 1.4)
 
-[sub_resource type="SphereMesh" id="Mesh_glass"]
+[sub_resource type="SphereMesh" id="Mesh_glow"]
 radius = 0.43
 height = 1.03
 radial_segments = 12
@@ -41,10 +41,10 @@ scale = Vector3(0.44, 1.53, 0.44)
 position = Vector3(0, 2.97, 0)
 scale = Vector3(1.62, 1.37, 1.62)
 
-[node name="Glass" type="MeshInstance3D" parent="."]
+[node name="Glow" type="MeshInstance3D" parent="."]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3.0, 0)
 cast_shadow = 0
-mesh = SubResource("Mesh_glass")
+mesh = SubResource("Mesh_glow")
 surface_material_override/0 = SubResource("Mat_glow")
 
 [node name="Light" type="OmniLight3D" parent="."]
@@ -60,7 +60,7 @@ radius = 3.5
 [node name="LanternGlow" type="Node" parent="." node_paths=PackedStringArray("light", "glow_mesh", "zone")]
 script = ExtResource("2_glow")
 light = NodePath("../Light")
-glow_mesh = NodePath("../Glass")
+glow_mesh = NodePath("../Glow")
 zone = NodePath("../LightZone")
 
 ; Required Bend (see bendable.gd): if you can't afford it, it takes what you have.

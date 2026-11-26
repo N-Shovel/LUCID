@@ -44,6 +44,8 @@ func _ready() -> void:
 	for shot in SHOTS:
 		if GameState.current_area != shot[0]:
 			GameState.go_to_area(shot[0])
+			if LoadingScreen.is_busy():
+				await LoadingScreen.transition_finished
 			await _frames(10)
 		var player: Node = get_tree().get_first_node_in_group("player")
 		player.global_position = shot[2]

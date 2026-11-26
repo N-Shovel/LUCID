@@ -6,28 +6,19 @@ extends Node
 ## collider (e.g. a StaticBody3D) somewhere near it so the player's aim ray can hit it.
 ## The aim ray checks the hit collider and up to 3 of its parents for components.
 ##
-## Looking at it THROUGH THE DREAM LENS for `notice_time` seconds marks it noticed
-## and fills Lucidity. Without the lens it can't be noticed at all.
+## The anomaly is visible with the lens down. Looking at it through the raised
+## Dream Lens for `notice_time` seconds marks it noticed and fills Lucidity.
 ##
 ## Once noticed, the prop RETURNS TO NORMAL: the whole object flashes light green
 ## for about a second, and at the brightest moment of the flash the prop switches
 ## to its normal version. The prop decides what "normal" means by having a
 ## `restore_normal()` method (clock_face.gd goes back to 12 hours, scramble_sign.gd
 ## stops scrambling...). Props without one just flash.
-##
-## LENS-ONLY errors (lens_only = true) look normal to the naked eye. While the lens
-## is up they shimmer, and `lens_amount_changed` tells the prop how far the lens is
-## raised so it can show what's wrong (wrong_shadow.gd crossfades its shadow).
-## Once noticed they get lens_amount_changed(0.0) for good: the normal look.
 
 signal noticed
-## 0..1: how far the Dream Lens is raised (lens-only errors only). 0 = the normal
-## look; after the error has been noticed it stays at 0.
-signal lens_amount_changed(amount: float)
 ## The prop has switched to its normal version (during the green flash).
 signal restored
 
-const SHIMMER_SHADER := preload("res://scripts/systems/lens_shimmer.gdshader")
 const FLASH_COLOR := Color(0.62, 1.0, 0.6)
 ## Flash timing: quick rise, a short hold (the prop changes at the start of the
 ## hold), then a slower fade back to the normal colors. About 1.2 s in total.
@@ -37,8 +28,6 @@ const FLASH_FADE := 0.8
 
 @export var lucidity_reward := 34.0
 @export var notice_time := 0.6
-## Only visible through the Dream Lens (see the top of this file).
-@export var lens_only := false
 ## Must be at least this close to notice it (raise it for big, far-off errors like
 ## the clock tower, so casual glances across a room don't count).
 @export var max_range := 20.0
@@ -49,7 +38,6 @@ const FLASH_FADE := 0.8
 
 var is_noticed := false
 
-var _shimmer: ShaderMaterial
 ## One see-through green overlay laid over every mesh of the prop while it flashes.
 var _flash_material: StandardMaterial3D
 
@@ -58,28 +46,9 @@ func _ready() -> void:
 	add_to_group("dream_error")
 	if show_mote_hint:
 		add_to_group("mote_hint")
-	if lens_only:
-		add_to_group("lens_reveal")
-		_shimmer = ShaderMaterial.new()
-		_shimmer.shader = SHIMMER_SHADER
-		# Start in the normal-looking state (after the prop has set itself up).
-		lens_amount_changed.emit.call_deferred(0.0)
 
 
-## Called by the Dream Lens (group "lens_reveal") while it rises or lowers.
-func set_lens_amount(amount: float) -> void:
-	if is_noticed:
-		return
-	_shimmer.set_shader_parameter("amount", amount)
-	for geometry in _geometry(get_parent()):
-		# Don't replace another overlay (e.g. a Bend glow) with the shimmer.
-		if geometry.material_overlay == null or geometry.material_overlay == _shimmer:
-			geometry.material_overlay = _shimmer if amount > 0.0 else null
-	lens_amount_changed.emit(amount)
-
-
-## Every visible part of the prop (meshes, CSG, particles and text), except the
-## placeholder name labels (group "debug_label").
+## Meshes, CSG and particles take the overlay. Text is tinted separately.
 func _geometry(node: Node) -> Array[GeometryInstance3D]:
 	var found: Array[GeometryInstance3D] = []
 	for child in node.get_children():
@@ -101,16 +70,21 @@ func _labels(node: Node) -> Array[Label3D]:
 func notice() -> void:
 	if is_noticed:
 		return
-	if lens_only:
-		# Seen for what it is: stop shimmering and stop reacting to the lens.
-		set_lens_amount(0.0)
-		remove_from_group("lens_reveal")
 	is_noticed = true
 	remove_from_group("mote_hint")
 	noticed.emit()
 	if not mote_line.is_empty():
 		DialogueManager.start(mote_line, false)
 	_flash_and_restore()
+
+
+## Make it noticeable again (the prop has gone wrong again, e.g. the Examiner asks
+## its question once more). The prop itself shows its
+## wrong version again; this only resets the noticing.
+func reset() -> void:
+	is_noticed = false
+	if show_mote_hint:
+		add_to_group("mote_hint")
 
 
 ## The green flash. The prop switches to normal at the peak, when the flash hides
@@ -129,8 +103,6 @@ func _flash_and_restore() -> void:
 
 
 func _restore_normal() -> void:
-	if lens_only:
-		lens_amount_changed.emit(0.0)
 	var prop := get_parent()
 	if prop.has_method("restore_normal"):
 		prop.restore_normal()

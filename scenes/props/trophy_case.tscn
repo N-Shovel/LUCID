@@ -31,8 +31,7 @@ albedo_color = Color(0.92, 0.8, 0.5, 1)
 metallic = 0.2
 roughness = 0.5
 
-; Trophy case, facing +Z. A lens-only dream error: the plaque's names
-; look normal, but through the Dream Lens every trophy says MARA ALVAREZ.
+; Trophy case, facing +Z. Every award says MARA ALVAREZ until Ren notices it.
 ; Layer 4 ("interactable" = 8): solid, and the aim ray can hit it.
 [node name="TrophyCase" type="StaticBody3D"]
 collision_layer = 8
@@ -62,6 +61,7 @@ mesh = SubResource("Mesh_plaque")
 surface_material_override/0 = SubResource("Mat_plaque")
 
 [node name="NormalText" type="Label3D" parent="."]
+visible = false
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.5, 0.275)
 pixel_size = 0.0028
 modulate = Color(0.15, 0.08, 0.03, 1)
@@ -84,7 +84,6 @@ font_size = 36
 outline_size = 0
 
 [node name="LensInscriptions" type="Node3D" parent="."]
-visible = false
 
 [node name="Etching0" type="Label3D" parent="LensInscriptions"]
 position = Vector3(-0.72, 1.71, 0.258)
@@ -119,10 +118,9 @@ ALVAREZ"
 [node name="NameLabel" type="Label3D" parent="." groups=["debug_label"]]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.3, 0)
 billboard = 1
-text = "Trophy case (lens-only: every name is Mara)"
+text = "Trophy case (every award says Mara)"
 font_size = 32
 outline_size = 8
 
 [node name="DreamError" type="Node" parent="."]
 script = ExtResource("2_error")
-lens_only = true

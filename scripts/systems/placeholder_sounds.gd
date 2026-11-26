@@ -49,6 +49,29 @@ static func create(sound_name: String) -> AudioStream:
 		"whisper":    stream = _noise_burst(0.8)                   # an Echo whispers
 		"crumble":    stream = _noise_burst(0.7)                   # a grade step crumbles
 		"rise":       stream = _sweep(300.0, 900.0, 0.5)           # a grade step shoots up
+		"echo_call":  stream = _sweep(520.0, 780.0, 0.6)           # Ren calls out (Echo Call)
+		"echo_return": stream = _sweep(780.0, 520.0, 0.5)          # an echo answers from far away
+		"examiner":   stream = _tones([73.4, 110.0, 146.8], 1.4)   # the Examiner's booming voice
+		"question":   stream = _sweep(400.0, 700.0, 0.35)          # a question mark is thrown
+		"splat":      stream = _noise_burst(0.5)                   # red ink slams onto the floor
+		"paper":      stream = _noise_burst(0.25)                  # an answer sheet flutters / hits
+		"collapse":   stream = _tones([49.0, 55.0, 65.4], 2.5)     # the Examiner falls apart
+		"buzz":       stream = _tones([180.0, 185.0], 0.5)         # a phone vibrating
+		"water":      stream = _noise_burst(2.0)                   # water pouring in
+		"heal":       stream = _sweep(200.0, 500.0, 0.8)           # the Examiner grows stronger
+		# Ch. 3: a music-box lullaby (C major), and the same tune in a minor key.
+		"lullaby":    stream = _melody([523.3, 659.3, 784.0, 659.3, 587.3, 523.3, 587.3, 392.0], 0.42)
+		"lullaby_minor": stream = _melody([523.3, 622.3, 784.0, 622.3, 587.3, 523.3, 587.3, 392.0], 0.5)
+		"memory":     stream = _tones([392.0, 493.9, 587.3], 1.6)  # a memory begins (soft chord)
+		"memory_end": stream = _sweep(587.3, 392.0, 1.0)           # a memory fades out
+		"cold":       stream = _tones([82.4, 87.3], 2.0)           # the room goes cold
+		"sob":        stream = _sweep(420.0, 300.0, 0.9)           # someone crying quietly
+		"soak":       stream = _noise_burst(0.6)                   # wet paper going soft
+		"drain":      stream = _sweep(300.0, 80.0, 1.6)            # water gurgling down a drain
+		"current":    stream = _sweep(110.0, 160.0, 1.2)           # a warm current swelling
+		"whale":      stream = _sweep(90.0, 60.0, 2.2)             # the Tide Keeper's low, gentle call
+		"rain_up":    stream = _noise_burst(2.5)                   # soft rain (falling upward)
+		"unlock":     stream = _tones([660.0, 990.0], 0.4)         # a key turning, a seal breaking
 		_:
 			return null
 	return stream
@@ -66,6 +89,21 @@ static func _tones(frequencies: Array, seconds: float) -> AudioStreamWAV:
 		for f in frequencies:
 			s += sin(TAU * f * t)
 		samples[i] = s / frequencies.size() * fade * 0.5
+	return _to_wav(samples)
+
+
+# A short tune: one soft music-box note after another.
+static func _melody(frequencies: Array, note_seconds: float) -> AudioStreamWAV:
+	var per_note := int(note_seconds * MIX_RATE)
+	var samples := PackedFloat32Array()
+	samples.resize(per_note * frequencies.size())
+	for n in frequencies.size():
+		var f: float = frequencies[n]
+		for i in per_note:
+			var t := float(i) / MIX_RATE
+			# Plucked: a quick fade, plus a quiet octave on top for the "tine".
+			var fade := exp(-5.0 * t / note_seconds)
+			samples[n * per_note + i] = (sin(TAU * f * t) + 0.3 * sin(TAU * f * 2.0 * t)) * fade * 0.35
 	return _to_wav(samples)
 
 

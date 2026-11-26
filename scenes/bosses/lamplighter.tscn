@@ -7,7 +7,7 @@
 
 [ext_resource type="PackedScene" path="res://assets/town/lamplighter_sleeve.glb" id="sleeve"]
 
-[ext_resource type="PackedScene" path="res://assets/town/lantern_housing.glb" id="housing"]
+[ext_resource type="PackedScene" path="res://scenes/props/lantern_housing.tscn" id="housing"]
 
 [sub_resource type="StandardMaterial3D" id="Mat_coat"]
 albedo_color = Color(0.12, 0.09, 0.12, 1)
@@ -16,7 +16,7 @@ roughness = 1.0
 [sub_resource type="BoxMesh" id="Mesh_limb"]
 size = Vector3(0.1, 1.5, 0.1)
 
-[sub_resource type="SphereMesh" id="Mesh_glass"]
+[sub_resource type="SphereMesh" id="Mesh_glow"]
 radius = 0.24
 height = 0.5
 
@@ -50,13 +50,6 @@ albedo_color = Color(1, 0.45, 0.1, 0.4)
 size = Vector3(0.01, 0.01, 0.01)
 material = SubResource("Mat_arc")
 
-[sub_resource type="BoxMesh" id="Mesh_crack"]
-size = Vector3(0.03, 0.5, 0.02)
-
-[sub_resource type="StandardMaterial3D" id="Mat_crack"]
-shading_mode = 0
-albedo_color = Color(0.1, 0.02, 0, 1)
-
 ; Lamplighter (about 3.4 m tall). Faces -Z. Origin at his feet.
 ; Hitbox: layer 3 ("enemy" = 4), so the aim ray (Freeze) and nothing else hits it;
 ; the player walks through him, like through Drowsers.
@@ -87,28 +80,15 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3.05, 0)
 [node name="Cage" parent="Head" instance=ExtResource("housing")]
 scale = Vector3(0.90, 0.80, 0.90)
 
-[node name="Glass" type="MeshInstance3D" parent="Head"]
+[node name="Glow" type="MeshInstance3D" parent="Head"]
 cast_shadow = 0
-mesh = SubResource("Mesh_glass")
+mesh = SubResource("Mesh_glow")
 surface_material_override/0 = SubResource("Mat_flame")
 
 [node name="Light" type="OmniLight3D" parent="Head"]
 light_color = Color(1, 0.65, 0.3, 1)
 light_energy = 3.0
 omni_range = 9.0
-
-[node name="Cracks" type="Node3D" parent="Head"]
-visible = false
-
-[node name="Crack1" type="MeshInstance3D" parent="Head/Cracks"]
-transform = Transform3D(0.9, -0.43, 0, 0.43, 0.9, 0, 0, 0, 1, 0.05, 0, -0.25)
-mesh = SubResource("Mesh_crack")
-surface_material_override/0 = SubResource("Mat_crack")
-
-[node name="Crack2" type="MeshInstance3D" parent="Head/Cracks"]
-transform = Transform3D(0.8, 0.6, 0, -0.6, 0.8, 0, 0, 0, 1, -0.08, 0.06, -0.24)
-mesh = SubResource("Mesh_crack")
-surface_material_override/0 = SubResource("Mat_crack")
 
 [node name="Hitbox" type="StaticBody3D" parent="."]
 collision_layer = 4

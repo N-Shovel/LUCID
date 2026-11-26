@@ -1,13 +1,9 @@
 extends StaticBody3D
-## A lens-only dream error (Ch. 1): the mailbox's shadow looks normal until you
-## raise the Dream Lens. Then it swings around to point TOWARD the lamp.
-## Crossfades between the two shadows as the lens rises (see dream_error.gd).
-## Once noticed, DreamError sends amount 0 for good: the shadow is normal again.
+## The mailbox's shadow points toward the lamp until Ren notices it through
+## the Dream Lens. During the green flash, it turns to point away.
 
 @onready var normal_shadow: MeshInstance3D = $NormalShadow
 @onready var wrong_shadow: MeshInstance3D = $Shadow
-@onready var _normal_material: StandardMaterial3D = normal_shadow.material_override
-@onready var _wrong_material: StandardMaterial3D = wrong_shadow.material_override
 
 
 func _ready() -> void:
@@ -31,12 +27,9 @@ func _ready() -> void:
 	wrong_shadow.mesh = normal_shadow.mesh
 	for part: MeshInstance3D in $Mailbox.find_children("*", "MeshInstance3D", true, false):
 		part.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-	$DreamError.lens_amount_changed.connect(_show_wrongness)
 
 
-## 0 = the normal shadow, 1 = the wrong one.
-func _show_wrongness(amount: float) -> void:
-	normal_shadow.visible = amount < 1.0
-	wrong_shadow.visible = amount > 0.0
-	_normal_material.albedo_color.a = 0.75 * (1.0 - amount)
-	_wrong_material.albedo_color.a = 0.75 * amount
+## Called by DreamError at the peak of the flash.
+func restore_normal() -> void:
+	normal_shadow.show()
+	wrong_shadow.hide()

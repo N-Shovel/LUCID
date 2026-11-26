@@ -22,7 +22,8 @@ var threatening := false
 
 @onready var head: Node3D = $Head
 @onready var head_light: OmniLight3D = $Head/Light
-@onready var head_glow: MeshInstance3D = $Head/Glass
+@onready var head_glow: MeshInstance3D = $Head/Glow
+@onready var head_panes: MeshInstance3D = $Head/Cage/Panes
 @onready var arm: Node3D = $ArmRight
 @onready var shield: MeshInstance3D = $Shield
 @onready var swing_arc: MeshInstance3D = $SwingArc
@@ -179,8 +180,12 @@ func set_shielded(on: bool) -> void:
 func set_cracked(on: bool) -> void:
 	_head_material.albedo_color = CRACKED_HEAD_COLOR if on else HEAD_COLOR
 	_head_material.emission = CRACKED_HEAD_COLOR if on else HEAD_COLOR
-	$Head/Cracks.visible = on
+	head_panes.set_instance_shader_parameter("fracture", 1.0 if on else 0.0)
 	set_flicker(on)
+
+
+func set_lens_raised(raised: bool) -> void:
+	head_panes.set_instance_shader_parameter("lens_raised", raised)
 
 
 ## Frozen by a Bend: pale blue, and the arm stops where it is.
@@ -260,7 +265,7 @@ func shatter_head() -> void:
 	head.add_child(sparks)
 	sparks.emitting = true
 	head_glow.visible = false
-	$Head/Cracks.visible = false
+	head_panes.hide()
 	set_flicker(false)
 	_brightness = 0.0
 

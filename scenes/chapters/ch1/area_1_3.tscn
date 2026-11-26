@@ -323,7 +323,7 @@ script = ExtResource("11_dream_erro")
 mote_line = "ch1_noticed_backward_clock"
 
 [node name="TowerSign" parent="." instance=ExtResource("6_scramble_s")]
-transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 11.3, 7.15, -11)
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 11.3, 7.15, -10.65)
 text = "THIS WAY UP"
 
 [node name="DreamError" parent="TowerSign"]
@@ -507,3 +507,13 @@ ambient_conversation = "ch1_tower_top"
 
 [node name="Player" parent="." instance=ExtResource("2_player")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 10)
+
+[editable path="SteppingStones/Stone1"]
+[editable path="SteppingStones/Stone2"]
+[editable path="SteppingStones/Stone3"]
+[editable path="SteppingStones/Stone4"]
+[editable path="BackwardClock"]
+[editable path="TowerSign"]
+[editable path="TimePuzzle/Clocks/ClockSouth"]
+[editable path="TimePuzzle/Clocks/ClockWest"]
+[editable path="TimePuzzle/Clocks/ClockShaft"]
