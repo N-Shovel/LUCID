@@ -23,6 +23,7 @@ DialogueManager="*res://scripts/autoload/dialogue_manager.gd"
 AudioManager="*res://scripts/autoload/audio_manager.gd"
 SaveManager="*res://scripts/autoload/save_manager.gd"
 DebugMenu="*res://scenes/ui/debug_menu.tscn"
+LoadingScreen="*res://scenes/ui/loading_screen.gd"
 
 [display]
 

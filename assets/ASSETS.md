@@ -26,5 +26,12 @@ screen is generated from this table.
 | town/regulator_pendulum_pendulum_enamel.png | Enamel compass rose, lathe marks and graduation rings from the regulator model | LUCID project | Original procedural artwork | Project-owned, all rights reserved |
 | town/postbox.glb | Arched enamel postbox with brass letter slot and delivery flag | LUCID project | Original Blender model | Project-owned, all rights reserved |
 | town/broken_alarm.glb | Cracked twin-bell alarm clock for the Lantern Streets memory fragment | LUCID project | Original Blender model | Project-owned, all rights reserved |
+| town/memory_glass.glb | Jagged silver glass Memory Fragment with a white emissive edge | LUCID project | Original Blender model | Project-owned, all rights reserved |
+| town/clock_hour_hand.glb | Spade-shaped clock hour hand with a brass bevel | LUCID project | Original Blender model | Project-owned, all rights reserved |
+| town/clock_minute_hand.glb | Spear-shaped clock minute hand with a brass bevel | LUCID project | Original Blender model | Project-owned, all rights reserved |
 | school/faceless_student.glb | Echo student with a blank wax face, tailored uniform and articulated limbs | LUCID project | Original Blender model | Project-owned, all rights reserved |
 | school/honours_display.glb | Framed walnut trophy display with three handled brass cups | LUCID project | Original Blender model | Project-owned, all rights reserved |
+| school/school_desk_01.glb | Single-seat school desk (wood top, metal legs); the Examiner's tower and the thrown desks | Ethan Place | https://polyhaven.com/a/SchoolDesk_01 | CC0 |
+| school/school_desk_01_SchoolDesk_01_diff_1k.jpg | Colour texture of the school desk (extracted from the .glb by Godot) | Ethan Place | https://polyhaven.com/a/SchoolDesk_01 | CC0 |
+| school/school_desk_01_SchoolDesk_01_nor_gl.jpg | Normal map of the school desk | Ethan Place | https://polyhaven.com/a/SchoolDesk_01 | CC0 |
+| school/school_desk_01_SchoolDesk_01_metallic-SchoolDesk_01_roughness.jpg | Metallic/roughness map of the school desk | Ethan Place | https://polyhaven.com/a/SchoolDesk_01 | CC0 |
