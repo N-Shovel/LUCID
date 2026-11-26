@@ -9,20 +9,32 @@ first-person, propose an adaptation and wait for my approval.
 I'm new to game development. When something has to be done in the editor (not in code),
 give me exact click-by-click steps.
 
-## Current status (updated 2026-09-26)
+## Current status (updated 2026-11-24)
 - **Done and approved: all of Chapter 1.** Phase 0, Phase 1, Phase 2a (areas 1-1 to 1-3) plus its
   feedback fixes, Phase 2a.5 (Dream Lens), the pre-2b changes (noticed errors return to normal,
   the Drowsiness floor penalty, the movement-lock safety rule, the 1-3 gear fix), Phase 2b (the
   Lamplighter boss in `1-boss`, closing cutscene, Anchor 1 + Dawnbreak) and the Pulse fix for the
   Dusk Lantern base.
 - **Built, waiting for approval: Phase 3a** (areas `2-1` The Loop, `2-2` The Silent Classroom,
-  `2-3` The Stairwell of Grades, with the Echoes). `2-3` leads to `2-boss` (still the placeholder).
-- **Next (after approval):** Phase 3b, the Examiner boss (`2-boss`), closing cutscene, Anchor 2
-  and Echo Call.
+  `2-3` The Stairwell of Grades, with the Echoes) **and Phase 3b** (the Examiner in `2-boss`:
+  3 phases with the Mara-Echo and the Yes/No trap, closing cutscene, Anchor 2 (the phone),
+  Echo Call, and the flood that leads to `3-1`).
+- **Built, waiting for approval: Phase 4a** (Chapter 3 areas `3-1` The Living Room, `3-2` The
+  Hallway of Doors, `3-3` Mote's Confession) **and Phase 4b** (the Tide Keeper in `3-boss`: the
+  warm current and the drains, the pleading with the memory illusions, letting go; the closing,
+  Anchor 3 (the front door key), Unlock, Mote dissolving, and the door to `4-1`).
+- **Next (after approval):** Phase 5, Chapter 4: The Throne of Sleep.
+- **Adaptation to confirm:** the Bible has Ren use the key "on the attic ceiling"; here a glowing
+  keyhole appears in the attic's end wall and the door grows out of it (a door in the ceiling
+  couldn't be walked through once the water is gone).
 - **Open decisions:** New tutorial/connective lines are marked `"NEW"` in the notes of
-  `data/dialogue/ch1.json` and `ch2.json` for my review.
+  `data/dialogue/ch1.json`, `ch2.json` and `ch3.json` for my review (in `ch3.json`, Mara's
+  after-echo in her room, `ch3_echo_mara_room`, is new: the Bible only gives the kitchen and porch ones).
 - **Tests:** `tests/load_all.gd`, `tests/phase2a_test.gd` (covers 2a and 2a.5),
-  `tests/phase2b_test.gd` (the pre-2b changes and 2b) and `tests/phase3a_test.gd` must pass
+  `tests/phase2b_test.gd` (the pre-2b changes and 2b), `tests/phase3a_test.gd` and
+  `tests/phase3b_test.gd` (the Examiner, closing, Anchor 2 and Echo Call) and `tests/phase4a_test.gd`
+  (areas 3-1 to 3-3; add `-- 3-1`, `-- 3-2` or `-- 3-3` for one area) and `tests/phase4b_test.gd`
+  (the Tide Keeper, closing, Anchor 3 and Unlock) must pass
   before each commit (`phase3a_test` can run one area: add `-- 2-1`, `-- 2-2` or `-- 2-3`). The level
   `.tscn` files are the source of truth: edit them directly (the scripts that first generated
   them no longer exist). After adding a new `class_name`, run Godot once with `--import` so the
@@ -82,8 +94,7 @@ res://
 
 ## Code conventions (added in Phase 2a)
 - **Dream Lens:** `DreamLens` node on the player (`player.lens`): `amount` (0..1), `is_raised()`,
-  `is_in_use()`. Things that react to it join the group `lens_reveal` and get
-  `set_lens_amount(amount)` calls (DreamError does this for lens-only errors).
+  `is_in_use()`. Dream errors stay visible with the lens down. The raised lens lets Ren notice them.
 - **More components:** `LightZone` (pool of lantern light, group `light_zone`: Drowsers can't enter
   it), `LanternGlow` (lantern on/off), `HintMarker` (a Marker3D Mote's arrow points at while `active`).
   Continuous Bends (`continuous = true`, e.g. `BendSpin` for clock hands) run while E is held;
@@ -115,8 +126,7 @@ res://
   `fall_asleep()` is ignored (only falling out of the world, `fall_asleep(true)`, still counts).
   Bosses clear their hazards (`fight.stop()`) before any between-phase cutscene.
 - **Noticed dream errors return to normal:** the prop gets a `restore_normal()` method that
-  DreamError calls at the peak of its light-green flash (lens-only props instead get
-  `lens_amount_changed(0.0)` for good). Props without the method just flash.
+  DreamError calls at the peak of its light-green flash. Props without the method just flash.
 - **Drowsiness floor:** `GameState.drowsiness_floor` (0-50). `player.fall_asleep()` raises it by 10;
   `GameState.collect_anchor(chapter)` resets it (and grants the chapter's ability, and shows the
   HUD's Anchor banner). The HUD draws it as a line on the Drowsiness bar.
@@ -149,16 +159,71 @@ res://
   the 14 m range check (Echoes: every one in view, any distance).
 - **School pieces:** `hallway_module.tscn` (an 8 m hallway slice built in code; `look_seed`
   and `distortion`), `classroom_door.tscn` (tap E opens; `entered` signal; `locked`,
-  `next_area` = walking in leaves the area), `lens_text.gd` (lens-only error that swaps two
+  `next_area` = walking in leaves the area), `lens_text.gd` (dream error that swaps two
   Label3Ds: trophy case, calendar, report card), `grade_step.tscn` (`grade` A-F).
 - **Rotations in `.tscn` files:** the 9 numbers of a `Transform3D` are the basis ROWS.
   Facing +X (turned +90 degrees): `Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, x, y, z)`; facing -X:
   `Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, x, y, z)`.
 
+## Code conventions (added in Phase 3b)
+- **Echo Call:** `player.echo_call` (F, 4 s cooldown, 30 m range). Nodes in the group
+  `echo_call_target` with `on_echo_call(origin)` are reached when the ring gets to them
+  (distance / `ring_speed`). `EchoCall.spawn_ring(parent, origin, radius, seconds, color)` draws
+  a ripple anyone can reuse. `hidden_platform.tscn` is always solid but only visible for 10 s
+  after a call (there's a station in the test room).
+- **The Examiner fight** (`examiner_fight.gd`): phase 1 answer sheets (Pulse a sheet = it flies
+  at the face), "?" projectiles and ink marks; phase 2 the Mara-Echo (`mara_echo.gd`: it mirrors
+  while Ren moves or attacks, and fades if Ren stands still and lets it come close); phase 3 the
+  question storm, the YES/NO panels (choosing one heals it: the trap) and the floating question
+  (a `dream_error` that refills Lucidity for a full-power Dawnbreak).
+- **DreamError.reset()** makes a noticed error noticeable again (the Examiner's question is
+  asked again after every answer).
+- **Prop helpers:** `phone_anchor.tscn` (`start_buzzing()`, `taken`, `hold_in_front(camera)`),
+  `answer_panel.tscn` (`chosen(answer)`).
+
+## Code conventions (added in Phase 4a)
+- **Calm water:** `player.calm_water = true` (Ch. 3 house) makes swimming in still water count as
+  safe ground, so cutscenes may start while Ren floats. A current pulling at Ren makes it unsafe.
+- **Currents:** `player.set_flow(source, velocity)` / `player.clear_flow(source)` add a pull while
+  swimming (never while movement is locked). `ComfortZone` (`comfort_zone.tscn`, `size`) uses it:
+  inside, Air refills, Drowsiness rises, Ren drifts to its middle; signals `rested_first_time`,
+  `getting_drowsy`.
+- **Air per area:** `player.air.drain_rate` (0 = Ren can breathe, 3 = about 33 s of breath).
+- **Soggy Mote:** `player.mote.set_soggy(amount, seconds)` (0 = crisp paper, 1 = dissolving).
+  `GameState.mote_hud_strength` (0..1) dims the hint arrow and enemy warnings (after the confession).
+- **Memory rooms:** `memory_figure.tscn` (a glowing see-through person; `appearance` = a model
+  drawn in the glow, `fade_to(amount, seconds)`, `set_tint(color, seconds)`, WARM/ECHO/COLD).
+  `EchoMemory` (a Marker3D, group `echo_call_target`): while `listening`, an Echo Call within
+  `hear_range` fires `heard` (the part of a memory Ren never heard).
+- **Other props:** `swap_error.gd` (a dream error that swaps `wrong` nodes for `normal` ones:
+  the dry fishbowl, the underwater candle), `swing_door.gd` (a hinge that `open()`s),
+  `drift.gd` (gentle floating bob/sway for decor and loose furniture).
+
+## Code conventions (added in Phase 4b)
+- **The Tide Keeper fight** (`tide_keeper_fight.gd`, non-violent): the water level IS its health
+  (`WATER_LEVELS` per open drain; the fight moves the WaterVolume node). Phase 1 comfort currents
+  (a `set_flow` toward the nearest comfort zone + Drowsiness, with a glowing streak); phase 2 heavy
+  controls (`player.speed_multiplier`), memory illusions that pull and, if reached, re-seal the
+  last drain, and illusion drain copies. `set_progress(n)` for debug starts.
+- **Drains** (`drain.tscn`, class `Drain`): `kind` (bathtub, sink, grate, gutter), hold E to open
+  (`opened`), `reseal()`, `real = false` = an illusion copy (Bending it or an Echo Call pops it).
+- **Unlock** (Anchor 3): `sealed_door.tscn` (class `SealedDoor`): tap E opens it only with the
+  `unlock` ability (`unlock()`, `unlocked`). `appears_on_unlock` = only a glowing keyhole until
+  then (a patch fills the wall opening), and the door grows in. `next_area` and a starry void
+  behind it. Test-room station in the south-west.
+- **Mote after Ch. 3:** `player.mote.dissolve()` (paper scraps, then hidden) and
+  `GameState.mote_hud_strength = 0`. The flag `3-boss:mote_gone` is set; Chapter 4 decides how
+  Mote returns (if at all) before the ending.
+- **Other:** `tide_keeper.tscn` (`set_sadness`, `heal_pulse`, `lie_down`, `close_eyes`,
+  `dissolve` into upward rain, `goodbye` signal), `front_door_key.tscn` (`appear()`, `taken`).
+
 ## Assets
 - All assets live in `assets/` and are listed in `assets/ASSETS.md` with their license.
 - Read `assets/ASSETS.md` before using anything, and pick assets by file name.
-- Only use assets that are already in the folder. Don't download anything.
+- Only use assets that are already in the folder. Don't download anything. **Exception (allowed
+  2026-11-21):** models and textures may be imported through my Blender (Blender MCP: Poly Haven,
+  Sketchfab, Poly Pizza), exported as `.glb` into `assets/`, with the license in `ASSETS.md`.
+  Prefer CC0; CC-BY needs the author credited; never use NonCommercial/NoDerivs models.
 - If a needed asset is missing, build a **placeholder** (CSG shapes or primitive meshes with a
   distinct color and a Label3D name) and add a line to `assets/NEEDED.md` describing what I
   should find (e.g. "Lantern-head character, low-poly, 3D").
@@ -204,7 +269,7 @@ Work **one phase at a time**. At the end of each phase:
 - **Phase 2 — Chapter 1: The Drifting Town** (split in two):
   - **2a:** Areas 1-1 to 1-3, Drowsers, cutscenes as simple camera moves plus dialogue
     (opening, Lamplighter sighting), light puzzle, gears, pendulums, clock-face time puzzle.
-  - **2a.5:** the Dream Lens (see Approved adaptations): lens item, 1-1 hand-over, lens-only errors.
+  - **2a.5:** the Dream Lens (see Approved adaptations): lens item, 1-1 hand-over, noticing through the lens.
   - **2b:** the Lamplighter boss (3 phases), closing cutscene, Anchor 1 and Dawnbreak.
 - **Phase 3 — Chapter 2: The Endless Hallway** (split in two):
   - **3a:** Areas 2-1 to 2-3: the Loop, the Silent Classroom with Echoes, the Stairwell of Grades.
@@ -251,8 +316,8 @@ These first-person changes to the Story Bible are approved. Follow them when bui
   a little (FOV 75 -> 55) and a folded-paper lens frame covers the screen edges.
 - Dream errors can **only** be noticed through the raised lens (~0.6 s). Without it, the aim ray
   and crosshair ignore them.
-- **Lens-only errors** (`DreamError.lens_only`) look normal to the naked eye; through the lens they
-  shimmer and show what's wrong. First one: the mailbox shadow in 1-2.
+- **Anomalies are visible with the lens down.** Hold the lens on one until the noticing ring
+  fills to restore its normal appearance.
 - **Noticed errors return to normal** (replaces "stays wrong once noticed"): the whole object
   flashes light green for about a second and turns into its normal version (the clock gets 12
   hours, the fountain flows down, the signpost stops scrambling, the mailbox shadow points away

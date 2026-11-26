@@ -1,7 +1,7 @@
 extends CharacterBody3D
 ## First-person player: walking, sprinting, crouching, jumping, swimming, mouse look,
 ## Pulse, and "falling asleep deeper" (respawning at the last checkpoint).
-## Abilities live in child nodes: Pulse, DreamLens, Dawnbreak.
+## Abilities live in child nodes: Pulse, DreamLens, Dawnbreak, EchoCall.
 ##
 ## The player's origin is at its FEET. Other scenes find the player through the
 ## "player" group rather than a direct reference.
@@ -60,6 +60,14 @@ var eye_offset := 0.0
 ## Set by the water volume each frame; read by the HUD.
 var head_underwater := false
 var is_swimming := false
+## Ch. 3 (the Drowned House): the water is still and Ren floats in place when
+## they stop, so floating counts as "safe ground" for cutscenes and blocking
+## dialogue (see is_on_safe_ground). Area scripts turn it on; nothing may push
+## Ren around while it's on (comfort currents turn it off for their fight).
+var calm_water := false
+## Water currents pulling Ren along (source node -> velocity in m/s), e.g. a
+## comfort zone drawing Ren in. Swimming adds them all to Ren's own movement.
+var _flows: Dictionary = {}
 
 var _gravity: float = ProjectSettings.get_setting("physics/3d/default_gravity")
 var _coyote_left := 0.0
@@ -83,6 +91,7 @@ var _water_volumes: Array[Area3D] = []
 @onready var pulse: Pulse = $Pulse
 @onready var lens: DreamLens = $DreamLens
 @onready var dawnbreak: Dawnbreak = $Dawnbreak
+@onready var echo_call: EchoCall = $EchoCall
 @onready var hud: CanvasLayer = $HUD
 @onready var mote: Node3D = $Head/Camera3D/Mote
 @onready var _capsule: CapsuleShape3D = collision_shape.shape
@@ -127,9 +136,14 @@ func is_movement_locked() -> bool:
 ## within `danger_radius` meters. Blocking dialogue and cutscenes wait for this
 ## first (Cutscene.wait_until_safe).
 func is_on_safe_ground(danger_radius: float = 10.0) -> bool:
-	if _asleep or is_swimming or not is_on_floor() or _knockback_left > 0.0:
+	if _asleep or _knockback_left > 0.0:
 		return false
-	if get_platform_velocity().length() > 0.05 or get_floor_normal().y < 0.9:
+	if is_swimming and calm_water and _flows.is_empty():
+		# Floating in still water (Ch. 3): stopping here is as safe as standing.
+		pass
+	elif is_swimming or not is_on_floor():
+		return false
+	elif get_platform_velocity().length() > 0.05 or get_floor_normal().y < 0.9:
 		return false
 	for enemy in get_tree().get_nodes_in_group("enemy"):
 		if enemy is Node3D and enemy.has_method("is_threatening") and enemy.is_threatening() 				and enemy.global_position.distance_to(global_position) < danger_radius:
@@ -309,6 +323,9 @@ func _swim(delta: float) -> void:
 	direction = direction.limit_length(1.0)
 	var speed := swim_sprint_speed if Input.is_action_pressed("sprint") else swim_speed
 	var target := direction * speed * _drowsy_multiplier() * speed_multiplier * lens.movement_multiplier()
+	# Currents carry Ren along, but never while a cutscene or dialogue holds them.
+	if not is_movement_locked() and not _asleep:
+		target += _total_flow()
 	velocity = velocity.lerp(target, 1.0 - exp(-water_drag * delta))
 
 	var surface := -INF
@@ -321,6 +338,25 @@ func _swim(delta: float) -> void:
 	elif camera.global_position.y > surface + 0.25 and velocity.y > 0.0:
 		# Float at the surface instead of bouncing in and out of the water.
 		velocity.y = 0.0
+
+
+## A current pulls Ren with `flow` (m/s) while swimming, until clear_flow(source).
+func set_flow(source: Object, flow: Vector3) -> void:
+	_flows[source] = flow
+
+
+func clear_flow(source: Object) -> void:
+	_flows.erase(source)
+
+
+func _total_flow() -> Vector3:
+	var total := Vector3.ZERO
+	for source in _flows.keys():
+		if is_instance_valid(source):
+			total += _flows[source]
+		else:
+			_flows.erase(source)
+	return total
 
 
 ## Called by Warm Memory bubbles.

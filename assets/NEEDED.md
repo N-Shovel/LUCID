@@ -37,7 +37,7 @@ Status key: **[placeholder]** = something in the game stands in for it now.
 
 ## Phase 2: Chapter 1, The Drifting Town
 - [placeholder] Low-poly town kit: houses, rooftops, doors, windows (.glb). (Now: `scenes/props/town_house.tscn`, modular timber fronts, glazed windows and pitched roofs.)
-- [placeholder] Clock face with separate hour and minute hands (.glb), so the hands can still turn in code. (Now: `scenes/props/clock_face.tscn`, disc + Label3D numbers + box hands.)
+- [placeholder] Clock dial artwork to replace the plain numbered disc. The separate Blender hour and minute hands and brass bezel are already in `scenes/props/clock_face.tscn`.
 - [placeholder] Stone staircase piece (for the stairs hanging upside down). (Now: boxes, `scenes/props/upside_down_stairs.tscn`.)
 - [placeholder] Wall graffiti texture or decal reading "Morning comes at six, if you let it." (Now: a Label3D on the alley wall in area 1-2.)
 - [placeholder] Dusk skybox (purple-orange sunset). (Now: Godot's procedural sky, `scenes/chapters/ch1/ch1_dusk_environment.tres`; fine to keep if you like it.)
@@ -63,7 +63,7 @@ Status key: **[placeholder]** = something in the game stands in for it now.
 ## Phase 2b: The Lamplighter boss, Anchor 1, Dawnbreak
 - [placeholder] Ember wisp: a small fireball or glowing ember, particles or a textured sphere. (Now: orange sphere, `scenes/bosses/ember_wisp.tscn`.)
 - [placeholder] Anchor 1, a twin-bell alarm clock, low-poly 3D. (Now: gold cylinders, `scenes/props/alarm_clock.tscn`.)
-- [placeholder] Candle in a brass holder, low-poly 3D (the "flame burns down" dream error). (Now: `scenes/props/downward_flame.tscn`.)
+- [placeholder] Unlit candle in a brass holder, low-poly 3D (the floating wax dream error). (Now: `scenes/props/downward_flame.tscn`.)
 - [placeholder] Clock-face floor texture for the tower top (big numbers around the edge). (Now: grid material + Label3D numbers + box hands in `area_1_boss.tscn`.)
 - [placeholder] Sound effects (.ogg) in `assets/audio/sfx/`, same drop-in rule:
   - `dawnbreak.ogg`: a bright rising chime / light burst
@@ -103,3 +103,37 @@ Status key: **[placeholder]** = something in the game stands in for it now.
   - `crumble.ogg`: stone or plaster crumbling away
   - `rise.ogg`: something heavy lifting off quickly (a rising "whoom")
 - [upcoming] Ambience: fluorescent hum loop for the hallway, and a tense chase cue for the stairwell (.ogg).
+
+## Phase 3b (the Examiner, `2-boss`)
+- [placeholder] The Examiner's head: a giant red grade circle with an "F", cracks, and red ink drips (Now: a cream disc with a red torus and box drips. The desk tower itself is the real Poly Haven desk.)
+- [placeholder] Chalkboard arms for the Examiner (two framed chalkboards, about 3.5 m long) (Now: green and brown boxes.)
+- [placeholder] Mara-Echo: a tall faceless girl in a school uniform, Ren's sister's shape, night-blue and slightly see-through (Now: the faceless student model, 1.25x taller, tinted blue.)
+- [placeholder] Ren's phone (Anchor 2): a modern smartphone, low-poly, screen up (Now: two black/blue boxes with a label "3 UNREAD MESSAGES FROM MARA".)
+- [placeholder] The Examiner's projectiles: a glowing red "?" and a wet red ink X on the floor (Now: a Label3D "?" and two flat red bars.)
+- [placeholder] Huge glowing YES and NO signs (Now: boxes with Label3D text.)
+- [placeholder] Answer sheets: a sheet of exam paper with a red grade on it (Now: a white quad.)
+- [placeholder] A lecture hall: stepped tiers with bench rows around a round pit (Now: CSG rings and boxes.)
+- [placeholder] Sound effects (.ogg) in `assets/audio/sfx/`: `echo_call.ogg` (a clear call that rings out), `echo_return.ogg` (its echo coming back), `examiner.ogg` (a deep scrape of desks), `question.ogg` (a low rising tone), `splat.ogg` (wet ink), `paper.ogg` (paper flapping), `collapse.ogg` (a pile of desks falling), `buzz.ogg` (a phone vibrating on a hard floor), `water.ogg` (water seeping in), `heal.ogg` (a chalk scratch, "correct").
+
+## Phase 4a (Chapter 3: areas `3-1` to `3-3`, the Drowned House)
+- [placeholder] Grandma's house: a small two-story house with a blue front door, warm yellow windows and a gable roof, with an interior (living room, stairs) (Now: CSG boxes in `area_3_1.tscn`.)
+- [placeholder] Living room furniture: an old couch, a fireplace with a mantle, a bookshelf, a coffee table, an armchair, a mattress, a floor lamp, picture frames, kitchen chairs (Now: CSG boxes and box meshes.)
+- [placeholder] A nest of blankets and pillows (comfort zone) (Now: a CSG cylinder, torus and squashed sphere.)
+- [placeholder] Upstairs hallway pieces: wall sconces, a runner carpet; house doors for the bedrooms (Now: the Ch. 2 classroom door with a name plate, `classroom_door.tscn`.)
+- [placeholder] Memory rooms: a teenager's bedroom (bed, desk, desk lamp, glass of milk), a kitchen (table, counter, fridge), a night porch (wooden boards, steps, railing, a suitcase) (Now: CSG boxes in `area_3_2.tscn`.)
+- [placeholder] Memory figures: glowing see-through people. Mara at 16 and 21, Ren at 10, 14 and 19, the two parents, and Mara sitting huddled on the porch steps (Now: `scenes/props/memory_figure.tscn` draws the faceless student / child models in a glowing material; the crying Mara is a capsule placeholder. A sitting or hugging-knees pose would help.)
+- [placeholder] Dream errors: a dry fishbowl with a goldfish, and a lit candle (Now: `dry_fishbowl.tscn`, `underwater_candle.tscn` from primitives.)
+- [placeholder] The attic stairwell: narrow wooden stairs and an attic hatch (Now: CSG in `area_3_3.tscn`.)
+- [placeholder] Loose handwritten notes (Mote is made of them) (Now: white quads.)
+- [placeholder] Sound effects (.ogg) in `assets/audio/sfx/`: `lullaby.ogg` (a soft music-box lullaby, about 6 s, drifting through water), `lullaby_minor.ogg` (the same tune, sadder, in a minor key: for the Tide Keeper), `memory.ogg` (a warm shimmering swell as a memory begins), `memory_end.ogg` (it fading), `cold.ogg` (a cold, hollow underwater groan), `sob.ogg` (quiet crying, muffled), `soak.ogg` (paper soaking and softening).
+- [upcoming] Ambience: an underwater room tone loop (muffled, low, with distant bubbles).
+
+## Phase 4b (the Tide Keeper, `3-boss`)
+- [placeholder] The Tide Keeper: a huge, gentle, whale-like creature (about 9 m long) with soft glowing eyes and barnacles shaped like little family photos (Now: `scenes/bosses/tide_keeper.tscn` from spheres and boxes.)
+- [placeholder] An attic with a gable roof, rafters, a round window and sheeted furniture (Now: CSG in `area_3_boss.tscn`.)
+- [placeholder] Drains: an old clawfoot bathtub, a kitchen sink on a cabinet, a basement floor grate, a rain gutter downpipe (Now: `scenes/props/drain.tscn`, CSG.)
+- [placeholder] An old armchair and a pile of quilts (Now: CSG.)
+- [placeholder] Anchor 3: a small brass front door key (Now: `scenes/props/front_door_key.tscn` from a torus and boxes.)
+- [placeholder] A sealed dream door: a door with a glowing gold seal/keyhole, and the starry void behind it with an upside-down tower (Now: `scenes/props/sealed_door.tscn`.)
+- [placeholder] Upward rain (the Tide Keeper's goodbye): a soft raindrop texture would help the particles.
+- [placeholder] Sound effects (.ogg) in `assets/audio/sfx/`: `drain.ogg` (water gurgling down a drain), `current.ogg` (a warm underwater swell), `whale.ogg` (a low, gentle whale call), `rain_up.ogg` (soft rain), `unlock.ogg` (an old key turning in a lock, a seal breaking).

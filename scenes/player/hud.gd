@@ -1,5 +1,5 @@
 extends CanvasLayer
-## The in-game HUD: Lucidity / Drowsiness / Air / Dawnbreak bars, crosshair, action
+## The in-game HUD: Lucidity / Drowsiness / Air / Dawnbreak / Echo Call bars, crosshair, action
 ## prompt, objective, messages, fragment pickups, the boss bar, the Anchor banner,
 ## screen effects, the fade for falling asleep, and letterbox bars during cutscenes.
 ## Lives inside the player scene and reads the player's meters directly.
@@ -36,6 +36,8 @@ const LETTERBOX_HEIGHT := 110.0
 @onready var dawnbreak_row: Control = %DawnbreakRow
 @onready var dawnbreak_bar: ProgressBar = %DawnbreakBar
 @onready var dawn_flash: ColorRect = %DawnFlash
+@onready var echo_call_row: Control = %EchoCallRow
+@onready var echo_call_bar: ProgressBar = %EchoCallBar
 @onready var boss_bar: Control = %BossBar
 @onready var boss_name: Label = %BossName
 @onready var boss_progress: ProgressBar = %BossProgress
@@ -79,6 +81,8 @@ func _ready() -> void:
 	GameState.drowsiness_floor_changed.connect(_on_drowsiness_floor_changed)
 	_on_drowsiness_floor_changed(GameState.drowsiness_floor)
 	player.dawnbreak.used.connect(_on_dawnbreak_used)
+	# Echo Call: the same screen ripple as noticing a dream error (sound made visible).
+	player.echo_call.used.connect(_play_ripple)
 	GameState.anchor_collected.connect(_on_anchor_collected)
 	anchor_banner.modulate.a = 0.0
 
@@ -116,6 +120,8 @@ func _process(_delta: float) -> void:
 	air_row.visible = player.head_underwater or not player.air.is_full()
 	dawnbreak_row.visible = GameState.has_ability("dawnbreak")
 	dawnbreak_bar.value = player.dawnbreak.readiness()
+	echo_call_row.visible = GameState.has_ability("echo_call")
+	echo_call_bar.value = player.echo_call.readiness()
 
 
 # --- Drowsiness floor marker ---------------------------------------------------

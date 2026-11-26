@@ -128,6 +128,12 @@ func reset() -> void:
 
 
 func new_game() -> void:
+	if LoadingScreen.is_busy():
+		return
+	# The browser only grants pointer lock from a user action, so request it
+	# from the menu button before the asynchronous loading screen starts.
+	if OS.has_feature("web"):
+		Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
 	reset()
 	DialogueManager.clear_history()
 	go_to_area("1-1")
@@ -171,24 +177,51 @@ func get_area(area_id: String) -> Dictionary:
 
 ## Load an area's scene. Unbuilt areas load the placeholder scene instead.
 func go_to_area(area_id: String) -> void:
+	if LoadingScreen.is_busy():
+		return
 	var area := get_area(area_id)
 	if area.is_empty():
 		push_error("GameState: unknown area '%s'" % area_id)
 		return
 	current_area = area_id
 	current_chapter = area["chapter"]
+	# Mote's hints only fade in Chapter 3 (the confession); earlier areas always
+	# have them (e.g. jumping back with the F1 menu after the confession).
+	if current_chapter < 3:
+		mote_hud_strength = 1.0
 	set_objective("")
 	# A Mote comment from the last area shouldn't carry on into this one.
 	DialogueManager.stop()
 	var scene_path: String = area["scene"]
 	if scene_path.is_empty():
 		scene_path = PLACEHOLDER_AREA_SCENE
-	get_tree().change_scene_to_file(scene_path)
+	var chapter_line: String = area["chapter_title"] if current_chapter > 0 else ""
+	if DisplayServer.get_name() != "headless":
+		get_tree().scene_changed.connect(_preload_following.bind(area_id), CONNECT_ONE_SHOT)
+	LoadingScreen.change_scene(scene_path, chapter_line, area["name"])
 	area_changed.emit(area_id)
 
 
+## Boss endings advance to the next listed area. Doors and exits also queue
+## their own destinations when the new scene enters the tree.
+func _preload_following(area_id: String) -> void:
+	var found := false
+	for chapter in chapters:
+		for area in chapter["areas"]:
+			if found:
+				preload_area(area["id"])
+				return
+			found = area["id"] == area_id
+
+
+func preload_area(area_id: String) -> void:
+	var scene_path: String = get_area(area_id).get("scene", "")
+	if not scene_path.is_empty():
+		LoadingScreen.preload_scene(scene_path)
+
+
 func go_to_main_menu() -> void:
-	get_tree().change_scene_to_file(MAIN_MENU_SCENE)
+	LoadingScreen.change_scene(MAIN_MENU_SCENE)
 
 
 # --- Abilities -----------------------------------------------------------

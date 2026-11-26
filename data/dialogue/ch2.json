@@ -1,5 +1,5 @@
 {
-	"_comment": "Chapter 2 dialogue. Same format as ch1.json: 'vo': true = voice-over, 'note' = stage direction or reviewer note (never shown). Lines marked 'NEW' in their note are not in the Story Bible (tutorial or connective lines written for the first-person version); everything else is quoted from the Bible. Phase 3a: areas 2-1 to 2-3. Speaker ECHO = an Echo whispering.",
+	"_comment": "Chapter 2 dialogue. Same format as ch1.json: 'vo': true = voice-over, 'note' = stage direction or reviewer note (never shown). Lines marked 'NEW' in their note are not in the Story Bible (tutorial or connective lines written for the first-person version); everything else is quoted from the Bible. Phase 3a: areas 2-1 to 2-3. Phase 3b: the Examiner (2-boss), the closing, Anchor 2 and Echo Call. Speaker ECHO = an Echo whispering.",
 	"conversations": {
 		"ch2_opening_ren": [
 			{ "speaker": "REN", "text": "No. No, no, no. Not this place.", "note": "Ren has just landed on the checkered floor; the school bell has rung and nobody came." }
@@ -55,7 +55,7 @@
 			{ "speaker": "MOTE", "text": "Posters don't change their minds. That one's just a poster now.", "note": "NEW" }
 		],
 		"ch2_noticed_trophies": [
-			{ "speaker": "MOTE", "text": "Every trophy in there had the same name on it.", "note": "NEW: lens-only error (every plaque says MARA ALVAREZ)." },
+			{ "speaker": "MOTE", "text": "Every trophy in there had the same name on it.", "note": "NEW: dream error (every plaque says MARA ALVAREZ)." },
 			{ "speaker": "REN", "text": "Can we not.", "note": "NEW" }
 		],
 
@@ -88,7 +88,7 @@
 			{ "speaker": "MOTE", "text": "Got it! Now the other door at the back. Don't turn your back on them.", "note": "NEW: the key is taken." }
 		],
 		"ch2_noticed_calendar": [
-			{ "speaker": "MOTE", "text": "Every day on that calendar was a test. No wonder you're tired.", "note": "NEW: lens-only error in the classroom." }
+			{ "speaker": "MOTE", "text": "Every day on that calendar was a test. No wonder you're tired.", "note": "NEW: dream error in the classroom." }
 		],
 		"ch2_echo_whisper_1": [
 			{ "speaker": "ECHO", "text": "Why even try?", "note": "An Echo whispering (fills Drowsiness)." }
@@ -118,7 +118,94 @@
 			{ "speaker": "MOTE", "text": "\"Final exam.\" Oh, I hate this.", "note": "NEW: the double doors at the top." }
 		],
 		"ch2_noticed_report_card": [
-			{ "speaker": "MOTE", "text": "All F's through the lens. That's not a report card, that's a nightmare.", "note": "NEW: lens-only error in the stairwell." }
+			{ "speaker": "MOTE", "text": "All F's. That's not a report card, that's a nightmare.", "note": "NEW: dream error in the stairwell." }
+		],
+		"ch2_boss_intro": [
+			{ "speaker": "EXAMINER", "text": "REN ALVAREZ. You are late. You are unprepared. You are being graded.", "note": "(booming, echoing voice)" },
+			{ "speaker": "REN", "text": "On what?" },
+			{ "speaker": "EXAMINER", "text": "ON EVERYTHING." }
+		],
+		"ch2_boss_phase1": [
+			{ "speaker": "MOTE", "text": "Those papers going round it... answer sheets! Pulse them back at its face!", "note": "NEW: Phase 1 starts (the weak point)." }
+		],
+		"ch2_boss_pulse_tip": [
+			{ "speaker": "MOTE", "text": "Not the desks! The answer sheets. Hit those.", "note": "NEW: Ren Pulsed the Examiner itself." }
+		],
+		"ch2_boss_first_crack": [
+			{ "speaker": "MOTE", "text": "It cracked! Keep feeding it its own answers!", "note": "NEW: the first sheet hits its face." }
+		],
+		"ch2_boss_mara_appears": [
+			{ "speaker": "MOTE", "text": "Who... is that?", "note": "NEW: the Examiner summons an Echo shaped like Mara (tall, no face)." },
+			{ "speaker": "REN", "text": "...Don't.", "note": "NEW: Ren recognizes the shape and won't say it." }
+		],
+		"ch2_boss_phase2": [
+			{ "speaker": "MOTE", "text": "It's copying you. Everything you do, it does better!", "note": "NEW: Phase 2 starts." }
+		],
+		"ch2_boss_mara_passes": [
+			{ "speaker": "MOTE", "text": "It went right through! Your Pulse can't touch it.", "note": "NEW: the first Pulse passes through the Mara-Echo (Bible: 'Pulse passes right through it')." }
+		],
+		"ch2_boss_mara_hint": [
+			{ "speaker": "MOTE", "text": "Ren... is it actually hurting you?", "note": "Bible: Mote's hint after ~30 seconds of failed attacks." }
+		],
+		"ch2_boss_mara_hint2": [
+			{ "speaker": "MOTE", "text": "Stop fighting it. Just... stand still. Let it come.", "note": "NEW: still stuck after 60 s." }
+		],
+		"ch2_boss_mara_faded": [
+			{ "speaker": "MOTE", "text": "It was never attacking you.", "note": "NEW (from the Bible's direction: 'It was never attacking; Ren was only seeing it as a threat.')" }
+		],
+		"ch2_boss_final_question": [
+			{ "speaker": "EXAMINER", "text": "ARE. YOU. GOOD. ENOUGH?", "note": "Its face has fully cracked; it towers over Ren. It repeats this, louder each time." }
+		],
+		"ch2_boss_phase3": [
+			{ "speaker": "MOTE", "text": "YES or NO? Ren, I don't like either of those.", "note": "NEW: Phase 3 starts; the two answer panels light up." }
+		],
+		"ch2_boss_question": [
+			{ "speaker": "EXAMINER", "text": "ARE. YOU. GOOD. ENOUGH?", "note": "Repeats every ~8 s in Phase 3, louder each time (ambient)." }
+		],
+		"ch2_boss_answer_yes": [
+			{ "speaker": "EXAMINER", "text": "PROVE IT.", "note": "NEW: Ren picked YES (a trap: it heals and gets stronger)." }
+		],
+		"ch2_boss_answer_no": [
+			{ "speaker": "EXAMINER", "text": "THEN WHY ARE YOU STILL HERE?", "note": "NEW: Ren picked NO (a trap: it heals and gets stronger)." }
+		],
+		"ch2_boss_trap": [
+			{ "speaker": "MOTE", "text": "That made it STRONGER. Both answers are wrong, Ren. Maybe the question is.", "note": "NEW: after the first YES/NO pick." }
+		],
+		"ch2_boss_question_hint": [
+			{ "speaker": "MOTE", "text": "Look at the question through your lens. Something's off about it.", "note": "NEW: 25 s into Phase 3 and the question hasn't been noticed." }
+		],
+		"ch2_boss_not_real": [
+			{ "speaker": "REN", "text": "That's not a real question. Nobody gets graded on EVERYTHING.", "note": "Ren noticed the question is the dream error (Lucidity fills)." },
+			{ "speaker": "MOTE", "text": "Your Lucidity's full! Get to its base and give it everything. Q!", "note": "NEW: points at the full-power Dawnbreak." }
+		],
+		"ch2_boss_not_full": [
+			{ "speaker": "MOTE", "text": "Not enough! Fill your Lucidity first, then let it have everything.", "note": "NEW: a Dawnbreak at its base without a full Lucidity bar." }
+		],
+		"ch2_boss_asks_again": [
+			{ "speaker": "EXAMINER", "text": "ARE. YOU. GOOD. ENOUGH?", "note": "NEW: it survived a full-power Dawnbreak (because it was healed) and asks again." }
+		],
+		"ch2_boss_noticed_calendar": [
+			{ "speaker": "MOTE", "text": "That calendar again. Every day a test. Even down here.", "note": "NEW: dream error in the lecture hall." }
+		],
+		"ch2_boss_noticed_report_card": [
+			{ "speaker": "MOTE", "text": "All F's. It followed us all the way down here.", "note": "NEW: dream error in the lecture hall." }
+		],
+		"ch2_closing_buzz": [
+			{ "speaker": "MOTE", "text": "...Do you hear that? Something's buzzing under all that paper.", "note": "NEW: the phone starts buzzing in the rubble." }
+		],
+		"ch2_closing_phone": [
+			{ "speaker": "MOTE", "text": "You're not gonna read them?", "note": "Ren's thumb hovers over the messages without opening them." },
+			{ "speaker": "REN", "text": "...Later." },
+			{ "speaker": "MOTE", "text": "You always say later." }
+		],
+		"ch2_echo_call_try": [
+			{ "speaker": "MOTE", "text": "Your phone... it hums when you hold it. Call out, Ren. Press F and listen.", "note": "NEW: teaches Echo Call right after Anchor 2." }
+		],
+		"ch2_echo_call_wet": [
+			{ "speaker": "MOTE", "text": "That echo came back from under the doors. And it sounded... wet.", "note": "NEW: the echo returns from the doors; water starts pouring in." }
+		],
+		"ch2_somnarch_vo": [
+			{ "speaker": "SOMNARCH", "text": "Shh. You don't have to read them. You don't have to do anything. Come home.", "vo": true, "note": "(V.O.) Water rises fast over Ren's knees, waist and chest. The water swallows the screen." }
 		]
 	}
 }

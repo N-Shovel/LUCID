@@ -1,6 +1,171 @@
 {
-	"_comment": "Chapter 3 dialogue. The rest of Chapter 3 is filled in during Phase 4. Approved change from the Bible: Ren's last Tide Keeper line reads 'It doesn't feel like anything.' (Bible: 'It doesn't anything.').",
+	"_comment": "Chapter 3 dialogue. Same format as ch1.json: 'vo': true = voice-over, 'note' = stage direction or reviewer note (never shown). Lines marked 'NEW' in their note are not in the Story Bible (tutorial or connective lines written for the first-person version); everything else is quoted from the Bible. Phase 4a: areas 3-1 to 3-3. Speakers inside memories: MARA, GRANDMA, PARENTS, and REN at a younger age (the age is in the note). Approved change from the Bible: Ren's last Tide Keeper line reads 'It doesn't feel like anything.' (Bible: 'It doesn't anything.').",
 	"conversations": {
+		"ch3_opening": [
+			{ "speaker": "REN", "text": "This is Grandma's house. We lived here before... before everything got complicated.", "note": "(softly) Ren floats underwater above the house; a lullaby drifts up from somewhere." },
+			{ "speaker": "MOTE", "text": "It's nice." },
+			{ "speaker": "REN", "text": "It was." }
+		],
+		"ch3_swim_down": [
+			{ "speaker": "MOTE", "text": "We can breathe. For now. Let's go down.", "note": "NEW: after the opening, while Ren swims down to the blue door. Swim controls: look where you want to go, W to swim, Space up, Ctrl down." }
+		],
+		"ch3_inside": [
+			{ "speaker": "MOTE", "text": "Ren... your breath. The water's heavier in here.", "note": "NEW: just inside the front door. The Air bar starts to drain." },
+			{ "speaker": "MOTE", "text": "Those warm lights. They feel like memories. Swim through one.", "note": "NEW: teaches the Warm Memory bubbles." }
+		],
+		"ch3_memory_bike": [
+			{ "speaker": "MARA", "text": "I've got you. I've got you... Ren, look. I let go ages ago. You're doing it yourself!", "note": "NEW: Warm Memory, Mara teaching Ren to ride a bike." }
+		],
+		"ch3_memory_fort": [
+			{ "speaker": "MARA", "text": "Password?", "note": "NEW: Warm Memory, the pillow fort." },
+			{ "speaker": "REN", "text": "...Pillow?", "note": "NEW: Ren at about 7." },
+			{ "speaker": "MARA", "text": "Correct. Get in, quick, before Grandma sees the cushions.", "note": "NEW" }
+		],
+		"ch3_memory_grandma": [
+			{ "speaker": "GRANDMA", "text": "Wash your hands, both of you! Ten minutes, and I'm not calling twice.", "note": "NEW: Warm Memory, Grandma cooking." }
+		],
+		"ch3_comfort_first": [
+			{ "speaker": "MOTE", "text": "Mmm. It's so warm here. We could just... rest. A minute.", "note": "NEW: first time in a comfort zone (Air refills, Drowsiness creeps up)." }
+		],
+		"ch3_comfort_drowsy": [
+			{ "speaker": "MOTE", "text": "Ren. Ren! Don't get comfortable. Up!", "note": "NEW: Drowsiness is getting high inside a comfort zone." }
+		],
+		"ch3_air_low": [
+			{ "speaker": "MOTE", "text": "You're running out of air! Find a warm light!", "note": "NEW: the Air bar is nearly empty (plays once per area)." }
+		],
+		"ch3_jam": [
+			{ "speaker": "MOTE", "text": "The stairs are stuffed with floating furniture. Can you Bend it out of the way?", "note": "NEW: at the bottom of the stairwell." }
+		],
+		"ch3_jam_cleared": [
+			{ "speaker": "MOTE", "text": "Upstairs. That's where the bedrooms were, right?", "note": "NEW: after the Bend." },
+			{ "speaker": "REN", "text": "Yeah. Mara's was the first door.", "note": "NEW" }
+		],
+		"ch3_noticed_fishbowl": [
+			{ "speaker": "MOTE", "text": "The only dry thing in the whole house, and it's the fishbowl.", "note": "NEW: dream error noticed (the bowl fills with water)." }
+		],
+		"ch3_noticed_candle": [
+			{ "speaker": "MOTE", "text": "A candle. Burning. At the bottom of a lake. Sure.", "note": "NEW: dream error noticed (the candle goes out)." }
+		],
+
+		"ch3_hallway_enter": [
+			{ "speaker": "MOTE", "text": "So many doors. I thought there were only three bedrooms.", "note": "NEW: top of the stairs, 3-2." },
+			{ "speaker": "REN", "text": "There were. They're not bedrooms anymore.", "note": "NEW" }
+		],
+		"ch3_door_not_yet": [
+			{ "speaker": "MOTE", "text": "It won't budge. I think the house wants us to go in order.", "note": "NEW: trying a door that isn't open yet." }
+		],
+		"ch3_memory_mara_room": [
+			{ "speaker": "REN", "text": "...I brought you milk.", "note": "NEW: Ren at 10, holding a glass of milk. Mara (16) studies late at night." },
+			{ "speaker": "MARA", "text": "You're the best, Ren.", "note": "Mara smiles." }
+		],
+		"ch3_listen": [
+			{ "speaker": "MOTE", "text": "That's where your memory stops. You left the room. But the room didn't stop.", "note": "NEW: first memory room, teaching Echo Call here." },
+			{ "speaker": "MOTE", "text": "Call out, Ren. Listen to what happened after you left.", "note": "NEW" }
+		],
+		"ch3_echo_mara_room": [
+			{ "speaker": "MARA", "text": "...Okay. One more chapter. For Ren.", "note": "NEW, for review: the Bible only gives the after-echoes for the kitchen and the porch. Mara, alone, sliding the milk closer and opening her book again." }
+		],
+		"ch3_memory_kitchen": [
+			{ "speaker": "PARENTS", "text": "Why can't Ren be more like Mara?", "note": "Ren (14) overhears from the doorway. The room goes cold and the water darkens." }
+		],
+		"ch3_kitchen_cold": [
+			{ "speaker": "MOTE", "text": "It's freezing in here. Call out again, Ren. Something's still talking.", "note": "NEW: after the kitchen memory." }
+		],
+		"ch3_echo_kitchen": [
+			{ "speaker": "MARA", "text": "Stop it. Ren's smarter than I ever was.", "note": "Mara's voice, distant, defending Ren to their parents." }
+		],
+		"ch3_memory_porch": [
+			{ "speaker": "MARA", "text": "I'm not abandoning you. I just need you to believe in yourself for once.", "note": "Ren is 19. Mara, packing to leave for a job abroad." },
+			{ "speaker": "REN", "text": "Easy for you to say. You're good at everything.", "note": "A door slams." }
+		],
+		"ch3_porch_after": [
+			{ "speaker": "MOTE", "text": "...Ren. Call out. One more time.", "note": "NEW: after the porch memory." }
+		],
+		"ch3_echo_porch": [
+			{ "speaker": "MARA", "text": "...", "note": "Mara crying quietly on the steps (a soft sob sound plays)." }
+		],
+		"ch3_didnt_know": [
+			{ "speaker": "REN", "text": "She... I didn't know." },
+			{ "speaker": "MOTE", "text": "You never stayed long enough to find out." }
+		],
+		"ch3_letter": [
+			{ "speaker": "MOTE", "text": "Something's on the steps where she sat.", "note": "NEW: points out Memory Fragment #6." }
+		],
+		"ch3_attic_open": [
+			{ "speaker": "MOTE", "text": "The last door's open. The attic.", "note": "NEW: the attic door at the end of the hall unlocks." }
+		],
+
+		"ch3_attic_stairs": [
+			{ "speaker": "MOTE", "text": "The attic stairs. Almost there...", "note": "NEW: bottom of the attic stairs (3-3). Mote sounds tired." }
+		],
+		"ch3_confession": [
+			{ "speaker": "MOTE", "text": "Ren. I need to tell you something. I'm not a guide. I'm you.", "note": "Mote stops and looks at its own paper body, which is going soft and dissolving in the water." },
+			{ "speaker": "REN", "text": "What?" },
+			{ "speaker": "MOTE", "text": "I'm made of your interview notes, right? The things you wrote down because you WANTED to go. I'm the part of you that still wants tomorrow to happen. That's why I'm getting weaker the deeper we go." },
+			{ "speaker": "REN", "text": "Then who's the Somnarch?" },
+			{ "speaker": "MOTE", "text": "Also you. The part that's tired. The part that thinks if you never wake up, nothing can go wrong.", "note": "(pause) before this line." }
+		],
+		"ch3_after_confession": [
+			{ "speaker": "MOTE", "text": "I can't... point the way anymore. You'll have to find it.", "note": "NEW: the hint arrow and enemy warnings dim (Bible: 'Mote is too weak to give hints')." }
+		],
+
+		"ch3_boss_intro": [
+			{ "speaker": "TIDE KEEPER", "text": "Little one. You came home. Stay. The water is warm. Nobody expects anything from you here.", "note": "(slow, warm voice, like a grandparent) The attic: an air pocket at the top, the Tide Keeper filling the flooded space below." },
+			{ "speaker": "REN", "text": "I can't. I have to wake up." },
+			{ "speaker": "TIDE KEEPER", "text": "Why? Out there, you're alone. In here, you're safe." }
+		],
+		"ch3_boss_phase1": [
+			{ "speaker": "MOTE", "text": "It's not attacking. It just... wants us to stay.", "note": "NEW: start of phase 1. Mote is weak (no hint arrow), so it says what to do." },
+			{ "speaker": "MOTE", "text": "The water has to go somewhere. Find the drains. Bend them open.", "note": "NEW" }
+		],
+		"ch3_drain_1": [
+			{ "speaker": "TIDE KEEPER", "text": "Careful, little one. You'll let the warm out.", "note": "NEW: the first drain opens, the water drops." }
+		],
+		"ch3_drain_2": [
+			{ "speaker": "TIDE KEEPER", "text": "Why are you doing this? I kept everything just the way you liked it.", "note": "NEW: the second drain opens. The lullaby turns minor." }
+		],
+		"ch3_drain_3": [
+			{ "speaker": "TIDE KEEPER", "text": "Please... not so fast.", "note": "NEW: the third drain opens." }
+		],
+		"ch3_current": [
+			{ "speaker": "MOTE", "text": "It's pulling us back. Swim against it!", "note": "NEW: the first comfort current (plays once)." }
+		],
+		"ch3_boss_pleading": [
+			{ "speaker": "TIDE KEEPER", "text": "Look, little one. Look who's here. They missed you.", "note": "NEW: phase 2 starts. Memory illusions of Grandma and Mara appear; two more drains are uncovered, each with an illusion copy." },
+			{ "speaker": "MOTE", "text": "They're not real, Ren. Don't go to them. Call out. Listen for what's really there.", "note": "NEW: hints at Echo Call (it reveals the illusion drains)." }
+		],
+		"ch3_illusion_grandma": [
+			{ "speaker": "GRANDMA", "text": "Ren! Dinner's ready! Come sit down, it's getting cold.", "note": "NEW: memory illusion, Grandma calling Ren to dinner (Bible: 'Grandma calling Ren to dinner')." }
+		],
+		"ch3_illusion_mara": [
+			{ "speaker": "MARA", "text": "Ren, wanna play? Just one more game. Please?", "note": "NEW: memory illusion, Mara (16) asking if Ren wants to play." }
+		],
+		"ch3_illusion_caught": [
+			{ "speaker": "TIDE KEEPER", "text": "There. Stay a little longer.", "note": "NEW: Ren walked into an illusion. A drain closes and the water rises again." }
+		],
+		"ch3_fake_drain": [
+			{ "speaker": "MOTE", "text": "That one wasn't real. Call out, Ren. Listen.", "note": "NEW: Ren tried to Bend an illusion drain." }
+		],
+		"ch3_boss_drained": [
+			{ "speaker": "MOTE", "text": "The water's almost gone. Ren... it can't breathe.", "note": "NEW: phase 3. The Tide Keeper lies on the attic floor." }
+		],
+		"ch3_say_goodbye": [
+			{ "speaker": "MOTE", "text": "It's okay. You can let it go.", "note": "NEW: after the Tide Keeper's plea; the 'Say goodbye.' prompt appears." }
+		],
+		"ch3_closing_key": [
+			{ "speaker": "MOTE", "text": "Look. Where it was lying.", "note": "NEW: the house is dry and quiet. A small brass key glows on the attic floor." }
+		],
+		"ch3_closing": [
+			{ "speaker": "MOTE", "text": "Only one more. I can't come with you the rest of the way.", "note": "Mote is barely holding together now, soggy and half-unfolded." },
+			{ "speaker": "REN", "text": "Yes, you can. I'll carry you." },
+			{ "speaker": "MOTE", "text": "You'll carry me anyway. You always have. Just don't forget me when you wake up.", "note": "(small laugh). Then Mote dissolves into paper scraps that float into Ren's pocket." }
+		],
+		"ch3_find_keyhole": [
+			{ "speaker": "REN", "text": "Grandma's key. ...It fits something up here.", "note": "NEW: after Mote dissolves (Ren speaks for themselves now). Points to the glowing keyhole in the attic roof." }
+		],
+		"unlock_sealed": [
+			{ "speaker": "REN", "text": "It's sealed shut. Something could open this.", "note": "NEW: tapping E on a sealed dream door without Unlock." }
+		],
 		"tide_keeper_letting_go": [
 			{ "speaker": "TIDE KEEPER", "text": "Please. It's so quiet here. It doesn't hurt." },
 			{ "speaker": "REN", "text": "I know. That's the problem. It doesn't feel like anything.", "note": "Ren kneels beside the Tide Keeper." }

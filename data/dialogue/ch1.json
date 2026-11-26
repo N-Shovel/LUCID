@@ -65,7 +65,7 @@
 			{ "speaker": "MOTE", "text": "Left Click to Pulse them away. Or hold E on one to freeze it, if you can spare the Lucidity.", "note": "NEW" }
 		],
 		"ch1_lens_only_hint": [
-			{ "speaker": "MOTE", "text": "Something about that mailbox feels off. Look at it through the lens.", "note": "NEW: first lens-only dream error." }
+			{ "speaker": "MOTE", "text": "Something about that mailbox feels off. Look at it through the lens.", "note": "NEW: mailbox shadow dream error." }
 		],
 		"ch1_noticed_shadow": [
 			{ "speaker": "MOTE", "text": "That shadow's pointing at the lamp. Shadows don't do that.", "note": "NEW" }
@@ -134,7 +134,7 @@
 			{ "speaker": "MOTE", "text": "It bounces right off him! Put out his lanterns first.", "note": "NEW: first Pulse while he's shielded." }
 		],
 		"ch1_boss_lens_hint": [
-			{ "speaker": "MOTE", "text": "Low on Lucidity? Some things up here are wrong too. Try the lens... when he's not looking.", "note": "NEW: plays in phase 1 if Lucidity is low (the arena's lens-only errors)." }
+			{ "speaker": "MOTE", "text": "Low on Lucidity? Some things up here are wrong too. Try the lens... when he's not looking.", "note": "NEW: plays in phase 1 if Lucidity is low (the arena's dream errors)." }
 		],
 		"ch1_boss_vulnerable": [
 			{ "speaker": "MOTE", "text": "His light's flickering! Pulse him, now!", "note": "NEW: all four lanterns are out." }
@@ -165,13 +165,13 @@
 			{ "speaker": "SOMNARCH", "text": "Why are you running? You were sleeping so well.", "vo": true, "note": "(V.O., soft and kind) Ren falls into darkness." }
 		],
 		"ch1_noticed_sun": [
-			{ "speaker": "MOTE", "text": "The sun's hanging on a rope. Like a stage prop. Of course it is.", "note": "NEW: lens-only error in the boss arena." }
+			{ "speaker": "MOTE", "text": "The sun's hanging on a rope. Like a stage prop. Of course it is.", "note": "NEW: dream error in the boss arena." }
 		],
 		"ch1_noticed_flame": [
-			{ "speaker": "MOTE", "text": "That candle was burning DOWN. Fire doesn't do that.", "note": "NEW: lens-only error in the boss arena." }
+			{ "speaker": "MOTE", "text": "That candle was out, and its wax was still floating.", "note": "NEW: dream error in the boss arena." }
 		],
 		"ch1_noticed_statue": [
-			{ "speaker": "MOTE", "text": "Did that cat just... watch you? Nope. Not anymore.", "note": "NEW: lens-only error in the boss arena." }
+			{ "speaker": "MOTE", "text": "Did that cat just... watch you? Nope. Not anymore.", "note": "NEW: dream error in the boss arena." }
 		]
 	}
 }

@@ -34,6 +34,12 @@ func _process(_delta: float) -> void:
 		return
 	_has_target = true
 
+	# A point exactly level with the camera's lens plane (e.g. straight overhead
+	# while looking ahead) can't be projected: nudge it a little to the front.
+	var local := camera.global_transform.affine_inverse() * best
+	if absf(local.z) < 0.01:
+		local.z = -0.01
+		best = camera.global_transform * local
 	var behind := camera.is_position_behind(best)
 	var point_2d := camera.unproject_position(best)
 	var rect := Rect2(Vector2.ZERO, size).grow(-EDGE_MARGIN)
