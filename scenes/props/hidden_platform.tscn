@@ -1,0 +1,15 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scenes/props/hidden_platform.gd" id="1_hidden"]
+
+; A platform hidden by the dream: always solid (world layer 1), invisible until
+; Echo Call (F) reaches it. The script builds the mesh and collider from `size`.
+; Origin = the middle of its TOP surface (so placing it at y = 2 means you stand at 2).
+[node name="HiddenPlatform" type="StaticBody3D"]
+collision_mask = 0
+script = ExtResource("1_hidden")
+
+[node name="Mesh" type="MeshInstance3D" parent="."]
+cast_shadow = 0
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="."]

@@ -1,0 +1,394 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scenes/bosses/examiner.gd" id="1_examiner"]
+[ext_resource type="Script" path="res://scenes/bosses/examiner_question.gd" id="2_question"]
+[ext_resource type="Script" path="res://scripts/systems/dream_error.gd" id="3_error"]
+[ext_resource type="PackedScene" path="res://assets/school/school_desk_01.glb" id="4_desk"]
+[ext_resource type="Shader" path="res://scenes/bosses/examiner_fracture.gdshader" id="5_fracture"]
+
+[sub_resource type="BoxMesh" id="Mesh_board"]
+size = Vector3(0.18, 3.4, 1.5)
+
+[sub_resource type="StandardMaterial3D" id="Mat_board"]
+albedo_color = Color(0.12, 0.24, 0.18, 1)
+roughness = 0.95
+
+[sub_resource type="BoxMesh" id="Mesh_frame"]
+size = Vector3(0.24, 3.5, 0.1)
+
+[sub_resource type="StandardMaterial3D" id="Mat_frame"]
+albedo_color = Color(0.5, 0.36, 0.22, 1)
+
+[sub_resource type="CylinderMesh" id="Mesh_face"]
+top_radius = 1.5
+bottom_radius = 1.5
+height = 0.16
+radial_segments = 48
+
+[sub_resource type="StandardMaterial3D" id="Mat_face"]
+albedo_color = Color(0.96, 0.94, 0.88, 1)
+emission_enabled = true
+emission = Color(0.4, 0.38, 0.34, 1)
+emission_energy_multiplier = 0.5
+
+[sub_resource type="TorusMesh" id="Mesh_ring"]
+inner_radius = 0.95
+outer_radius = 1.2
+rings = 48
+
+[sub_resource type="StandardMaterial3D" id="Mat_red"]
+albedo_color = Color(0.85, 0.05, 0.06, 1)
+emission_enabled = true
+emission = Color(0.8, 0.02, 0.04, 1)
+emission_energy_multiplier = 0.8
+
+[sub_resource type="ShaderMaterial" id="Mat_fracture"]
+shader = ExtResource("5_fracture")
+
+[sub_resource type="BoxMesh" id="Mesh_drip"]
+size = Vector3(0.12, 1.0, 0.12)
+
+[sub_resource type="CylinderMesh" id="Mesh_pool"]
+top_radius = 3.2
+bottom_radius = 3.2
+height = 0.03
+radial_segments = 40
+
+[sub_resource type="CylinderShape3D" id="Shape_body"]
+radius = 2.0
+height = 4.0
+
+[sub_resource type="BoxShape3D" id="Shape_question"]
+size = Vector3(6.5, 1.2, 0.4)
+
+[sub_resource type="QuadMesh" id="Mesh_paper"]
+size = Vector2(0.6, 0.8)
+
+[sub_resource type="StandardMaterial3D" id="Mat_paper"]
+cull_mode = 2
+albedo_color = Color(0.95, 0.95, 0.92, 1)
+
+; PLACEHOLDER Examiner (about 8 m tall): a tower of stacked school desks (Poly Haven model) with two
+; chalkboard "arms", dripping red ink, and a giant grade circle for a face.
+; Faces -Z. Origin at its feet. The Body collider (world layer 1) keeps Ren out.
+[node name="Examiner" type="Node3D"]
+script = ExtResource("1_examiner")
+
+[node name="Body" type="StaticBody3D" parent="."]
+collision_mask = 0
+
+; Only 4 m tall, so it doesn't block the view (and the aim) up to the question.
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Body"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2, 0)
+shape = SubResource("Shape_body")
+
+[node name="Desks" type="Node3D" parent="."]
+
+[node name="Desk1" parent="Desks" instance=ExtResource("4_desk")]
+transform = Transform3D(1.4227, -0.0258, 0.6618, 0.0579, 0.7994, 0.0000, -0.7298, 0.0132, 1.2902, -0.1066, -0.0030, 1.1082)
+
+[node name="Desk2" parent="Desks" instance=ExtResource("4_desk")]
+transform = Transform3D(-0.1798, -0.0029, 1.4409, -0.0515, 0.7996, 0.0000, -1.5890, -0.0256, -0.1631, 1.1053, -0.0030, 0.2013)
+
+[node name="Desk3" parent="Desks" instance=ExtResource("4_desk")]
+transform = Transform3D(-0.0371, -0.0021, 1.4496, -0.1773, 0.7950, 0.0000, -1.5898, -0.0886, -0.0339, 0.1059, -0.0010, -1.0759)
+
+[node name="Desk4" parent="Desks" instance=ExtResource("4_desk")]
+transform = Transform3D(1.5541, 0.0766, 0.3157, -0.1570, 0.7962, 0.0000, -0.3467, -0.0171, 1.4152, -1.1278, -0.0015, 0.2496)
+
+[node name="Desk5" parent="Desks" instance=ExtResource("4_desk")]
+transform = Transform3D(-1.3635, -0.0618, 0.7504, -0.1443, 0.7967, 0.0000, -0.8246, -0.0374, -1.2408, 0.3563, -0.0018, 1.0875)
+
+[node name="Desk6" parent="Desks" instance=ExtResource("4_desk")]
+transform = Transform3D(-0.6200, 0.0334, 1.3353, 0.1715, 0.7954, 0.0000, -1.4650, 0.0790, -0.5651, 0.9892, 0.6788, -0.3059)
+
+[node name="Desk7" parent="Desks" instance=ExtResource("4_desk")]
+transform = Transform3D(0.5069, -0.0291, 1.3743, 0.1826, 0.7948, 0.0000, -1.5066, 0.0865, 0.4624, -0.5411, 0.6791, -0.9182)
+
+[node name="Desk8" parent="Desks" instance=ExtResource("4_desk")]
+transform = Transform3D(-1.4426, -0.0365, 0.6236, -0.0808, 0.7990, 0.0000, -0.6874, -0.0174, -1.3091, -0.9679, 0.6773, 0.3437)
+
+[node name="Desk9" parent="Desks" instance=ExtResource("4_desk")]
+transform = Transform3D(1.4901, 0.0342, 0.5245, -0.0734, 0.7991, 0.0000, -0.5781, -0.0133, 1.3518, 0.4589, 0.6772, 0.9319)
+
+[node name="Desk10" parent="Desks" instance=ExtResource("4_desk")]
+transform = Transform3D(1.3486, -0.0132, 0.7798, 0.0314, 0.7998, 0.0000, -0.8602, 0.0084, 1.2225, 0.6008, 0.6769, -0.8567)
+
+[node name="Desk11" parent="Desks" instance=ExtResource("4_desk")]
+transform = Transform3D(0.6243, -0.0036, 1.3350, 0.0184, 0.7999, 0.0000, -1.4731, 0.0084, 0.5658, -0.7424, 1.3568, -0.5447)
+
+[node name="Desk12" parent="Desks" instance=ExtResource("4_desk")]
+transform = Transform3D(1.5682, 0.0554, 0.2700, -0.1128, 0.7980, 0.0000, -0.2971, -0.0105, 1.4246, -0.5245, 1.3577, 0.7766)
+
+[node name="Desk13" parent="Desks" instance=ExtResource("4_desk")]
+transform = Transform3D(0.3605, 0.0081, 1.4126, -0.0714, 0.7992, 0.0000, -1.5573, -0.0347, 0.3270, 0.8984, 1.3572, -0.1637)
+
+[node name="Desk14" parent="Desks" instance=ExtResource("4_desk")]
+transform = Transform3D(0.2342, 0.0056, 1.4343, -0.0768, 0.7990, 0.0000, -1.5810, -0.0380, 0.2124, -0.4745, 1.3572, -0.7732)
+
+[node name="Desk15" parent="Desks" instance=ExtResource("4_desk")]
+transform = Transform3D(-0.9346, -0.0287, 1.1758, -0.0982, 0.7985, 0.0000, -1.2949, -0.0398, -0.8485, -0.3753, 2.0375, 0.7176)
+
+[node name="Desk16" parent="Desks" instance=ExtResource("4_desk")]
+transform = Transform3D(-0.1261, 0.0057, 1.4455, 0.1438, 0.7967, 0.0000, -1.5885, 0.0717, -0.1147, 0.7745, 2.0382, 0.1574)
+
+[node name="Desk17" parent="Desks" instance=ExtResource("4_desk")]
+transform = Transform3D(0.9822, -0.0569, 1.1400, 0.1840, 0.7947, 0.0000, -1.2496, 0.0723, 0.8961, -0.1759, 2.0391, -0.8059)
+
+[node name="Desk18" parent="Desks" instance=ExtResource("4_desk")]
+transform = Transform3D(0.4062, -0.0126, 1.4023, 0.0987, 0.7985, 0.0000, -1.5445, 0.0477, 0.3689, -0.7615, 2.0375, 0.2059)
+
+[node name="Desk19" parent="Desks" instance=ExtResource("4_desk")]
+transform = Transform3D(0.0552, 0.0030, 1.4491, -0.1766, 0.7951, 0.0000, -1.5893, -0.0882, 0.0503, 0.4667, 2.7190, 0.5860)
+
+[node name="Desk20" parent="Desks" instance=ExtResource("4_desk")]
+transform = Transform3D(-1.1818, 0.0103, 0.9773, 0.0280, 0.7998, 0.0000, -1.0782, 0.0094, -1.0711, 0.1054, 2.7169, -0.7162)
+
+[node name="Desk21" parent="Desks" instance=ExtResource("4_desk")]
+transform = Transform3D(0.8827, -0.0207, 1.2087, 0.0750, 0.7991, 0.0000, -1.3323, 0.0313, 0.8008, -0.6619, 2.7172, 0.2472)
+
+[node name="Desk22" parent="Desks" instance=ExtResource("4_desk")]
+transform = Transform3D(-0.3974, -0.0021, 1.4046, -0.0168, 0.7999, 0.0000, -1.5498, -0.0082, -0.3602, 0.4089, 2.7168, 0.5966)
+
+[node name="Desk23" parent="Desks" instance=ExtResource("4_desk")]
+transform = Transform3D(-1.5758, -0.0049, 0.2507, -0.0099, 0.8000, 0.0000, -0.2766, -0.0009, -1.4281, 0.2472, 3.3968, -0.5476)
+
+[node name="Desk24" parent="Desks" instance=ExtResource("4_desk")]
+transform = Transform3D(1.5691, -0.0380, 0.2746, 0.0773, 0.7990, 0.0000, -0.3027, 0.0074, 1.4238, -0.5362, 3.3972, 0.2288)
+
+[node name="Desk25" parent="Desks" instance=ExtResource("4_desk")]
+transform = Transform3D(-1.5949, 0.0618, 0.0315, 0.1235, 0.7976, 0.0000, -0.0346, 0.0014, -1.4497, 0.5527, 3.3979, 0.1534)
+
+[node name="Desk26" parent="Desks" instance=ExtResource("4_desk")]
+transform = Transform3D(0.5614, -0.0114, 1.3576, 0.0648, 0.7994, 0.0000, -1.4970, 0.0303, 0.5091, -0.2020, 4.0771, -0.4464)
+
+[node name="Desk27" parent="Desks" instance=ExtResource("4_desk")]
+transform = Transform3D(0.1915, 0.0077, 1.4396, -0.1274, 0.7974, 0.0000, -1.5834, -0.0632, 0.1740, -0.1714, 4.0779, 0.4769)
+
+[node name="Desk28" parent="Desks" instance=ExtResource("4_desk")]
+transform = Transform3D(1.5694, -0.0506, 0.2671, 0.1029, 0.7983, 0.0000, -0.2941, 0.0094, 1.4252, 0.4123, 4.0775, -0.2842)
+
+[node name="Desk29" parent="Desks" instance=ExtResource("4_desk")]
+transform = Transform3D(1.1394, 0.0149, 1.0176, -0.0419, 0.7998, 0.0000, -1.1224, -0.0147, 1.0330, -0.3666, 4.7569, 0.0005)
+
+[node name="Desk30" parent="Desks" instance=ExtResource("4_desk")]
+transform = Transform3D(1.5490, 0.0094, 0.3632, -0.0195, 0.7999, 0.0000, -0.4006, -0.0025, 1.4037, 0.2398, 4.7568, -0.2639)
+
+; The chalkboard arms pivot at the shoulders (rotation x: negative = raised forward).
+[node name="ArmLeft" type="Node3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.75, 5.3, 0)
+
+[node name="Board" type="MeshInstance3D" parent="ArmLeft"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.15, -1.6, 0)
+mesh = SubResource("Mesh_board")
+surface_material_override/0 = SubResource("Mat_board")
+
+[node name="Frame" type="MeshInstance3D" parent="ArmLeft"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.15, -1.6, -0.75)
+mesh = SubResource("Mesh_frame")
+surface_material_override/0 = SubResource("Mat_frame")
+
+[node name="Scrawl" type="Label3D" parent="ArmLeft"]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, -0.25, -1.2, 0)
+double_sided = true
+modulate = Color(0.9, 0.9, 0.85, 1)
+text = "SHOW
+YOUR
+WORK"
+font_size = 64
+outline_size = 0
+
+[node name="Drip" type="MeshInstance3D" parent="ArmLeft"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.15, -3.6, 0.4)
+mesh = SubResource("Mesh_drip")
+surface_material_override/0 = SubResource("Mat_red")
+
+[node name="ArmRight" type="Node3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.75, 5.3, 0)
+
+[node name="Board" type="MeshInstance3D" parent="ArmRight"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.15, -1.6, 0)
+mesh = SubResource("Mesh_board")
+surface_material_override/0 = SubResource("Mat_board")
+
+[node name="Frame" type="MeshInstance3D" parent="ArmRight"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.15, -1.6, -0.75)
+mesh = SubResource("Mesh_frame")
+surface_material_override/0 = SubResource("Mat_frame")
+
+[node name="Scrawl" type="Label3D" parent="ArmRight"]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 0.25, -1.2, 0)
+double_sided = true
+modulate = Color(0.9, 0.9, 0.85, 1)
+text = "x = ?
+NO
+TALKING"
+font_size = 64
+outline_size = 0
+
+[node name="Drip" type="MeshInstance3D" parent="ArmRight"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.15, -3.5, -0.3)
+mesh = SubResource("Mesh_drip")
+surface_material_override/0 = SubResource("Mat_red")
+
+; The face: a giant grade circle (white disc, red ring, a red "F"), facing -Z.
+[node name="Head" type="Node3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 6.6, -0.3)
+
+[node name="Face" type="MeshInstance3D" parent="Head"]
+transform = Transform3D(1, 0, 0, 0, 0, 1, 0, -1, 0, 0, 0, 0)
+material_overlay = SubResource("Mat_fracture")
+mesh = SubResource("Mesh_face")
+surface_material_override/0 = SubResource("Mat_face")
+
+[node name="Ring" type="MeshInstance3D" parent="Head"]
+transform = Transform3D(1, 0, 0, 0, 0, 1, 0, -1, 0, 0, 0, -0.1)
+material_overlay = SubResource("Mat_fracture")
+mesh = SubResource("Mesh_ring")
+surface_material_override/0 = SubResource("Mat_red")
+
+; Label3D faces +Z by default; turned around to face -Z like the rest of it.
+[node name="Grade" type="Label3D" parent="Head"]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 0, 0, -0.12)
+modulate = Color(0.85, 0.05, 0.06, 1)
+text = "F"
+font_size = 420
+outline_size = 0
+
+[node name="Light" type="OmniLight3D" parent="Head"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -1.5)
+light_color = Color(1, 0.85, 0.75, 1)
+light_energy = 1.5
+omni_range = 9.0
+
+; Red ink dripping down the desks, and pooled around its base.
+[node name="Ink" type="Node3D" parent="."]
+
+[node name="Drip1" type="MeshInstance3D" parent="Ink"]
+transform = Transform3D(1, 0, 0, 0, 1.88, 0, 0, 0, 1, 0.369, 4.09, 1.194)
+mesh = SubResource("Mesh_drip")
+surface_material_override/0 = SubResource("Mat_red")
+
+[node name="Drip2" type="MeshInstance3D" parent="Ink"]
+transform = Transform3D(1, 0, 0, 0, 2.31, 0, 0, 0, 1, 1.165, 4.02, 0.453)
+mesh = SubResource("Mesh_drip")
+surface_material_override/0 = SubResource("Mat_red")
+
+[node name="Drip3" type="MeshInstance3D" parent="Ink"]
+transform = Transform3D(1, 0, 0, 0, 1.45, 0, 0, 0, 1, 1.079, 2.45, -0.631)
+mesh = SubResource("Mesh_drip")
+surface_material_override/0 = SubResource("Mat_red")
+
+[node name="Drip4" type="MeshInstance3D" parent="Ink"]
+transform = Transform3D(1, 0, 0, 0, 1.57, 0, 0, 0, 1, 0.176, 4.09, -1.237)
+mesh = SubResource("Mesh_drip")
+surface_material_override/0 = SubResource("Mat_red")
+
+[node name="Drip5" type="MeshInstance3D" parent="Ink"]
+transform = Transform3D(1, 0, 0, 0, 2.53, 0, 0, 0, 1, -0.860, 1.53, -0.907)
+mesh = SubResource("Mesh_drip")
+surface_material_override/0 = SubResource("Mat_red")
+
+[node name="Drip6" type="MeshInstance3D" parent="Ink"]
+transform = Transform3D(1, 0, 0, 0, 1.28, 0, 0, 0, 1, -1.245, 1.81, 0.109)
+mesh = SubResource("Mesh_drip")
+surface_material_override/0 = SubResource("Mat_red")
+
+[node name="Drip7" type="MeshInstance3D" parent="Ink"]
+transform = Transform3D(1, 0, 0, 0, 1.37, 0, 0, 0, 1, -0.688, 2.70, 1.043)
+mesh = SubResource("Mesh_drip")
+surface_material_override/0 = SubResource("Mat_red")
+
+[node name="Pool" type="MeshInstance3D" parent="Ink"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.02, 0)
+mesh = SubResource("Mesh_pool")
+surface_material_override/0 = SubResource("Mat_red")
+
+; Phase 3: "ARE YOU GOOD ENOUGH?" in front of the cracked face. A dream error
+; (approved adaptation): noticing it through the lens fills Lucidity completely.
+; Billboard text, so it reads the same from anywhere in the hall.
+[node name="Question" type="StaticBody3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 8.6, -1.2)
+collision_layer = 128
+collision_mask = 0
+script = ExtResource("2_question")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Question"]
+shape = SubResource("Shape_question")
+
+[node name="Label" type="Label3D" parent="Question"]
+billboard = 1
+modulate = Color(1, 0.3, 0.25, 1)
+outline_modulate = Color(0.2, 0, 0, 1)
+text = "ARE YOU GOOD ENOUGH?"
+font_size = 150
+outline_size = 18
+
+[node name="DreamError" type="Node" parent="Question"]
+script = ExtResource("3_error")
+lucidity_reward = 100.0
+max_range = 40.0
+
+; Shown after the collapse: blank paper scattered over the heap.
+[node name="BlankPaper" type="Node3D" parent="."]
+visible = false
+
+[node name="Sheet1" type="MeshInstance3D" parent="BlankPaper"]
+transform = Transform3D(-0.8483, 0.5296, 0.0000, 0.0000, 0.0000, 1.0000, 0.5296, 0.8483, 0.0000, 0.000, 0.050, 0.800)
+mesh = SubResource("Mesh_paper")
+surface_material_override/0 = SubResource("Mat_paper")
+
+[node name="Sheet2" type="MeshInstance3D" parent="BlankPaper"]
+transform = Transform3D(-0.0792, -0.9969, 0.0000, 0.0000, 0.0000, 1.0000, -0.9969, 0.0792, 0.0000, 1.010, 0.070, -0.591)
+mesh = SubResource("Mesh_paper")
+surface_material_override/0 = SubResource("Mat_paper")
+
+[node name="Sheet3" type="MeshInstance3D" parent="BlankPaper"]
+transform = Transform3D(0.9997, -0.0257, 0.0000, 0.0000, 0.0000, 1.0000, -0.0257, -0.9997, 0.0000, -1.342, 0.090, -0.755)
+mesh = SubResource("Mesh_paper")
+surface_material_override/0 = SubResource("Mat_paper")
+
+[node name="Sheet4" type="MeshInstance3D" parent="BlankPaper"]
+transform = Transform3D(-0.8724, -0.4887, 0.0000, 0.0000, 0.0000, 1.0000, -0.4887, 0.8724, 0.0000, 0.032, 0.110, 1.910)
+mesh = SubResource("Mesh_paper")
+surface_material_override/0 = SubResource("Mat_paper")
+
+[node name="Sheet5" type="MeshInstance3D" parent="BlankPaper"]
+transform = Transform3D(-0.6803, -0.7330, 0.0000, 0.0000, 0.0000, 1.0000, -0.7330, 0.6803, 0.0000, 1.948, 0.050, -1.184)
+mesh = SubResource("Mesh_paper")
+surface_material_override/0 = SubResource("Mat_paper")
+
+[node name="Sheet6" type="MeshInstance3D" parent="BlankPaper"]
+transform = Transform3D(-0.9151, 0.4032, 0.0000, 0.0000, 0.0000, 1.0000, 0.4032, 0.9151, 0.0000, -2.331, 0.070, -1.260)
+mesh = SubResource("Mesh_paper")
+surface_material_override/0 = SubResource("Mat_paper")
+
+[node name="Sheet7" type="MeshInstance3D" parent="BlankPaper"]
+transform = Transform3D(0.9560, 0.2934, 0.0000, 0.0000, 0.0000, 1.0000, 0.2934, -0.9560, 0.0000, 0.102, 0.090, 3.018)
+mesh = SubResource("Mesh_paper")
+surface_material_override/0 = SubResource("Mat_paper")
+
+[node name="Sheet8" type="MeshInstance3D" parent="BlankPaper"]
+transform = Transform3D(-0.3673, 0.9301, 0.0000, 0.0000, 0.0000, 1.0000, 0.9301, 0.3673, 0.0000, 2.867, 0.110, -1.809)
+mesh = SubResource("Mesh_paper")
+surface_material_override/0 = SubResource("Mat_paper")
+
+[node name="Sheet9" type="MeshInstance3D" parent="BlankPaper"]
+transform = Transform3D(-0.9954, 0.0955, 0.0000, 0.0000, 0.0000, 1.0000, 0.0955, 0.9954, 0.0000, -1.030, 0.050, -0.534)
+mesh = SubResource("Mesh_paper")
+surface_material_override/0 = SubResource("Mat_paper")
+
+[node name="Sheet10" type="MeshInstance3D" parent="BlankPaper"]
+transform = Transform3D(-0.7406, 0.6720, 0.0000, 0.0000, 0.0000, 1.0000, 0.6720, 0.7406, 0.0000, 0.077, 0.070, 1.528)
+mesh = SubResource("Mesh_paper")
+surface_material_override/0 = SubResource("Mat_paper")
+
+[node name="Sheet11" type="MeshInstance3D" parent="BlankPaper"]
+transform = Transform3D(-0.4492, 0.8934, 0.0000, 0.0000, 0.0000, 1.0000, 0.8934, 0.4492, 0.0000, 1.590, 0.090, -1.041)
+mesh = SubResource("Mesh_paper")
+surface_material_override/0 = SubResource("Mat_paper")
+
+[node name="Sheet12" type="MeshInstance3D" parent="BlankPaper"]
+transform = Transform3D(0.9431, -0.3326, 0.0000, 0.0000, 0.0000, 1.0000, -0.3326, -0.9431, 0.0000, -2.032, 0.110, -1.012)
+mesh = SubResource("Mesh_paper")
+surface_material_override/0 = SubResource("Mat_paper")

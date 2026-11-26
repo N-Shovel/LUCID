@@ -1,0 +1,639 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scenes/chapters/ch2/area_2_boss.gd" id="1_area"]
+[ext_resource type="PackedScene" path="res://scenes/player/player.tscn" id="2_player"]
+[ext_resource type="PackedScene" path="res://scenes/bosses/examiner.tscn" id="3_examiner"]
+[ext_resource type="Script" path="res://scenes/bosses/examiner_fight.gd" id="4_fight"]
+[ext_resource type="PackedScene" path="res://scenes/bosses/answer_sheet.tscn" id="5_sheet"]
+[ext_resource type="PackedScene" path="res://scenes/bosses/mara_echo.tscn" id="6_mara"]
+[ext_resource type="PackedScene" path="res://scenes/props/answer_panel.tscn" id="7_panel"]
+[ext_resource type="PackedScene" path="res://scenes/props/phone_anchor.tscn" id="8_phone"]
+[ext_resource type="PackedScene" path="res://scenes/props/checkpoint.tscn" id="9_checkpoint"]
+[ext_resource type="Script" path="res://scripts/systems/hint_marker.gd" id="10_hint"]
+[ext_resource type="Shader" path="res://scenes/props/materials/checker.gdshader" id="11_checker"]
+[ext_resource type="PackedScene" path="res://scenes/props/wall_calendar.tscn" id="12_calendar"]
+[ext_resource type="PackedScene" path="res://scenes/props/report_card.tscn" id="13_report"]
+
+[sub_resource type="Environment" id="Env_hall"]
+background_mode = 1
+background_color = Color(0.01, 0.008, 0.014, 1)
+ambient_light_source = 2
+ambient_light_color = Color(0.75, 0.72, 0.8, 1)
+ambient_light_energy = 0.3
+tonemap_mode = 2
+glow_enabled = true
+fog_enabled = true
+fog_mode = 1
+fog_light_color = Color(0.02, 0.015, 0.025, 1)
+fog_density = 0.8
+fog_depth_begin = 16.0
+fog_depth_end = 42.0
+
+[sub_resource type="ShaderMaterial" id="Mat_floor"]
+render_priority = 0
+shader = ExtResource("11_checker")
+shader_parameter/color_a = Color(0.78, 0.76, 0.7, 1)
+shader_parameter/color_b = Color(0.16, 0.16, 0.18, 1)
+
+[sub_resource type="StandardMaterial3D" id="Mat_tier"]
+albedo_color = Color(0.32, 0.27, 0.24, 1)
+roughness = 0.9
+
+[sub_resource type="StandardMaterial3D" id="Mat_bench"]
+albedo_color = Color(0.55, 0.42, 0.3, 1)
+roughness = 0.8
+
+[sub_resource type="StandardMaterial3D" id="Mat_wall"]
+albedo_color = Color(0.5, 0.55, 0.5, 1)
+roughness = 0.9
+
+[sub_resource type="StandardMaterial3D" id="Mat_doors"]
+albedo_color = Color(0.45, 0.3, 0.2, 1)
+
+[sub_resource type="StandardMaterial3D" id="Mat_board"]
+albedo_color = Color(0.1, 0.2, 0.15, 1)
+roughness = 0.95
+
+[sub_resource type="StandardMaterial3D" id="Mat_water"]
+transparency = 1
+cull_mode = 2
+albedo_color = Color(0.12, 0.3, 0.45, 0.75)
+metallic = 0.3
+roughness = 0.1
+
+[sub_resource type="BoxMesh" id="Mesh_water"]
+size = Vector3(30, 0.05, 30)
+
+[sub_resource type="BoxMesh" id="Mesh_seep"]
+size = Vector3(3.4, 0.02, 1.0)
+
+[sub_resource type="BoxMesh" id="Mesh_tube"]
+size = Vector3(0.25, 0.08, 2.4)
+
+[sub_resource type="StandardMaterial3D" id="Mat_tube"]
+shading_mode = 0
+albedo_color = Color(0.92, 0.95, 1, 1)
+
+; Area 2-boss: the FINAL EXAM lecture hall (Story Bible: "BOSS: THE EXAMINER").
+; Built from placeholders.
+;   A round pit, radius 14, -Z is north. Rows of desks (stepped benches) rise all
+;   around it into the dark, except at the south, where Ren comes in through the
+;   double doors (z = 14.4). The Examiner stands at the middle (0, 0, -3), facing
+;   the doors. The first bench row is 1.7 m up, too high to climb.
+;   Phase 3: two huge answer panels, YES (west) and NO (east), high on the north side.
+;   Dream errors (risky mid-fight): the calendar on the west pit wall,
+;   and the report card on the east pit wall.
+;   The closing: the phone buzzes in the rubble; water pours in under the doors.
+[node name="Area_2_Boss" type="Node3D"]
+script = ExtResource("1_area")
+
+[node name="WorldEnvironment" type="WorldEnvironment" parent="."]
+environment = SubResource("Env_hall")
+
+[node name="Level" type="CSGCombiner3D" parent="."]
+use_collision = true
+
+[node name="Floor" type="CSGCylinder3D" parent="Level"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.5, 0)
+radius = 16.0
+height = 1.0
+sides = 48
+material = SubResource("Mat_floor")
+
+[node name="Tier1" type="CSGCylinder3D" parent="Level"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.825, 0)
+radius = 16.50
+height = 1.650
+sides = 48
+material = SubResource("Mat_tier")
+
+[node name="Hollow" type="CSGCylinder3D" parent="Level/Tier1"]
+operation = 2
+radius = 14.00
+height = 40.0
+sides = 48
+material = SubResource("Mat_tier")
+
+[node name="Tier2" type="CSGCylinder3D" parent="Level"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.300, 0)
+radius = 17.80
+height = 2.600
+sides = 48
+material = SubResource("Mat_tier")
+
+[node name="Hollow" type="CSGCylinder3D" parent="Level/Tier2"]
+operation = 2
+radius = 16.50
+height = 40.0
+sides = 48
+material = SubResource("Mat_tier")
+
+[node name="Tier3" type="CSGCylinder3D" parent="Level"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.775, 0)
+radius = 19.10
+height = 3.550
+sides = 48
+material = SubResource("Mat_tier")
+
+[node name="Hollow" type="CSGCylinder3D" parent="Level/Tier3"]
+operation = 2
+radius = 17.80
+height = 40.0
+sides = 48
+material = SubResource("Mat_tier")
+
+[node name="Tier4" type="CSGCylinder3D" parent="Level"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.250, 0)
+radius = 20.40
+height = 4.500
+sides = 48
+material = SubResource("Mat_tier")
+
+[node name="Hollow" type="CSGCylinder3D" parent="Level/Tier4"]
+operation = 2
+radius = 19.10
+height = 40.0
+sides = 48
+material = SubResource("Mat_tier")
+
+[node name="Tier5" type="CSGCylinder3D" parent="Level"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.725, 0)
+radius = 21.70
+height = 5.450
+sides = 48
+material = SubResource("Mat_tier")
+
+[node name="Hollow" type="CSGCylinder3D" parent="Level/Tier5"]
+operation = 2
+radius = 20.40
+height = 40.0
+sides = 48
+material = SubResource("Mat_tier")
+
+[node name="Tier6" type="CSGCylinder3D" parent="Level"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3.200, 0)
+radius = 23.00
+height = 6.400
+sides = 48
+material = SubResource("Mat_tier")
+
+[node name="Hollow" type="CSGCylinder3D" parent="Level/Tier6"]
+operation = 2
+radius = 21.70
+height = 40.0
+sides = 48
+material = SubResource("Mat_tier")
+
+[node name="Tier7" type="CSGCylinder3D" parent="Level"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3.675, 0)
+radius = 24.30
+height = 7.350
+sides = 48
+material = SubResource("Mat_tier")
+
+[node name="Hollow" type="CSGCylinder3D" parent="Level/Tier7"]
+operation = 2
+radius = 23.00
+height = 40.0
+sides = 48
+material = SubResource("Mat_tier")
+
+[node name="Tier8" type="CSGCylinder3D" parent="Level"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 4.150, 0)
+radius = 25.60
+height = 8.300
+sides = 48
+material = SubResource("Mat_tier")
+
+[node name="Hollow" type="CSGCylinder3D" parent="Level/Tier8"]
+operation = 2
+radius = 24.30
+height = 40.0
+sides = 48
+material = SubResource("Mat_tier")
+
+[node name="Tier9" type="CSGCylinder3D" parent="Level"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 4.625, 0)
+radius = 26.90
+height = 9.250
+sides = 48
+material = SubResource("Mat_tier")
+
+[node name="Hollow" type="CSGCylinder3D" parent="Level/Tier9"]
+operation = 2
+radius = 25.60
+height = 40.0
+sides = 48
+material = SubResource("Mat_tier")
+
+[node name="Tier10" type="CSGCylinder3D" parent="Level"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 5.100, 0)
+radius = 28.20
+height = 10.200
+sides = 48
+material = SubResource("Mat_tier")
+
+[node name="Hollow" type="CSGCylinder3D" parent="Level/Tier10"]
+operation = 2
+radius = 26.90
+height = 40.0
+sides = 48
+material = SubResource("Mat_tier")
+
+; Each tier is a ring (a cylinder minus its Hollow), so together they step up and
+; out like the seats of a lecture hall. The pit and the corridor to the doors are
+; cut out of all of them.
+[node name="Pit" type="CSGCylinder3D" parent="Level"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 8, 0)
+operation = 2
+radius = 14.0
+height = 16.0
+sides = 48
+material = SubResource("Mat_tier")
+
+[node name="EntryCut" type="CSGBox3D" parent="Level"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 6, 18.5)
+operation = 2
+size = Vector3(3.6, 12, 10)
+material = SubResource("Mat_wall")
+
+; A wall across the end of the entry corridor, with the doors in it.
+[node name="DoorWall" type="CSGBox3D" parent="Level"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3, 15.0)
+size = Vector3(3.6, 6, 0.4)
+material = SubResource("Mat_wall")
+
+; The double doors (closed behind Ren), and the bench rows on each tier.
+[node name="Doors" type="Node3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 14.75)
+
+[node name="Left" type="CSGBox3D" parent="Doors"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.8, 1.6, 0)
+size = Vector3(1.55, 3.2, 0.12)
+material = SubResource("Mat_doors")
+
+[node name="Right" type="CSGBox3D" parent="Doors"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.8, 1.6, 0)
+size = Vector3(1.55, 3.2, 0.12)
+material = SubResource("Mat_doors")
+
+[node name="Sign" type="Label3D" parent="Doors"]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 0, 3.8, -0.15)
+pixel_size = 0.006
+modulate = Color(0.95, 0.9, 0.85, 1)
+outline_modulate = Color(0.3, 0, 0.02, 1)
+text = "FINAL EXAM"
+font_size = 96
+outline_size = 16
+
+[node name="Benches" type="CSGCombiner3D" parent="."]
+use_collision = true
+
+[node name="Row1" type="CSGCylinder3D" parent="Benches"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.025, 0)
+radius = 14.70
+height = 0.75
+sides = 48
+material = SubResource("Mat_bench")
+
+[node name="Hollow1" type="CSGCylinder3D" parent="Benches/Row1"]
+operation = 2
+radius = 14.25
+height = 1.0
+sides = 48
+
+[node name="Gap1" type="CSGBox3D" parent="Benches/Row1"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 18.5)
+operation = 2
+size = Vector3(3.6, 2, 10)
+
+[node name="Row2" type="CSGCylinder3D" parent="Benches"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.975, 0)
+radius = 17.20
+height = 0.75
+sides = 48
+material = SubResource("Mat_bench")
+
+[node name="Hollow2" type="CSGCylinder3D" parent="Benches/Row2"]
+operation = 2
+radius = 16.75
+height = 1.0
+sides = 48
+
+[node name="Gap2" type="CSGBox3D" parent="Benches/Row2"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 18.5)
+operation = 2
+size = Vector3(3.6, 2, 10)
+
+[node name="Row3" type="CSGCylinder3D" parent="Benches"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3.925, 0)
+radius = 18.50
+height = 0.75
+sides = 48
+material = SubResource("Mat_bench")
+
+[node name="Hollow3" type="CSGCylinder3D" parent="Benches/Row3"]
+operation = 2
+radius = 18.05
+height = 1.0
+sides = 48
+
+[node name="Gap3" type="CSGBox3D" parent="Benches/Row3"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 18.5)
+operation = 2
+size = Vector3(3.6, 2, 10)
+
+[node name="Row4" type="CSGCylinder3D" parent="Benches"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 4.875, 0)
+radius = 19.80
+height = 0.75
+sides = 48
+material = SubResource("Mat_bench")
+
+[node name="Hollow4" type="CSGCylinder3D" parent="Benches/Row4"]
+operation = 2
+radius = 19.35
+height = 1.0
+sides = 48
+
+[node name="Gap4" type="CSGBox3D" parent="Benches/Row4"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 18.5)
+operation = 2
+size = Vector3(3.6, 2, 10)
+
+[node name="Row5" type="CSGCylinder3D" parent="Benches"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 5.825, 0)
+radius = 21.10
+height = 0.75
+sides = 48
+material = SubResource("Mat_bench")
+
+[node name="Hollow5" type="CSGCylinder3D" parent="Benches/Row5"]
+operation = 2
+radius = 20.65
+height = 1.0
+sides = 48
+
+[node name="Gap5" type="CSGBox3D" parent="Benches/Row5"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 18.5)
+operation = 2
+size = Vector3(3.6, 2, 10)
+
+[node name="Row6" type="CSGCylinder3D" parent="Benches"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 6.775, 0)
+radius = 22.40
+height = 0.75
+sides = 48
+material = SubResource("Mat_bench")
+
+[node name="Hollow6" type="CSGCylinder3D" parent="Benches/Row6"]
+operation = 2
+radius = 21.95
+height = 1.0
+sides = 48
+
+[node name="Gap6" type="CSGBox3D" parent="Benches/Row6"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 18.5)
+operation = 2
+size = Vector3(3.6, 2, 10)
+
+[node name="Row7" type="CSGCylinder3D" parent="Benches"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 7.725, 0)
+radius = 23.70
+height = 0.75
+sides = 48
+material = SubResource("Mat_bench")
+
+[node name="Hollow7" type="CSGCylinder3D" parent="Benches/Row7"]
+operation = 2
+radius = 23.25
+height = 1.0
+sides = 48
+
+[node name="Gap7" type="CSGBox3D" parent="Benches/Row7"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 18.5)
+operation = 2
+size = Vector3(3.6, 2, 10)
+
+[node name="Row8" type="CSGCylinder3D" parent="Benches"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 8.675, 0)
+radius = 25.00
+height = 0.75
+sides = 48
+material = SubResource("Mat_bench")
+
+[node name="Hollow8" type="CSGCylinder3D" parent="Benches/Row8"]
+operation = 2
+radius = 24.55
+height = 1.0
+sides = 48
+
+[node name="Gap8" type="CSGBox3D" parent="Benches/Row8"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 18.5)
+operation = 2
+size = Vector3(3.6, 2, 10)
+
+[node name="Row9" type="CSGCylinder3D" parent="Benches"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 9.625, 0)
+radius = 26.30
+height = 0.75
+sides = 48
+material = SubResource("Mat_bench")
+
+[node name="Hollow9" type="CSGCylinder3D" parent="Benches/Row9"]
+operation = 2
+radius = 25.85
+height = 1.0
+sides = 48
+
+[node name="Gap9" type="CSGBox3D" parent="Benches/Row9"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 18.5)
+operation = 2
+size = Vector3(3.6, 2, 10)
+
+[node name="Row10" type="CSGCylinder3D" parent="Benches"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 10.575, 0)
+radius = 27.60
+height = 0.75
+sides = 48
+material = SubResource("Mat_bench")
+
+[node name="Hollow10" type="CSGCylinder3D" parent="Benches/Row10"]
+operation = 2
+radius = 27.15
+height = 1.0
+sides = 48
+
+[node name="Gap10" type="CSGBox3D" parent="Benches/Row10"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 18.5)
+operation = 2
+size = Vector3(3.6, 2, 10)
+
+[node name="Lights" type="Node3D" parent="."]
+
+[node name="Fluorescent1" type="OmniLight3D" parent="Lights"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.00, 9, 8.50)
+light_color = Color(0.9, 0.95, 1, 1)
+light_energy = 1.6
+omni_range = 15.0
+
+[node name="Tube" type="MeshInstance3D" parent="Lights/Fluorescent1"]
+mesh = SubResource("Mesh_tube")
+surface_material_override/0 = SubResource("Mat_tube")
+
+[node name="Fluorescent2" type="OmniLight3D" parent="Lights"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 7.36, 9, 4.25)
+light_color = Color(0.9, 0.95, 1, 1)
+light_energy = 1.6
+omni_range = 15.0
+
+[node name="Tube" type="MeshInstance3D" parent="Lights/Fluorescent2"]
+mesh = SubResource("Mesh_tube")
+surface_material_override/0 = SubResource("Mat_tube")
+
+[node name="Fluorescent3" type="OmniLight3D" parent="Lights"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 7.36, 9, -4.25)
+light_color = Color(0.9, 0.95, 1, 1)
+light_energy = 1.6
+omni_range = 15.0
+
+[node name="Tube" type="MeshInstance3D" parent="Lights/Fluorescent3"]
+mesh = SubResource("Mesh_tube")
+surface_material_override/0 = SubResource("Mat_tube")
+
+[node name="Fluorescent4" type="OmniLight3D" parent="Lights"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.00, 9, -8.50)
+light_color = Color(0.9, 0.95, 1, 1)
+light_energy = 1.6
+omni_range = 15.0
+
+[node name="Tube" type="MeshInstance3D" parent="Lights/Fluorescent4"]
+mesh = SubResource("Mesh_tube")
+surface_material_override/0 = SubResource("Mat_tube")
+
+[node name="Fluorescent5" type="OmniLight3D" parent="Lights"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -7.36, 9, -4.25)
+light_color = Color(0.9, 0.95, 1, 1)
+light_energy = 1.6
+omni_range = 15.0
+
+[node name="Tube" type="MeshInstance3D" parent="Lights/Fluorescent5"]
+mesh = SubResource("Mesh_tube")
+surface_material_override/0 = SubResource("Mat_tube")
+
+[node name="Fluorescent6" type="OmniLight3D" parent="Lights"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -7.36, 9, 4.25)
+light_color = Color(0.9, 0.95, 1, 1)
+light_energy = 1.6
+omni_range = 15.0
+
+[node name="Tube" type="MeshInstance3D" parent="Lights/Fluorescent6"]
+mesh = SubResource("Mesh_tube")
+surface_material_override/0 = SubResource("Mat_tube")
+
+; A chalkboard on the north wall, behind the Examiner (above the benches).
+[node name="Chalkboard" type="CSGBox3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 12.5, -28)
+size = Vector3(16, 5, 0.3)
+material = SubResource("Mat_board")
+
+[node name="Writing" type="Label3D" parent="Chalkboard"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0.2)
+modulate = Color(0.9, 0.9, 0.85, 1)
+text = "FINAL EXAM: EVERYTHING"
+font_size = 200
+outline_size = 0
+
+; Starts in the middle, facing the doors (+Z).
+[node name="Examiner" parent="." instance=ExtResource("3_examiner")]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 0, 0, -3)
+
+[node name="Sheets" type="Node3D" parent="."]
+
+[node name="Sheet1" parent="Sheets" instance=ExtResource("5_sheet")]
+
+[node name="Sheet2" parent="Sheets" instance=ExtResource("5_sheet")]
+
+[node name="Sheet3" parent="Sheets" instance=ExtResource("5_sheet")]
+
+[node name="Sheet4" parent="Sheets" instance=ExtResource("5_sheet")]
+
+[node name="MaraEcho" parent="." instance=ExtResource("6_mara")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 4)
+
+; Phase 3's two traps, high up on either side of the Examiner, turned toward the doors.
+[node name="YesPanel" parent="." instance=ExtResource("7_panel")]
+transform = Transform3D(0.809, 0, 0.5878, 0, 1, 0, -0.5878, 0, 0.809, -8.5, 4.5, -8)
+answer = "YES"
+color = Color(0.45, 1, 0.55, 1)
+
+[node name="NoPanel" parent="." instance=ExtResource("7_panel")]
+transform = Transform3D(0.809, 0, -0.5878, 0, 1, 0, 0.5878, 0, 0.809, 8.5, 4.5, -8)
+answer = "NO"
+color = Color(1, 0.45, 0.4, 1)
+
+; Question marks, ink and desks are added here (keep it at the origin).
+[node name="Summons" type="Node3D" parent="."]
+
+[node name="Fight" type="Node" parent="." node_paths=PackedStringArray("player", "examiner", "mara_echo", "sheets_root", "summons_root", "yes_panel", "no_panel")]
+script = ExtResource("4_fight")
+player = NodePath("../Player")
+examiner = NodePath("../Examiner")
+mara_echo = NodePath("../MaraEcho")
+sheets_root = NodePath("../Sheets")
+summons_root = NodePath("../Summons")
+yes_panel = NodePath("../YesPanel")
+no_panel = NodePath("../NoPanel")
+
+; Anchor 2 is in the rubble, in front of where the Examiner stood.
+[node name="Phone" parent="." instance=ExtResource("8_phone")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.6, 0.15, -0.6)
+
+; Dream errors on the pit wall: the calendar (west), the report card (east).
+[node name="WallCalendar" parent="." instance=ExtResource("12_calendar")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -13.93, 1.0, 4)
+
+[node name="DreamError" parent="WallCalendar"]
+mote_line = "ch2_boss_noticed_calendar"
+
+[node name="ReportCard" parent="." instance=ExtResource("13_report")]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 13.93, 1.0, 4)
+
+[node name="DreamError" parent="ReportCard"]
+mote_line = "ch2_boss_noticed_report_card"
+
+; The closing: water seeps in under the doors, then rises over everything.
+[node name="Water" type="Node3D" parent="."]
+
+[node name="Seep" type="MeshInstance3D" parent="Water"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 0.01, 0, 0.02, 14.2)
+visible = false
+mesh = SubResource("Mesh_seep")
+surface_material_override/0 = SubResource("Mat_water")
+
+[node name="Surface" type="MeshInstance3D" parent="Water"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.3, 0)
+visible = false
+mesh = SubResource("Mesh_water")
+surface_material_override/0 = SubResource("Mat_water")
+
+[node name="Player" parent="." instance=ExtResource("2_player")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 11.5)
+
+[node name="EntryCheckpoint" parent="." instance=ExtResource("9_checkpoint")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 11.5)
+
+[node name="Markers" type="Node3D" parent="."]
+
+; Where Ren kneels to dig out the phone.
+[node name="PhoneSpot" type="Marker3D" parent="Markers"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.6, 0, 1.4)
+
+[node name="Hints" type="Node3D" parent="."]
+
+[node name="Phone" type="Marker3D" parent="Hints"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.6, 0.4, -0.6)
+script = ExtResource("10_hint")
+
+[editable path="WallCalendar"]
+[editable path="ReportCard"]
