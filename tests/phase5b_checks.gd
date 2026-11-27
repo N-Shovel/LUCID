@@ -110,6 +110,8 @@ func _test_phase_1(area: Node) -> void:
 		if i == 0:
 			_check(somnarch.stunned, "Dawnbreak [Q] pins it in light (stunned)")
 			_check(somnarch.unmasked_model.visible, "its body shows while it's lit")
+			await _frames(20)
+			_check(somnarch.poser.pose["LeftArm"].x > deg_to_rad(60.0), "it flinches, arms up across its face")
 		await _pulse_at(player, somnarch.get_pulse_point())
 		await _frames(3)
 	_check(fight.hits == SomnarchFight.PHASE1_HITS, "three Pulses while it's stunned (%d)" % fight.hits)

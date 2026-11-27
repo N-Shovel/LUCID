@@ -134,7 +134,10 @@ func _test_intro_and_phase_1() -> void:
 	var examiner: Node3D = area.examiner
 	await _wait_for(60, func(): return player.is_in_cutscene())
 	_check(player.is_in_cutscene(), "the intro cutscene starts on arrival")
-	await _wait_for(240, func(): return DialogueManager.is_active())
+	_check(examiner.collapsed, "it starts as a heap of desks")
+	# It rises out of the heap (about 4 s) before it speaks.
+	await _wait_for(480, func(): return DialogueManager.is_active())
+	_check(not examiner.collapsed, "the Examiner rises out of the heap")
 	_check(DialogueManager._active_id == "ch2_boss_intro", "the Examiner: 'REN ALVAREZ. You are late...'")
 	await _pump_dialogue(1200, func(): return fight.is_active())
 	OS.delay_msec(300)

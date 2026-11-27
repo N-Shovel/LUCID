@@ -128,6 +128,7 @@ func _test_letting_go_and_closing(area: Node) -> void:
 	await _frames(240)
 	_check(_surface(area) < 0.5, "the water is nearly gone (surface %.1f)" % _surface(area))
 	_check(area.keeper.lying, "the Tide Keeper lies on the floor")
+	_check(area.keeper._struggle > 0.0, "it heaves for breath on the floor")
 	_check(player.speed_multiplier == 1.0, "the heavy controls are gone")
 	await _place(player, Vector3(0, 0.1, 3.0), 0)
 	await _hold("move_forward", 200, func(): return area.keeper.interactable.enabled)

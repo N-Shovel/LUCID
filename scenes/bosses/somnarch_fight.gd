@@ -49,6 +49,9 @@ const STUN_SECONDS := 5.0
 const FULL_POWER_STUN_SECONDS := 7.5
 ## Phase 1 spots: a ring around the throne.
 const PHASE1_RING := 9.0
+## Phase 1: it walks after Ren between blinks (m/s), stopping this far away (m).
+const STALK_SPEED := 1.1
+const STALK_STOP := 5.0
 
 # Phase 2
 const PHASE2_HITS := 3
@@ -216,6 +219,7 @@ func start_phase(number: int) -> void:
 			somnarch.scale = Vector3.ONE
 			somnarch.set_dark(false)
 			somnarch.global_position = FLOAT_POINT
+			somnarch.set_floating(true)
 			set_flooded(true, 2.0)
 			player.air.drain_rate = AIR_DRAIN
 			player.calm_water = false
@@ -257,6 +261,8 @@ func clear_summons() -> void:
 
 func _win(won_phase: int) -> void:
 	stop()
+	if won_phase == 1:
+		somnarch.hold_up_the_dark(false)
 	_update_bar()
 	phase_won.emit(won_phase)
 
@@ -321,6 +327,7 @@ func _physics_process(delta: float) -> void:
 func _phase1_tick(delta: float) -> void:
 	if somnarch.visible:
 		somnarch.face_toward(player.global_position, delta)
+		_stalk(delta)
 	if hits < PHASE1_HITS and not _between:
 		_blink_timer -= delta
 		if _blink_timer <= 0.0 and not somnarch.stunned:
@@ -379,6 +386,7 @@ func _phase3_tick(delta: float) -> void:
 	_plead_timer -= delta
 	if _plead_timer <= 0.0:
 		_plead_timer = PLEAD_EVERY
+		somnarch.plead_gesture()
 		if not DialogueManager.is_active():
 			DialogueManager.start("ch4_boss_plead", false)
 	_update_bar()
@@ -387,6 +395,19 @@ func _phase3_tick(delta: float) -> void:
 
 
 # --- Phase 1: the Endless Dusk -----------------------------------------------------------
+
+## Between blinks it walks after Ren in the dark (never onto the throne's pillows,
+## never closer than STALK_STOP).
+func _stalk(delta: float) -> void:
+	var flat := Vector3(player.global_position.x, 0.0, player.global_position.z)
+	var me := Vector3(somnarch.global_position.x, 0.0, somnarch.global_position.z)
+	var next := me.move_toward(flat, STALK_SPEED * delta)
+	if _between or somnarch.stunned or somnarch.scale.x < 0.99 or me.distance_to(flat) < STALK_STOP \
+			or next.length() < THRONE_CLEARANCE or next.length() > ARENA_RADIUS - 1.0:
+		somnarch.set_walking(false)
+		return
+	somnarch.step_toward(player.global_position, STALK_SPEED, delta)
+
 
 ## Vanish and reappear at another spot on the ring (its eyes first).
 func _blink() -> void:
@@ -415,6 +436,12 @@ func _throw_orb() -> void:
 	var alive := summons_root.get_children().filter(func(n): return n.scene_file_path == ORB_SCENE.resource_path).size()
 	if alive >= MAX_ORBS:
 		return
+	# It winds up and hurls it: the orb leaves its hand after the wind-up.
+	var id := _run_id
+	somnarch.throw_gesture()
+	await get_tree().create_timer(Somnarch.WIND_UP).timeout
+	if id != _run_id or not _active or not somnarch.visible or somnarch.stunned:
+		return
 	var orb := ORB_SCENE.instantiate()
 	orb.arena_radius = ARENA_RADIUS
 	orb.position = somnarch.global_position + Vector3.UP * 1.8 - somnarch.global_basis.z * 0.8
@@ -428,6 +455,8 @@ func _summon_drowser() -> void:
 	if drowsers.size() >= MAX_DROWSERS:
 		return
 	var spot := _ring_spot(12.0, 8.0)
+	if somnarch.visible and not somnarch.stunned:
+		somnarch.summon_gesture()
 	var drowser := DROWSER_SCENE.instantiate()
 	drowser.position = spot
 	drowser.notice_range = 30.0
@@ -468,11 +497,14 @@ func _light_moons() -> void:
 	_between = true
 	for moon in moons:
 		_show_moon(moon, not _moon_was_snuffed(moon))
+	somnarch.set_walking(false)
 	if somnarch.global_position.distance_to(throne_point.global_position) > 1.0:
 		await somnarch.vanish(0.4)
 		if id != _run_id:
 			return
 		await somnarch.appear_at(throne_point.global_position + Vector3.UP * 0.6, 0.6)
+	# On the throne it holds the dark up with both arms while the moons burn.
+	somnarch.hold_up_the_dark(true)
 	_update_moon_objective()
 	DialogueManager.start("ch4_boss_moons", false)
 
@@ -543,6 +575,7 @@ func _ask_next() -> void:
 	if not copy.visible:
 		return
 	AudioManager.play_sound_at("whisper", copy.get_face_position(), 0.0)
+	copy.ask_gesture()
 	if not DialogueManager.is_active():
 		DialogueManager.start(line, false)
 
@@ -555,6 +588,7 @@ func _throw_question() -> void:
 	if throwers.is_empty():
 		return
 	var copy: Somnarch = throwers.pick_random()
+	copy.throw_gesture()
 	var question := QUESTION_SCENE.instantiate()
 	question.arena_radius = ARENA_RADIUS
 	question.bounces = 0

@@ -297,6 +297,20 @@ res://
 - **Never `await` a tween or signal that may already be over** (with cutscenes skipped, a 0.05 s
   tween can finish during an earlier wait): check `tween.is_running()` first.
 
+## Code conventions (boss body language, added 2026-11-27)
+- **`BonePoser`** (`scripts/systems/bone_poser.gd`): poses a rigged model in code. `setup(skeleton,
+  frame, names)`, `pose_to({"LeftArm": Vector3(pitch, roll, yaw)}, s)` in degrees in the frame's
+  axes (+ pitch swings a limb forward and leans an upward bone back; + roll lifts the right arm
+  out; yaw swings a raised arm across the body), `rest()`, and `cycle` (radians, refilled each
+  frame by the owner for breathing/walking/swimming). Used by the Somnarch (Ren rig) and the Tide
+  Keeper (whale bones).
+- **Pose check:** `tools/pose_preview.gd -- <somnarch|tide_keeper|examiner> <folder>` (needs a
+  window) renders every pose into one contact sheet.
+- **Boss spec:** `docs/boss_mechanics.md` lists each boss's moves, phases, death and the
+  model/rig/animation work still needed (for hand-made animation later).
+- **Examiner:** starts the intro as a heap and `rise()`s; `collapse(s, with_paper)`,
+  `boom()` (nods its question), `collapsed`.
+
 ## Assets
 - All assets live in `assets/` and are listed in `assets/ASSETS.md` with their license.
 - Read `assets/ASSETS.md` before using anything, and pick assets by file name.

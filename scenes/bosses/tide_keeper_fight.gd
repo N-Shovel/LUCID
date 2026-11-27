@@ -184,6 +184,7 @@ func _update_currents(delta: float) -> void:
 	_current_left = CURRENT_SECONDS
 	_current_target = _nearest(cozy_spots)
 	AudioManager.play_sound_at("current", keeper.global_position, 2.0)
+	keeper.exhale()
 	if not _said_current:
 		_said_current = true
 		DialogueManager.start("ch3_current", false)

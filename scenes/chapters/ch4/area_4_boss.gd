@@ -120,6 +120,8 @@ func _intro() -> void:
 	await somnarch.unmask(2.0)
 	await Cutscene.wait(self, 0.8)
 	await Cutscene.say("ch4_boss_unmasked")
+	# "(standing slowly, voice cracking) Then I'll make you stay."
+	await somnarch.straighten(1.6)
 	await Cutscene.look_level(player, 0.6)
 	Cutscene.end(player)
 	GameState.set_flag("4-boss:intro")
@@ -193,6 +195,8 @@ func _final_choice() -> void:
 	player.velocity = Vector3.ZERO
 	player.hud.set_boss_bar(0.0)
 	AudioManager.play_sound("cold")
+	# Face to face in the frozen water, the Somnarch is crying.
+	somnarch.cry(1.5)
 	if not GameState.debug_skip_cutscenes:
 		await Cutscene.wait_until_safe(player)
 		Cutscene.begin(player)

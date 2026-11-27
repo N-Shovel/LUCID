@@ -67,10 +67,16 @@ func _intro() -> void:
 		GameState.set_flag("2-boss:intro")
 		_run_fight(1)
 		return
+	# It starts as a heap of desks in the middle of the hall...
+	examiner.set_collapsed(false)
 	await Cutscene.wait_until_safe(player)
 	Cutscene.begin(player)
-	# The Examiner rises in the middle of the hall.
-	await Cutscene.look_at(player, examiner.get_face_position(), 1.8)
+	await Cutscene.look_at(player, examiner.global_position + Vector3.UP * 0.8, 1.0)
+	# ...and the Examiner rises: the desks fly up into a tower, the face lights.
+	AudioManager.play_sound_at("rumble", examiner.global_position + Vector3.UP, 6.0)
+	Cutscene.look_at(player, examiner.get_standing_face_position(), 3.0)
+	await examiner.rise(3.0)
+	await Cutscene.look_at(player, examiner.get_face_position(), 0.4)
 	AudioManager.play_sound_at("examiner", examiner.get_face_position(), 6.0)
 	await Cutscene.wait(self, 0.4)
 	await Cutscene.say("ch2_boss_intro")

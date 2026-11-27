@@ -244,6 +244,7 @@ func _phase3_tick(delta: float) -> void:
 		_repeat_timer = REPEAT_SECONDS
 		if examiner.question.is_asking():
 			examiner.question.repeat_louder()
+			examiner.boom()
 			AudioManager.play_sound_at("examiner", examiner.get_face_position(), -2.0 + 2.0 * examiner.question.loudness)
 			if not DialogueManager.is_active():
 				DialogueManager.start("ch2_boss_question", false)

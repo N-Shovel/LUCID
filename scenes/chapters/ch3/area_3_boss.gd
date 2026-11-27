@@ -140,6 +140,7 @@ func _pleading() -> void:
 	Cutscene.begin(player)
 	await Cutscene.look_at(player, keeper.get_face_position(), 1.2)
 	AudioManager.play_sound_at("whale", keeper.get_face_position(), 4.0)
+	keeper.call_out()
 	for illusion in fight.illusions:
 		illusion.fade_to(0.85, 1.5)
 	await Cutscene.wait(self, 0.6)
