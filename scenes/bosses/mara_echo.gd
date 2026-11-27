@@ -16,7 +16,7 @@ extends CharacterBody3D
 ## - CALM (it reached Ren and Ren is still still): it stops and does nothing.
 ##   After a few seconds it fades away (`faded`). Moving or attacking at any
 ##   point sends it back to MIRROR.
-## PLACEHOLDER look: the faceless student model, taller and tinted night-blue.
+## Look: the Mara model (scenes/characters/mara.tscn), taller and tinted night-blue.
 
 ## Ren attacked it (Pulse passed through it). The fight counts these for Mote's hint.
 signal attacked
@@ -48,8 +48,10 @@ var _skin := StandardMaterial3D.new()
 var _alpha := 1.0
 
 @onready var body: Node3D = $Body
-@onready var arm_left: Node3D = $Body/SleeveL
-@onready var arm_right: Node3D = $Body/SleeveR
+## Pivots whose rotation.x the arm swing sets; _pose_arms() copies them onto the arm bones.
+@onready var arm_left: Node3D = $ArmLeft
+@onready var arm_right: Node3D = $ArmRight
+@onready var skeleton: Skeleton3D = body.find_children("*", "Skeleton3D", true, false)[0]
 @onready var light: OmniLight3D = $Light
 
 
@@ -172,6 +174,8 @@ func _face(point: Vector3) -> void:
 func _set_arms(pitch: float) -> void:
 	arm_left.rotation_degrees.x = lerpf(arm_left.rotation_degrees.x, -pitch, 0.1)
 	arm_right.rotation_degrees.x = lerpf(arm_right.rotation_degrees.x, -pitch, 0.1)
+	_pose_arm("mixamorig_LeftArm", arm_left.rotation.x)
+	_pose_arm("mixamorig_RightArm", arm_right.rotation.x)
 
 
 # --- Mirroring Ren -------------------------------------------------------------
@@ -222,3 +226,15 @@ func _set_alpha(alpha: float) -> void:
 	_alpha = alpha
 	_skin.albedo_color.a = alpha
 	light.light_energy = 0.6 * alpha
+
+
+## Turn an arm bone around the body's sideways (X) axis by `angle`, from its rest pose.
+func _pose_arm(bone_name: String, angle: float) -> void:
+	var bone := skeleton.find_bone(bone_name)
+	if bone < 0:
+		return
+	var axis := ((skeleton.global_transform.affine_inverse() * global_transform).basis.orthonormalized() * Vector3.RIGHT).normalized()
+	var parent := skeleton.get_bone_parent(bone)
+	var parent_rest := skeleton.get_bone_global_rest(parent).basis if parent >= 0 else Basis()
+	var raised := Basis(axis, angle) * skeleton.get_bone_global_rest(bone).basis
+	skeleton.set_bone_pose_rotation(bone, (parent_rest.inverse() * raised).get_rotation_quaternion())

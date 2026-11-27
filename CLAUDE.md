@@ -236,9 +236,11 @@ res://
 - In use: `mote_fox.glb` (Mote, `mote.tscn`), `lamplighter.glb` (Body of `lamplighter.tscn`;
   `lamplighter.gd` turns the `mixamorig_RightArm` bone to follow the `ArmRight` pivot),
   `tide_keeper_whale.glb` (Model of `tide_keeper.tscn`), `ren.glb` via
-  `scenes/characters/ren.tscn` (memory figures Ren 14 and 19).
+  `scenes/characters/ren.tscn` (memory figures Ren 14 and 19), `mara.glb` via
+  `scenes/characters/mara.tscn` (Mara memory figures, the 3-boss illusion, and the Mara-Echo,
+  whose `ArmLeft`/`ArmRight` pivots drive the arm bones).
 - Waiting for a place: `robot.glb`, `cloaked_figure.glb` (`scenes/characters/cloaked_figure.tscn`,
-  likely the Somnarch in Phase 5). No Mara model yet.
+  likely the Somnarch in Phase 5).
 
 ## First-person adaptation of the mechanics
 - **Noticing dream errors (Lucidity):** Raycast from the camera center. Looking at an object in the

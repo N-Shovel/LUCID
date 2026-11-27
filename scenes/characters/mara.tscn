@@ -1,0 +1,10 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://assets/characters/mara.glb" id="1_mara"]
+
+; Mara, Ren's sister (Tripo model, Mixamo-rigged). 1.65 m tall, faces -Z like the NPCs.
+; Used by the Ch. 3 memory figures (in their glowing material) and the Mara-Echo.
+[node name="Mara" type="Node3D"]
+
+[node name="Model" parent="." instance=ExtResource("1_mara")]
+transform = Transform3D(-1.65, 0, 0, 0, 1.65, 0, 0, 0, -1.65, 0, 0, 0)

@@ -1,14 +1,14 @@
 [gd_scene format=3]
 
-[ext_resource type="PackedScene" path="res://assets/school/faceless_student.glb" id="student"]
+[ext_resource type="PackedScene" path="res://scenes/characters/mara.tscn" id="mara"]
 [ext_resource type="Script" path="res://scenes/bosses/mara_echo.gd" id="1_mara"]
 
 [sub_resource type="CapsuleShape3D" id="Shape_body"]
 radius = 0.35
 height = 2.1
 
-; PLACEHOLDER Mara-Echo: the faceless student model, 1.25x taller, tinted
-; night-blue by the script. Faces -Z. Layer 3 ("enemy" = 4), collides with the
+; The Mara-Echo: the Mara model, 1.25x taller, drawn see-through night-blue by
+; the script (so her face doesn't show). Faces -Z. Layer 3 ("enemy" = 4), collides with the
 ; world (1) so it can't walk through the Examiner. Floating motion mode.
 [node name="MaraEcho" type="CharacterBody3D"]
 collision_layer = 4
@@ -20,8 +20,13 @@ script = ExtResource("1_mara")
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.05, 0)
 shape = SubResource("Shape_body")
 
-[node name="Body" parent="." instance=ExtResource("student")]
+[node name="Body" parent="." instance=ExtResource("mara")]
 transform = Transform3D(1.25, 0, 0, 0, 1.25, 0, 0, 0, 1.25, 0, 0, 0)
+
+; Empty pivots at the shoulders: mara_echo.gd turns the arm bones to match them.
+[node name="ArmLeft" type="Node3D" parent="."]
+
+[node name="ArmRight" type="Node3D" parent="."]
 
 ; Above and behind its head, so it outlines it instead of lighting it from inside.
 [node name="Light" type="OmniLight3D" parent="."]

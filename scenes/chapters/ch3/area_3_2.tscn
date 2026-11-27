@@ -12,6 +12,7 @@
 [ext_resource type="Script" path="res://scenes/props/echo_memory.gd" id="10_echo"]
 [ext_resource type="Script" path="res://scenes/props/drift.gd" id="11_drift"]
 [ext_resource type="PackedScene" path="res://assets/school/faceless_student.glb" id="12_student"]
+[ext_resource type="PackedScene" path="res://scenes/characters/mara.tscn" id="17_mara"]
 [ext_resource type="PackedScene" path="res://scenes/characters/ren.tscn" id="16_ren"]
 [ext_resource type="PackedScene" path="res://assets/town/child.glb" id="13_child"]
 
@@ -451,7 +452,7 @@ script = ExtResource("9_hint")
 [node name="Mara16" parent="Rooms/Mara/Memory" instance=ExtResource("8_figure")]
 transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, -6.5, 0, -6.2)
 display_name = "Mara (16)"
-appearance = ExtResource("12_student")
+appearance = ExtResource("17_mara")
 
 [node name="Ren10" parent="Rooms/Mara/Memory" instance=ExtResource("8_figure")]
 transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -4.3, 0, -6)
@@ -463,7 +464,7 @@ appearance = ExtResource("13_child")
 [node name="Maraafter" parent="Rooms/Mara/After" instance=ExtResource("8_figure")]
 transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -6.6, 0, -6.2)
 display_name = "Mara after"
-appearance = ExtResource("12_student")
+appearance = ExtResource("17_mara")
 tint = Color(0.55, 0.78, 1, 1)
 
 [node name="Furniture" type="CSGCombiner3D" parent="Rooms/Mara"]
@@ -561,7 +562,7 @@ model_scale = 0.94
 [node name="Maraafter" parent="Rooms/Kitchen/After" instance=ExtResource("8_figure")]
 transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 4.1, 0, -12)
 display_name = "Mara after"
-appearance = ExtResource("12_student")
+appearance = ExtResource("17_mara")
 tint = Color(0.55, 0.78, 1, 1)
 
 [node name="Furniture" type="CSGCombiner3D" parent="Rooms/Kitchen"]
@@ -627,7 +628,7 @@ script = ExtResource("9_hint")
 [node name="Mara21" parent="Rooms/Porch/Memory" instance=ExtResource("8_figure")]
 transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, -5.2, 0, -18.2)
 display_name = "Mara (21)"
-appearance = ExtResource("12_student")
+appearance = ExtResource("17_mara")
 
 [node name="Ren19" parent="Rooms/Porch/Memory" instance=ExtResource("8_figure")]
 transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -3, 0, -18)

@@ -41,4 +41,5 @@ screen is generated from this table.
 | characters/mote_fox.glb | Mote, the origami paper fox, re-rigged in Blender | LUCID project | Generated with Tripo AI, rigged in Blender | Project-owned, all rights reserved (check Tripo plan terms) |
 | characters/robot.glb | Robot with a red ring head, Mixamo-rigged (not placed yet) | LUCID project | Generated with Tripo AI | Project-owned, all rights reserved (check Tripo plan terms) |
 | characters/cloaked_figure.glb | Robed, hooded figure, not rigged (for Chapter 4, not placed yet) | LUCID project | Generated with Tripo AI | Project-owned, all rights reserved (check Tripo plan terms) |
+| characters/mara.glb | Mara, Ren's sister (red jacket), Mixamo-rigged: memory figures and the Mara-Echo | LUCID project | Generated with Tripo AI | Project-owned, all rights reserved (check Tripo plan terms) |
 | characters/*_3d_model_basecolor.jpg | Colour textures of the character models above (extracted from the .glb files by Godot) | LUCID project | Generated with Tripo AI | Project-owned, all rights reserved (check Tripo plan terms) |

@@ -106,7 +106,6 @@ Status key: **[placeholder]** = something in the game stands in for it now.
 ## Phase 3b (the Examiner, `2-boss`)
 - [placeholder] The Examiner's head: a giant red grade circle with an "F", cracks, and red ink drips (Now: a cream disc with a red torus and box drips. The desk tower itself is the real Poly Haven desk.)
 - [placeholder] Chalkboard arms for the Examiner (two framed chalkboards, about 3.5 m long) (Now: green and brown boxes.)
-- [placeholder] Mara-Echo: a tall faceless girl in a school uniform, Ren's sister's shape, night-blue and slightly see-through (Now: the faceless student model, 1.25x taller, tinted blue.)
 - [placeholder] Ren's phone (Anchor 2): a modern smartphone, low-poly, screen up (Now: two black/blue boxes with a label "3 UNREAD MESSAGES FROM MARA".)
 - [placeholder] The Examiner's projectiles: a glowing red "?" and a wet red ink X on the floor (Now: a Label3D "?" and two flat red bars.)
 - [placeholder] Huge glowing YES and NO signs (Now: boxes with Label3D text.)

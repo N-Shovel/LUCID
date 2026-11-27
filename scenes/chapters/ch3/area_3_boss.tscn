@@ -14,7 +14,7 @@
 [ext_resource type="Script" path="res://scripts/systems/hint_marker.gd" id="12_hint"]
 [ext_resource type="PackedScene" path="res://scenes/props/checkpoint.tscn" id="13_checkpoint"]
 [ext_resource type="PackedScene" path="res://assets/town/old_woman.glb" id="14_grandma"]
-[ext_resource type="PackedScene" path="res://assets/school/faceless_student.glb" id="15_student"]
+[ext_resource type="PackedScene" path="res://scenes/characters/mara.tscn" id="18_mara"]
 [ext_resource type="Script" path="res://scenes/props/drift.gd" id="16_drift"]
 
 [sub_resource type="Environment" id="Env_attic"]
@@ -293,7 +293,7 @@ display_name = "Grandma (illusion)"
 
 [node name="Mara" parent="Illusions" instance=ExtResource("9_figure")]
 transform = Transform3D(0.866, 0, -0.5, 0, 1, 0, 0.5, 0, 0.866, -3.2, 0, -2.4)
-appearance = ExtResource("15_student")
+appearance = ExtResource("18_mara")
 display_name = "Mara (illusion)"
 
 ; The comfort current's glowing streak: the fight stretches it along its local Z.
