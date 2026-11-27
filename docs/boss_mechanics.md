@@ -262,3 +262,8 @@ No paid steps (Tripo credits or paid assets) were used for any of this.
 `docs/boss_poses/` holds the current renders from `tools/pose_preview.gd` (front and side
 view per step, in the order of `_steps()` in that tool): `somnarch_sheet.png`, `somnarch_masked_sheet.png`,
 `tide_keeper_sheet.png`, `examiner_sheet.png`.
+
+## Fight clips
+
+`docs/boss_clips/*.gif` are short recordings of each fight, made with
+`tools/fight_capture.gd` (see its header) and `tools/frames_to_gif.py`.
