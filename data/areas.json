@@ -55,7 +55,10 @@
 				  "debug_starts": ["Floor of Dusk (lanterns)", "Floor of Loops", "Floor of Water (Fragment #7)"] },
 				{ "id": "4-2", "name": "The Hall of Masks", "scene": "res://scenes/chapters/ch4/area_4_2.tscn", "phase": 5,
 				  "debug_starts": ["All masks broken (True Ending unlocked)", "At the sleeping doors"] },
-				{ "id": "4-boss", "name": "Final Boss: The Somnarch", "scene": "", "phase": 5 }
+				{ "id": "4-boss", "name": "Final Boss: The Somnarch", "scene": "res://scenes/chapters/ch4/area_4_boss.tscn", "phase": 5,
+				  "debug_starts": ["Phase 1: the endless dusk", "Phase 2: the endless test (three copies)", "Phase 3: the endless sleep (the flood)", "The final choice (all masks broken: both choices)", "The final choice (a mask unbroken: Destroy only)"] },
+				{ "id": "4-end", "name": "Waking Up (the ending)", "scene": "res://scenes/chapters/ch4/ending.tscn", "phase": 5,
+				  "debug_starts": ["Normal Ending", "True Ending (with the post-credits scene)"] }
 			]
 		}
 	]

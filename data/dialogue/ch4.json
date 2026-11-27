@@ -1,5 +1,5 @@
 {
-	"_comment": "Chapter 4 dialogue. Same format as ch1.json: 'vo': true = voice-over, 'note' = stage direction or reviewer note (never shown). Lines marked 'NEW' in their note are not in the Story Bible (tutorial or connective lines written for the first-person version); everything else is quoted from the Bible. Phase 5a: areas 4-1 (the Collapsing Descent) and 4-2 (the Hall of Masks). Mote is gone after Ch. 3, so Ren talks to themself here. New speakers: MASK (the porcelain masks, Ren's doubts) and CLASSMATE (in a Warm Memory).",
+	"_comment": "Chapter 4 dialogue. Same format as ch1.json: 'vo': true = voice-over, 'note' = stage direction or reviewer note (never shown). Lines marked 'NEW' in their note are not in the Story Bible (tutorial or connective lines written for the first-person version); everything else is quoted from the Bible. Phase 5a: areas 4-1 (the Collapsing Descent) and 4-2 (the Hall of Masks). Phase 5b: 4-boss (the Somnarch, the final choice) and 4-end (both endings). Mote is gone after Ch. 3, so Ren talks to themself here. New speakers: MASK (the porcelain masks, Ren's doubts) and CLASSMATE (in a Warm Memory).",
 	"conversations": {
 		"ch4_opening_ren": [
 			{ "speaker": "REN", "text": "Okay. Down it is.", "note": "(to the empty pocket) Ren at the 'top' of the inverted tower, looking down into the galaxy. Far below, the faint light of the Throne." }
@@ -86,6 +86,89 @@
 		],
 		"ch4_doors": [
 			{ "speaker": "REN", "text": "Sleeping faces. Grandma's key, one more time.", "note": "NEW: walking up to the double doors at the end of the hall." }
+		],
+		"ch4_boss_hello": [
+			{ "speaker": "SOMNARCH", "text": "Hello, Ren.", "note": "Phase 5b, 4-boss. The Throne Room: it sits on the throne of pillows, blankets and stars." },
+			{ "speaker": "REN", "text": "You're me. Mote told me." }
+		],
+		"ch4_boss_unmasked": [
+			{ "speaker": "SOMNARCH", "text": "I'm the part of you that's tired. I'm the part that turned off the alarm. That didn't reply to Mara. That skipped the practice.", "note": "After it removes the mask: underneath is Ren's own face, exhausted, dark circles." },
+			{ "speaker": "SOMNARCH", "text": "I'm not evil, Ren. I'm protecting you." },
+			{ "speaker": "REN", "text": "From what?" },
+			{ "speaker": "SOMNARCH", "text": "From tomorrow. If you go to that interview, you might fail. If you call Mara, she might still be angry. But if you stay here... nothing bad ever happens again." },
+			{ "speaker": "REN", "text": "Nothing GOOD happens either." },
+			{ "speaker": "SOMNARCH", "text": "Then I'll make you stay.", "note": "(standing slowly, voice cracking)" }
+		],
+		"ch4_boss_phase1": [
+			{ "speaker": "REN", "text": "It took the light. All of it. Only its eyes...", "note": "NEW: ambient, Phase 1 (The Endless Dusk) begins: the arena goes dark." }
+		],
+		"ch4_boss_dark_hint": [
+			{ "speaker": "REN", "text": "I can't hit what I can't see. Light first. (Dawnbreak [Q])", "note": "NEW: tip after 14 s of Phase 1 without a hit." }
+		],
+		"ch4_boss_stunned_hint": [
+			{ "speaker": "REN", "text": "It's stuck in the light. Now, while it's still! (Pulse)", "note": "NEW: tip the first time Dawnbreak pins it." }
+		],
+		"ch4_boss_moons": [
+			{ "speaker": "SOMNARCH", "text": "Why fight the dark? You like the dark. You stay up every night just to avoid the morning.", "note": "Mid-phase: it creates four giant MOON LANTERNS that keep the dark going." }
+		],
+		"ch4_boss_three": [
+			{ "speaker": "REN", "text": "Three of me. Only one's real. ...Listen for it. (Echo Call [F])", "note": "NEW: ambient, Phase 2 (The Endless Test) begins: a lecture hall; it splits into three copies." }
+		],
+		"ch4_copy_fail": [
+			{ "speaker": "SOMNARCH", "text": "What if you fail?", "note": "A copy's question (Phase 2)." }
+		],
+		"ch4_copy_forgive": [
+			{ "speaker": "SOMNARCH", "text": "What if she doesn't forgive you?", "note": "A copy's question (Phase 2)." }
+		],
+		"ch4_copy_enough": [
+			{ "speaker": "SOMNARCH", "text": "What if you're not enough?", "note": "A copy's question (Phase 2)." }
+		],
+		"ch4_boss_wrong": [
+			{ "speaker": "REN", "text": "Not that one. Hollow. ...And now they're awake.", "note": "NEW: a fake copy shattered: a wave of Echoes wakes." }
+		],
+		"ch4_boss_real_hit": [
+			{ "speaker": "REN", "text": "That one. That was really me.", "note": "NEW: hit the real copy (rounds 1 and 2); the copies shuffle." }
+		],
+		"ch4_boss_find_out": [
+			{ "speaker": "REN", "text": "Maybe I'll fail. Maybe she won't forgive me. I still have to FIND OUT.", "note": "End of Phase 2." }
+		],
+		"ch4_boss_plead": [
+			{ "speaker": "SOMNARCH", "text": "Please. I'm so tired. Aren't you tired?", "note": "Phase 3 (The Endless Sleep): ambient, repeated while Ren swims against the whirlpool." }
+		],
+		"ch4_boss_pillows": [
+			{ "speaker": "REN", "text": "Not into the pillows. Up. Swim UP to it.", "note": "NEW: tip the first time the whirlpool drags Ren down to the throne." }
+		],
+		"ch4_boss_bubbles": [
+			{ "speaker": "REN", "text": "Something's calling. From up there.", "note": "NEW: the first anchor bubble appears." }
+		],
+		"ch4_anchor_alarm": [
+			{ "speaker": "REN", "text": "(The alarm clock rings.)", "note": "Anchor bubble 1. Stage direction from the Bible, shown as Ren's thought." }
+		],
+		"ch4_anchor_phone": [
+			{ "speaker": "MARA", "vo": true, "text": "Ren?", "note": "Anchor bubble 2: the phone buzzes." }
+		],
+		"ch4_anchor_key": [
+			{ "speaker": "REN", "text": "(The key jingles.)", "note": "Anchor bubble 3." }
+		],
+		"ch4_anchor_heart": [
+			{ "speaker": "REN", "text": "(And beneath everything, a faint rhythm. Thump... thump...)", "note": "Anchor bubble 4." }
+		],
+		"ch4_final_frozen": [
+			{ "speaker": "REN", "text": "The water stopped. ...You're crying.", "note": "NEW: the water freezes in place; Ren and the Somnarch float face to face. Then the two choices." }
+		],
+		"ch4_choice_hold": [
+			{ "speaker": "REN", "text": "I know you're tired. I'm tired too. You were just trying to keep me safe.", "note": "OPTION B: Ren pulls the Somnarch into a hug." },
+			{ "speaker": "REN", "text": "But I can't sleep forever. I'm scared. I'm going anyway. And you're coming with me." }
+		],
+		"ch4_mote_returns": [
+			{ "speaker": "MOTE", "text": "Told you we'd make it.", "note": "Mote's paper scraps float out of Ren's pocket, unfold, and become whole again, glowing." }
+		],
+		"ch4_normal_end": [
+			{ "speaker": "REN", "vo": true, "text": "One thing at a time.", "note": "NORMAL ENDING, final shot: Ren walking into the interview building alone." }
+		],
+		"ch4_true_call": [
+			{ "speaker": "MARA", "text": "...Ren?", "note": "TRUE ENDING: on the phone, surprised, sleepy." },
+			{ "speaker": "REN", "text": "Hey. Sorry it's early. I just... I had a really long dream. Can we talk?" }
 		]
 	}
 }

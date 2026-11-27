@@ -26,8 +26,27 @@ give me exact click-by-click steps.
 - **Built, waiting for approval: Phase 5a** (Chapter 4 areas `4-1` The Collapsing Descent: the
   top of the upside-down tower, the Floor of Dusk, the Floor of Loops, the Floor of Water with
   Fragment #7; and `4-2` The Hall of Masks: four masks and the sleeping doors).
-- **Next (after approval):** Phase 5b: the Somnarch in `4-boss` (3 phases; the model is
-  `scenes/characters/cloaked_figure.tscn`), the final choice and both endings.
+- **Built, waiting for approval: Phase 5b** (the Somnarch in `4-boss`: the unmasking, Phase 1
+  the endless dusk, Phase 2 the three copies, Phase 3 the flood and the whirlpool; the final
+  choice; Anchor 4 (the heartbeat); and `4-end` with the Normal and True Endings and the
+  post-credits paper fox).
+- **Next (after approval):** Phase 6 (wrap-up).
+- **Phase 5b adaptations to confirm:**
+  - The throne stands in the middle of the platform. In Phase 3 the Somnarch floats high above
+    it and the whirlpool pulls Ren DOWN into the pillows (they fill Drowsiness): "swim against
+    the current" = swim up to it. A ceiling under the water's surface keeps Ren from breathing
+    there; the four anchor bubbles refill Air and each weakens the current.
+  - Phase 1: Dawnbreak stuns it for 5 s (7.5 s at full power); 3 Pulse hits, then the four moon
+    lanterns (Bend, 1.4 s each instead of the Lamplighter's 2.5 s).
+  - Phase 2: three rounds; each round the copies move and the real one is picked again at
+    random. Pulse the real one to win the round.
+  - The final choice is two glowing panels ("DESTROY IT." / "HOLD IT.") like the Examiner's.
+    Without all four masks broken, "HOLD IT." doesn't appear at all (the Bible: "only available
+    if").
+  - Anchor 4 (the heartbeat) is collected in both endings, right before the white light.
+  - Normal Ending: no post-credits scene (the Bible lists it under the True Ending). Each ending
+    ends on a "THE END" card and goes back to the main menu; real credits come with Phase 6.
+  - The unmasked Somnarch is the Ren model scaled to 2.4 m in a robe of blankets (placeholder).
 - **Phase 5a adaptations to confirm:**
   - The Bible's "lanterns relight themselves" on the Floor of Dusk: Dawnbreak lights every dead
     lantern in reach, but the dark puts each one out again after about 9 s (15 s at full power),
@@ -260,6 +279,23 @@ res://
   land), `_arrive(floor)` (no fade, used by the debug starts). Loop settings are the constants at
   the top (`LOOP_SECONDS`, `LOOP_SLICES`, `LOOP_CHANGES`, `FIRST_ECHOES`). A dark hallway slice
   uses `set_process(false)` (not `process_mode`, which would also switch off its door).
+
+## Code conventions (added in Phase 5b)
+- **The Somnarch fight** (`somnarch_fight.gd`, class `SomnarchFight`; story in `area_4_boss.gd`):
+  `health()` is the boss bar (a third per phase); `set_progress(n)` for debug starts;
+  `set_dark(on, s)` dims the arena's environment and lamps; `set_flooded(on, s)` raises the water
+  and makes the ceiling solid. Phase 3 constants (`PULL_SPEED`, `SWIRL_SPEED`, `BUBBLE_WEAKEN`,
+  `REACH_RANGE`, `AIR_DRAIN`) are at the top.
+- **`somnarch.tscn`** (class `Somnarch`): `unmask()`, `set_unmasked(on)`, `set_dark(on)` (only
+  the eyes glow), `stun(s)`, `flash_hit()`, `vanish()`, `appear_at(point)`, `shatter()`,
+  `soften_into_light(point)`; signals `pulsed`, `dawnbroken`, `echo_called`. With `is_copy` on it
+  answers Echo Call: `is_real` = its voice echoes back (gold ripple), a fake answers flat (grey).
+- **`dusk_orb.tscn`**: the question-mark projectile script with bigger numbers (+30 Drowsiness).
+- **Endings:** `GameState.ending` ("normal"/"true") is set by 4-boss; area `4-end`
+  (`ending.tscn`) plays it with its own Camera3D (no player), then goes to the main menu.
+  Debug starts 1 = Normal, 2 = True. `GameState.ANCHORS[4]` is the heartbeat.
+- **Never `await` a tween or signal that may already be over** (with cutscenes skipped, a 0.05 s
+  tween can finish during an earlier wait): check `tween.is_running()` first.
 
 ## Assets
 - All assets live in `assets/` and are listed in `assets/ASSETS.md` with their license.

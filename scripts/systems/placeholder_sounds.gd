@@ -72,6 +72,14 @@ static func create(sound_name: String) -> AudioStream:
 		"whale":      stream = _sweep(90.0, 60.0, 2.2)             # the Tide Keeper's low, gentle call
 		"rain_up":    stream = _noise_burst(2.5)                   # soft rain (falling upward)
 		"unlock":     stream = _tones([660.0, 990.0], 0.4)         # a key turning, a seal breaking
+		# Ch. 4: the Somnarch and the endings.
+		"dusk_orb":   stream = _sweep(160.0, 90.0, 0.8)            # the Somnarch throws a dusk orb
+		"real_voice": stream = _melody([659.3, 523.3, 659.3], 0.3) # the real copy's voice echoes back
+		"fake_voice": stream = _tones([233.1, 246.9], 0.4)         # a copy's hollow, flat answer
+		"heartbeat":  stream = _melody([55.0, 0.0, 55.0, 0.0, 0.0, 0.0], 0.16) # thump... thump...
+		"key_jingle": stream = _tones([1760.0, 2093.0, 2637.0], 0.5) # keys jingling
+		"phone_ring": stream = _melody([880.0, 0.0, 880.0, 0.0], 0.25) # a call ringing out
+		"typing":     stream = _noise_burst(0.08)                  # one tap on a phone keyboard
 		_:
 			return null
 	return stream

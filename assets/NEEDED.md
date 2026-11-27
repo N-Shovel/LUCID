@@ -146,3 +146,15 @@ Status key: **[placeholder]** = something in the game stands in for it now.
 - [placeholder] Huge double doors carved with sleeping faces and a gold keyhole (Now: `scenes/props/sleeping_doors.tscn`, boxes and spheres.)
 - [placeholder] Sound effects (.ogg) in `assets/audio/sfx/`: `rumble.ogg` (a tower groaning), `crumble.ogg` (stone breaking away and falling), `shatter.ogg` (porcelain breaking), `whisper.ogg` (a soft whisper from a mask). Until then the existing placeholder beeps play.
 - [upcoming] Ambience: a void room tone (a low, wide hum with faint chimes).
+
+## Phase 5b (the Somnarch, `4-boss`, and the endings, `4-end`)
+- [placeholder] The Somnarch: a tall figure robed in layered blankets with a smooth white porcelain mask that comes off to show Ren's own exhausted face (dark circles). One model with a removable mask would be ideal. (Now: `scenes/bosses/somnarch.tscn`: the cloaked figure with a squashed-sphere mask; unmasked = the Ren model scaled to 2.4 m inside blanket cylinders.)
+- [placeholder] The throne: stacked pillows, blankets and stars on a round floating platform (Now: CSG in `area_4_boss.tscn`.)
+- [placeholder] Moon lanterns: big pale moon-shaped lanterns (Now: the Lamplighter's `boss_lantern.tscn`.)
+- [placeholder] Dusk orbs: dark swirling balls with a violet glow (Now: `scenes/bosses/dusk_orb.tscn`, two spheres.)
+- [placeholder] A lecture hall: tiered desks and chalkboards (Now: see-through boxes and boards with chalk text.)
+- [placeholder] A whirlpool: swirling water streaks (Now: glowing capsules turning around the throne.)
+- [placeholder] Ren's bedroom: a desk, a chair, a lamp, a digital alarm clock, a window over a city; and a scholarship interview building (Now: CSG in `ending.tscn`.)
+- [placeholder] The post-credits paper fox: Ren's interview notes folded into a small, still fox (Now: `mote_fox.glb` scaled down.)
+- [placeholder] Sound effects (.ogg) in `assets/audio/sfx/`: `dusk_orb.ogg` (a low whoosh of darkness), `real_voice.ogg` (a voice echoing back, warm), `fake_voice.ogg` (a flat, hollow answer), `heartbeat.ogg` (a single slow heartbeat, deep), `key_jingle.ogg` (keys jingling), `phone_ring.ogg` (an outgoing call ringing), `typing.ogg` (one soft tap on a phone keyboard).
+- [upcoming] Music: the final fight (soft, sad, building) and a gentle sunrise theme for the True Ending.

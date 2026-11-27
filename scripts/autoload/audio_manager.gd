@@ -99,6 +99,13 @@ const SOUND_FILES := {
 	"whale": "res://assets/audio/sfx/whale.ogg",
 	"rain_up": "res://assets/audio/sfx/rain_up.ogg",
 	"unlock": "res://assets/audio/sfx/unlock.ogg",
+	"dusk_orb": "res://assets/audio/sfx/dusk_orb.ogg",
+	"real_voice": "res://assets/audio/sfx/real_voice.ogg",
+	"fake_voice": "res://assets/audio/sfx/fake_voice.ogg",
+	"heartbeat": "res://assets/audio/sfx/heartbeat.ogg",
+	"key_jingle": "res://assets/audio/sfx/key_jingle.ogg",
+	"phone_ring": "res://assets/audio/sfx/phone_ring.ogg",
+	"typing": "res://assets/audio/sfx/typing.ogg",
 }
 
 

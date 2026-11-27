@@ -1,0 +1,37 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scenes/bosses/somnarch.gd" id="1_somnarch"]
+[ext_resource type="PackedScene" path="res://scenes/characters/cloaked_figure.tscn" id="2_cloak"]
+[ext_resource type="PackedScene" path="res://scenes/characters/ren.tscn" id="3_ren"]
+
+; The Somnarch (Ch. 4 final boss). PLACEHOLDER look (see assets/NEEDED.md):
+;   Masked    the cloaked figure model (2.4 m) with a white porcelain mask (built in code).
+;   Unmasked  the Ren model scaled to 2.4 m (1.37x) inside a blanket robe (built in code):
+;             Ren's own tired face. Shown after the mask comes off.
+; Faces -Z. The glowing eyes sit at EYE_HEIGHT (2.18 m) in front of the face.
+[node name="Somnarch" type="Node3D"]
+script = ExtResource("1_somnarch")
+
+[node name="Masked" parent="." instance=ExtResource("2_cloak")]
+
+[node name="Unmasked" type="Node3D" parent="."]
+
+[node name="Ren" parent="Unmasked" instance=ExtResource("3_ren")]
+transform = Transform3D(1.37, 0, 0, 0, 1.37, 0, 0, 0, 1.37, 0, 0, 0)
+
+[node name="Mask" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 0.45, 0, 2.18, -0.2)
+cast_shadow = 0
+
+[node name="Eyes" type="Node3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.18, -0.29)
+
+[node name="Light" type="OmniLight3D" parent="Eyes"]
+light_color = Color(0.75, 0.8, 1, 1)
+light_energy = 0.4
+omni_range = 2.5
+
+[node name="Glow" type="OmniLight3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.6, -0.8)
+light_energy = 0.0
+omni_range = 6.0

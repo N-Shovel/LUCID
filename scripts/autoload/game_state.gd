@@ -38,6 +38,8 @@ const ANCHORS := {
 		"text": "Press F to call out and hear distant echoes, which reveal hidden paths and invisible platforms."},
 	3: {"name": "THE FRONT DOOR KEY", "ability": "UNLOCK",
 		"text": "Open \"sealed\" dream doors and shortcuts."},
+	4: {"name": "THE HEARTBEAT", "ability": "WAKE UP",
+		"text": "A sound filling the whole universe: Ren's own heartbeat."},
 }
 
 ## Falling asleep deeper raises the lowest Drowsiness can drain to by this much,
@@ -56,6 +58,8 @@ var anchors_collected: Array[int] = []
 var drowsiness_floor := 0.0
 ## Hall of Masks (Ch. 4). All masks broken unlocks the "Hold it" ending choice.
 var masks_broken: Array[String] = []
+## How the game ended (set by 4-boss, read by the ending scene): "normal" or "true".
+var ending := ""
 ## Where the player respawns after "falling asleep deeper".
 var checkpoint_area: String = ""
 var checkpoint_position: Vector3 = Vector3.ZERO
@@ -118,6 +122,7 @@ func reset() -> void:
 	anchors_collected.clear()
 	set_drowsiness_floor(0.0)
 	masks_broken.clear()
+	ending = ""
 	checkpoint_area = ""
 	checkpoint_position = Vector3.ZERO
 	checkpoint_yaw = 0.0
