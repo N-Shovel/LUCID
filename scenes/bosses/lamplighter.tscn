@@ -6,6 +6,7 @@
 [ext_resource type="PackedScene" path="res://assets/characters/lamplighter.glb" id="body"]
 
 [ext_resource type="PackedScene" path="res://scenes/props/lantern_housing.tscn" id="housing"]
+[ext_resource type="Texture2D" path="res://assets/town/glass_cracks.png" id="cracks"]
 
 [sub_resource type="SphereMesh" id="Mesh_glow"]
 radius = 0.11
@@ -16,6 +17,16 @@ albedo_color = Color(1, 0.75, 0.35, 1)
 emission_enabled = true
 emission = Color(1, 0.6, 0.2, 1)
 emission_energy_multiplier = 3.0
+
+[sub_resource type="StandardMaterial3D" id="Mat_cracks"]
+transparency = 1
+shading_mode = 0
+cull_mode = 2
+albedo_texture = ExtResource("cracks")
+
+[sub_resource type="QuadMesh" id="Mesh_cracks"]
+material = SubResource("Mat_cracks")
+size = Vector2(0.24, 0.26)
 
 [sub_resource type="CapsuleShape3D" id="Shape_body"]
 radius = 0.6
@@ -71,6 +82,22 @@ scale = Vector3(0.90, 0.80, 0.90)
 cast_shadow = 0
 mesh = SubResource("Mesh_glow")
 surface_material_override/0 = SubResource("Mat_flame")
+
+; Cracks in the lantern-head glass (from fight phase 2 on): a see-through crack
+; picture just outside the front and back glass (he faces Ren while fighting). Hidden until set_glass_cracked(true).
+[node name="Cracks" type="Node3D" parent="Head"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.12, 0)
+visible = false
+
+[node name="Front" type="MeshInstance3D" parent="Head/Cracks"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -0.19)
+cast_shadow = 0
+mesh = SubResource("Mesh_cracks")
+
+[node name="Back" type="MeshInstance3D" parent="Head/Cracks"]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 0, 0, 0.19)
+cast_shadow = 0
+mesh = SubResource("Mesh_cracks")
 
 [node name="Light" type="OmniLight3D" parent="Head"]
 light_color = Color(1, 0.65, 0.3, 1)

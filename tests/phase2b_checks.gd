@@ -620,7 +620,7 @@ func _test_debug_starts_and_cutscenes() -> void:
 	area = await _load_area("1-boss")
 	await _pump_dialogue(3000, func(): return GameState.objective == "Take the alarm clock")
 	_check(GameState.objective == "Take the alarm clock", "the full closing cutscene ends at the alarm clock")
-	_check(area.lamplighter.position.y < -0.5, "the Lamplighter is kneeling")
+	_check(not area.lamplighter.visible, "the Lamplighter has burned away into embers")
 	# The fall, in full.
 	area.alarm_clock.interactable.interact(area.player)
 	await _pump_dialogue(3000, func(): return GameState.current_area == "2-1")

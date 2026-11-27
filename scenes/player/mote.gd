@@ -40,15 +40,11 @@ func _ready() -> void:
 		var mesh_instance := child as MeshInstance3D
 		mesh_instance.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 		var material := mesh_instance.get_active_material(0)
-		# The model's imported material is opaque: make it fade-able, and give it a
-		# little glow from its own texture so dusk light doesn't tint the paper pink.
+		# The model's imported material is opaque: make it fade-able (its own
+		# texture colors stay as they are).
 		if material is StandardMaterial3D and material.transparency == BaseMaterial3D.TRANSPARENCY_DISABLED:
 			material.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
 			material.depth_draw_mode = BaseMaterial3D.DEPTH_DRAW_ALWAYS
-			material.emission_enabled = true
-			material.emission = Color.WHITE
-			material.emission_texture = material.albedo_texture
-			material.emission_energy_multiplier = 0.35
 		# Each material plus its next_pass (the outline), so both fade together.
 		while material is StandardMaterial3D:
 			if not material in _materials:

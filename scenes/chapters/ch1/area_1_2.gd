@@ -55,12 +55,17 @@ func _bake_navigation() -> void:
 
 # --- The Lamplighter ---------------------------------------------------------
 
-## Before the sighting, the Lamplighter drifts along the rooftops lighting lanterns.
+## Before the sighting, the Lamplighter walks along the rooftops lighting
+## lanterns, leaping across the street to the far roofs.
 func _light_rooftops() -> void:
 	for lantern in rooftop_lanterns:
 		if _sighted:
 			return
-		await lamplighter.glide_to(lantern.global_position + Vector3(0, 0, 1.2), 2.5)
+		var spot: Vector3 = lantern.global_position + Vector3(0, 0, 1.2)
+		if lamplighter.global_position.distance_to(spot) > 6.0:
+			await lamplighter.leap_to(spot, 1.4)
+		else:
+			await lamplighter.glide_to(spot, 2.5)
 		if _sighted:
 			return
 		await lamplighter.reach(1.0)
@@ -83,11 +88,16 @@ func _on_sighting_triggered(_player: Node3D) -> void:
 	await Cutscene.look_at(player, lamplighter.head_light.global_position, 1.6)
 	await Cutscene.wait(self, 0.8)
 	await lamplighter.face(player.global_position, 0.8)
-	await Cutscene.wait(self, 0.6)
-	# He lifts his arm... and the lights go out, from his rooftop toward Ren.
+	await Cutscene.wait(self, 0.4)
+	# He points at Ren, spreads his arms over the lit town, then lifts a hand to
+	# his lantern head... and the lights go out, from his rooftop toward Ren.
+	await lamplighter.point_at_player()
+	await lamplighter.spread_arms()
+	lamplighter.cup_to_head()
 	await lamplighter.reach(1.0)
 	AudioManager.play_sound("blow_out")
 	await _go_dark(2.2)
+	lamplighter.rest_pose(0.4)
 	await Cutscene.wait(self, 0.4)
 	await lamplighter.vanish(0.8)
 	await Cutscene.wait(self, 0.8)

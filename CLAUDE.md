@@ -277,12 +277,19 @@ res://
 ## Character models (Tripo, added 2026-11-27)
 - Rigged character models live in `assets/characters/` (Tripo exports, kept low poly: about
   4k triangles). They face **+Z** on import, so every scene turns them 180 degrees to face -Z.
-- In use: `mote_fox.glb` (Mote, `mote.tscn`), `lamplighter.glb` (Body of `lamplighter.tscn`;
-  `lamplighter.gd` turns the `mixamorig_RightArm` bone to follow the `ArmRight` pivot),
+- In use: `mote_fox.glb` (Mote, `mote.tscn`), `lamplighter.glb` (Body of `lamplighter.tscn`),
   `tide_keeper_whale.glb` (Model of `tide_keeper.tscn`), `ren.glb` via
   `scenes/characters/ren.tscn` (memory figures Ren 14 and 19), `mara.glb` via
   `scenes/characters/mara.tscn` (Mara memory figures, the 3-boss illusion, and the Mara-Echo,
   whose `ArmLeft`/`ArmRight` pivots drive the arm bones).
+- **Posing the Lamplighter in code** (no animation clips): `pose_to({"LeftArm": Vector2(pitch, roll)}, s)`
+  in degrees (pitch = swing forward, roll = out to the side, + for the right arm), `rest_pose()`.
+  `glide_to` walks (leg cycle), `leap_to` jumps a gap, `point_at_player`, `spread_arms`,
+  `cup_to_head`; `ArmRight.rotation.x` still raises the right arm (reach, raise_arm, kneel).
+  `set_glass_cracked(true)` shows the cracked lantern glass (fight phase 2 on).
+- The Lamplighter's coat was moved off the arm bones (only the sleeves follow the arms). If his
+  model is re-exported, redo it with `tools/reweight_coat.py` (vertices far from the arm's bone line
+  blend to the torso bones).
 - Waiting for a place: `robot.glb`, `cloaked_figure.glb` (`scenes/characters/cloaked_figure.tscn`,
   likely the Somnarch in Phase 5).
 

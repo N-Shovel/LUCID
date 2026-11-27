@@ -117,6 +117,10 @@ func _transition_to(phase: int) -> void:
 			await lamplighter.reach(1.2)
 			AudioManager.play_sound("blow_out")
 		await _go_dark(0.0 if skip else 2.0)
+		# In the dark, his lantern-head glass cracks.
+		if not skip:
+			AudioManager.play_sound_at("crack", lamplighter.head.global_position, 6.0)
+		lamplighter.set_glass_cracked(true)
 	else:
 		# His head-lantern cracks; the Dusk Lantern stirs.
 		if not skip:
@@ -141,12 +145,15 @@ func _defeat() -> void:
 	Cutscene.begin(player)
 	await Cutscene.look_at(player, lamplighter.head.global_position, 1.0)
 	await Cutscene.wait(self, 0.5)
-	# His head-lantern shatters. He kneels.
+	# He reels back clutching his head; the head-lantern shatters. He kneels.
+	await lamplighter.reel_back(0.8)
 	AudioManager.play_sound_at("shatter", lamplighter.head.global_position, 6.0)
 	lamplighter.shatter_head()
-	await lamplighter.kneel(1.4)
+	await lamplighter.kneel(1.8)
 	await Cutscene.look_at(player, lamplighter.head.global_position, 0.6)
 	await Cutscene.say("ch1_boss_defeat")
+	# Then he slumps forward and burns away into embers.
+	await lamplighter.die(3.0)
 	await Cutscene.look_level(player, 0.6)
 	Cutscene.end(player)
 
@@ -299,6 +306,7 @@ func _setup_for_phase(phase: int) -> void:
 			lantern.set_state(false)
 		fight.hits = LamplighterFight.HITS_PER_PHASE * (phase - 1)
 		_go_dark(0.0)
+		lamplighter.set_glass_cracked(true)
 	if phase >= 3:
 		fight.hits = LamplighterFight.HITS_PER_PHASE * 2
 		lamplighter.set_cracked(true)
@@ -314,8 +322,7 @@ func _setup_defeated() -> void:
 	dusk_lantern.shatter()
 	lamplighter.global_position = Vector3(0, 0, -4)
 	lamplighter.shatter_head()
-	lamplighter.position.y = -0.9
-	lamplighter.rotation.x = deg_to_rad(-18.0)
+	lamplighter.visible = false
 	_last_light(0.0)
 	GameState.set_flag("1-boss:intro")
 

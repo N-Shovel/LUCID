@@ -134,6 +134,7 @@ func start_phase(new_phase: int) -> void:
 			_update_phase1_objective()
 		2:
 			lamplighter.set_shielded(false)
+			lamplighter.set_glass_cracked(true)
 			GameState.set_objective("Dodge his swings. Pulse him while he catches his breath")
 			_phase2_loop(_run_id)
 		3:
