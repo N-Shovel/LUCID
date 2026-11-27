@@ -13,7 +13,7 @@ extends Node3D
 ## the Ren model scaled up inside a blanket robe (unmasked). See assets/NEEDED.md.
 ## Faces -Z. 2.4 m tall.
 ##
-## Body language (unmasked, which is the whole fight): the Ren model's bones are
+## Body language (masked in Phase 1, unmasked from Phase 2 on): the Ren model's bones are
 ## posed in code by a BonePoser. It stands slumped and breathing, walks after Ren
 ## in the dark, winds up and throws its dusk orbs, flinches from dawn light,
 ## holds the dark up while the moon lanterns burn, reaches out when it asks or
@@ -258,7 +258,7 @@ func set_unmasked(on: bool) -> void:
 	mask.position = Vector3(0.0, EYE_HEIGHT, -0.2)
 
 
-## The pre-fight conversation: it lifts the mask away. Ren sees their own face.
+## The start of Phase 2: it lifts the mask away. Ren sees their own face.
 func unmask(seconds: float = 2.0) -> void:
 	AudioManager.play_sound_at("clink", global_position + Vector3.UP * EYE_HEIGHT, 0.0)
 	# Its right hand comes up to the mask and draws it away and down.

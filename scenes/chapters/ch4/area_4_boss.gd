@@ -58,7 +58,8 @@ func _ready() -> void:
 	match start:
 		1, 2, 3:
 			GameState.set_flag("4-boss:intro")
-			somnarch.set_unmasked(true)
+			# Phase 1 is fought in the mask; it comes off when Phase 2 begins.
+			somnarch.set_unmasked(start >= 2)
 			fight.set_progress(start)
 			if start >= 2:
 				somnarch.visible = false
@@ -123,7 +124,6 @@ func _build_whirlpool() -> void:
 func _intro() -> void:
 	if GameState.has_flag("4-boss:intro") or GameState.debug_skip_cutscenes:
 		GameState.set_flag("4-boss:intro")
-		somnarch.set_unmasked(true)
 		_show_bar()
 		_run_fight(1)
 		return
@@ -136,8 +136,7 @@ func _intro() -> void:
 	await walk.finished
 	await Cutscene.look_at(player, somnarch.get_face_position(), 0.6)
 	await Cutscene.say("ch4_boss_hello")
-	await somnarch.unmask(2.0)
-	await Cutscene.wait(self, 0.8)
+	# It keeps the mask on for Phase 1 (it comes off in _to_the_test).
 	await Cutscene.say("ch4_boss_unmasked")
 	# "(standing slowly, voice cracking) Then I'll make you stay."
 	await somnarch.straighten(1.6)
@@ -168,16 +167,23 @@ func _run_fight(from_phase: int) -> void:
 	_final_choice()
 
 
-## Phase 1 -> 2: the lights come back, the arena becomes a lecture hall, it splits in three.
+## Phase 1 -> 2: the lights come back and it takes off the mask: under it is Ren
+## ("you and I are the same"). Then the arena becomes a lecture hall and it splits
+## into three copies (all Ren, since the copies follow its mask).
 func _to_the_test() -> void:
 	fight.set_dark(false, 1.5)
 	somnarch.set_dark(false)
 	if GameState.debug_skip_cutscenes:
+		somnarch.set_unmasked(true)
 		somnarch.visible = false
 		return
 	await Cutscene.wait_until_safe(player)
 	Cutscene.begin(player)
 	await Cutscene.look_at(player, somnarch.get_face_position(), 1.2)
+	await Cutscene.say("ch4_boss_same_before")
+	await somnarch.unmask(2.0)
+	await Cutscene.wait(self, 0.8)
+	await Cutscene.say("ch4_boss_same")
 	fight.lecture_hall.visible = true
 	AudioManager.play_sound_at("bell", somnarch.global_position + Vector3.UP * 2.0, 2.0)
 	await Cutscene.wait(self, 0.8)

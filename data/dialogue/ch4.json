@@ -92,7 +92,7 @@
 			{ "speaker": "REN", "text": "You're me. Mote told me." }
 		],
 		"ch4_boss_unmasked": [
-			{ "speaker": "SOMNARCH", "text": "I'm the part of you that's tired. I'm the part that turned off the alarm. That didn't reply to Mara. That skipped the practice.", "note": "After it removes the mask: underneath is Ren's own face, exhausted, dark circles." },
+			{ "speaker": "SOMNARCH", "text": "I'm the part of you that's tired. I'm the part that turned off the alarm. That didn't reply to Mara. That skipped the practice.", "note": "Said through the porcelain mask (it keeps the mask on for Phase 1; it comes off at the start of Phase 2, see ch4_boss_same)." },
 			{ "speaker": "SOMNARCH", "text": "I'm not evil, Ren. I'm protecting you." },
 			{ "speaker": "REN", "text": "From what?" },
 			{ "speaker": "SOMNARCH", "text": "From tomorrow. If you go to that interview, you might fail. If you call Mara, she might still be angry. But if you stay here... nothing bad ever happens again." },
@@ -110,6 +110,14 @@
 		],
 		"ch4_boss_moons": [
 			{ "speaker": "SOMNARCH", "text": "Why fight the dark? You like the dark. You stay up every night just to avoid the morning.", "note": "Mid-phase: it creates four giant MOON LANTERNS that keep the dark going." }
+		],
+		"ch4_boss_same_before": [
+			{ "speaker": "SOMNARCH", "text": "Stop. Before you hit me again... look at me.", "note": "NEW: Phase 1 -> 2. The light is back; it raises a hand to the mask." }
+		],
+		"ch4_boss_same": [
+			{ "speaker": "SOMNARCH", "text": "Even while we fight, you should know. You and I are the same.", "note": "NEW: after it lifts the mask away. Underneath is Ren's own face, exhausted, dark circles." },
+			{ "speaker": "SOMNARCH", "text": "Every blow you land, you land on yourself. And part of you wants this too. Part of you never wanted to wake up." },
+			{ "speaker": "REN", "text": "...Maybe. But I'm the part that's still walking.", "note": "NEW" }
 		],
 		"ch4_boss_three": [
 			{ "speaker": "REN", "text": "Three of me. Only one's real. ...Listen for it. (Echo Call [F])", "note": "NEW: ambient, Phase 2 (The Endless Test) begins: a lecture hall; it splits into three copies." }

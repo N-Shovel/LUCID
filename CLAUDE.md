@@ -32,6 +32,10 @@ give me exact click-by-click steps.
   post-credits paper fox).
 - **Next (after approval):** Phase 6 (wrap-up).
 - **Phase 5b adaptations to confirm:**
+  - (Asked for on 2026-11-27) The Somnarch keeps the porcelain mask on through Phase 1 (the Bible
+    unmasks it in the pre-fight talk). It takes the mask off when Phase 2 begins, with NEW lines
+    (`ch4_boss_same_before`, `ch4_boss_same`: "You and I are the same... part of you wants this
+    too"), and the three Phase 2 copies are Ren too.
   - The throne stands in the middle of the platform. In Phase 3 the Somnarch floats high above
     it and the whirlpool pulls Ren DOWN into the pillows (they fill Drowsiness): "swim against
     the current" = swim up to it. A ceiling under the water's surface keeps Ren from breathing
