@@ -487,8 +487,8 @@ size = Vector3(10, 7, 1)
 material = SubResource("Mat_water_wall")
 
 [node name="ShaftFloor" type="CSGBox3D" parent="WaterFloor"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 300, -6.5, -26)
-size = Vector3(8, 1, 46)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 300, -6.5, -25.5)
+size = Vector3(8, 1, 47)
 material = SubResource("Mat_water_wall")
 
 [node name="ChamberBase" type="CSGBox3D" parent="WaterFloor"]
@@ -507,8 +507,8 @@ size = Vector3(1, 7, 19)
 material = SubResource("Mat_water_wall")
 
 [node name="CorridorEastB" type="CSGBox3D" parent="WaterFloor"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 303.5, -3, -35)
-size = Vector3(1, 7, 26)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 303.5, -3, -35.5)
+size = Vector3(1, 7, 27)
 material = SubResource("Mat_water_wall")
 
 [node name="CorridorCeiling" type="CSGBox3D" parent="WaterFloor"]

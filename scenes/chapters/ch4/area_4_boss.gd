@@ -82,26 +82,40 @@ func _ready() -> void:
 			_intro()
 
 
-## Glowing streaks spiralling in toward the throne (the fight spins the whole node).
+## The whirlpool: the same see-through vortex as the Tide Keeper's current
+## (vortex.gdshader), here as two open funnels narrowing down onto the pillows. Only thin
+## additive streaks are drawn, so Ren can always see the Somnarch through it. The fight
+## spins the whole node.
+const VORTEX_SHADER := preload("res://scenes/props/materials/vortex.gdshader")
+
 func _build_whirlpool() -> void:
-	var material := StandardMaterial3D.new()
-	material.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-	material.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
-	material.albedo_color = Color(0.7, 0.8, 1.0, 0.22)
-	var mesh := CapsuleMesh.new()
-	mesh.radius = 0.12
-	mesh.height = 3.5
-	mesh.material = material
-	for i in 18:
-		var streak := MeshInstance3D.new()
-		streak.mesh = mesh
-		streak.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-		var angle := i * 1.1
-		var radius := 2.5 + i * 0.7
-		streak.position = Vector3(cos(angle) * radius, 1.0 + i * 0.6, sin(angle) * radius)
-		# Lying along the circle (tangent), tipped slightly downward and inward.
-		streak.rotation = Vector3(PI / 2.0 - 0.25, -angle, 0.0)
-		$Whirlpool.add_child(streak)
+	# [top radius, bottom radius, height, streaks, twist, speed, strength]
+	for funnel in [[14.0, 1.4, 11.6, 8.0, 3.0, 0.9, 0.35], [7.0, 0.8, 8.5, 5.0, 2.2, 1.4, 0.3]]:
+		var mesh := CylinderMesh.new()
+		mesh.top_radius = funnel[0]
+		mesh.bottom_radius = funnel[1]
+		mesh.height = funnel[2]
+		mesh.radial_segments = 32
+		mesh.rings = 8
+		mesh.cap_top = false
+		mesh.cap_bottom = false
+		var material := ShaderMaterial.new()
+		material.shader = VORTEX_SHADER
+		material.render_priority = 1
+		material.set_shader_parameter("tint", Color(0.7, 0.82, 1.0))
+		material.set_shader_parameter("lines", funnel[3])
+		material.set_shader_parameter("twist", funnel[4])
+		material.set_shader_parameter("speed", funnel[5])
+		material.set_shader_parameter("strength", funnel[6])
+		material.set_shader_parameter("fade_in", 0.25)
+		material.set_shader_parameter("fade_out", 0.15)
+		mesh.material = material
+		var cone := MeshInstance3D.new()
+		cone.mesh = mesh
+		cone.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		# The narrow end sits on the pillows (top at y 1.4).
+		cone.position = Vector3(0.0, 1.4 + funnel[2] / 2.0, 0.0)
+		$Whirlpool.add_child(cone)
 
 
 # --- Intro and the fight ----------------------------------------------------------------

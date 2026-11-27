@@ -43,5 +43,6 @@ func _burst() -> void:
 	var pop: CPUParticles3D = $Pop.duplicate()
 	get_parent().add_child(pop)
 	pop.global_position = global_position
-	pop.emitting = true
-	pop.finished.connect(pop.queue_free)
+	# restart(), not emitting = true: a one-shot burst stays empty otherwise.
+	pop.restart()
+	get_tree().create_timer(pop.lifetime + 0.2, false).timeout.connect(pop.queue_free)
