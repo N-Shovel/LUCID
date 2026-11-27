@@ -45,3 +45,5 @@ screen is generated from this table.
 | characters/mara.glb | Mara, Ren's sister (red jacket), Mixamo-rigged: memory figures and the Mara-Echo | LUCID project | Generated with Tripo AI | Project-owned, all rights reserved (check Tripo plan terms) |
 | characters/*_3d_model_basecolor.jpg | Colour textures of the character models above (extracted from the .glb files by Godot) | LUCID project | Generated with Tripo AI | Project-owned, all rights reserved (check Tripo plan terms) |
 | town/glass_cracks.png | Transparent cracked-glass overlay for the Lamplighter's lantern head (fight phase 2 on) | LUCID project | Original procedural artwork | Project-owned, all rights reserved |
+| house/cozy_armchair.glb | Low-poly armchair with cushions, a pillow and a throw (3-boss cozy spot) | LUCID project | Original Blender model | Project-owned, all rights reserved |
+| house/quilt_nest.glb | Low-poly round nest of quilts and pillows (3-boss cozy spot) | LUCID project | Original Blender model | Project-owned, all rights reserved |

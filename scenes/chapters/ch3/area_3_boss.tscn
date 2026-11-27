@@ -16,6 +16,9 @@
 [ext_resource type="PackedScene" path="res://assets/town/old_woman.glb" id="14_grandma"]
 [ext_resource type="PackedScene" path="res://scenes/characters/mara.tscn" id="18_mara"]
 [ext_resource type="Script" path="res://scenes/props/drift.gd" id="16_drift"]
+[ext_resource type="Shader" path="res://scenes/props/materials/vortex.gdshader" id="19_vortex"]
+[ext_resource type="PackedScene" path="res://assets/house/cozy_armchair.glb" id="20_armchair"]
+[ext_resource type="PackedScene" path="res://assets/house/quilt_nest.glb" id="21_nest"]
 
 [sub_resource type="Environment" id="Env_attic"]
 background_mode = 1
@@ -48,14 +51,6 @@ roughness = 0.85
 albedo_color = Color(0.6, 0.55, 0.48, 1)
 roughness = 0.85
 
-[sub_resource type="StandardMaterial3D" id="Mat_chair"]
-albedo_color = Color(0.55, 0.3, 0.28, 1)
-roughness = 0.85
-
-[sub_resource type="StandardMaterial3D" id="Mat_quilt"]
-albedo_color = Color(0.72, 0.55, 0.35, 1)
-roughness = 0.85
-
 [sub_resource type="StandardMaterial3D" id="Mat_window"]
 albedo_color = Color(0.7, 0.8, 1, 1)
 roughness = 0.85
@@ -63,10 +58,23 @@ emission_enabled = true
 emission = Color(0.5, 0.65, 0.9, 1)
 emission_energy_multiplier = 1
 
-[sub_resource type="StandardMaterial3D" id="Mat_current"]
-transparency = 1
-shading_mode = 0
-albedo_color = Color(1, 0.85, 0.55, 0.22)
+[sub_resource type="ShaderMaterial" id="Mat_current"]
+render_priority = 1
+shader = ExtResource("19_vortex")
+shader_parameter/strength = 0.45
+shader_parameter/lines = 3.0
+shader_parameter/twist = 2.0
+shader_parameter/speed = 1.6
+
+[sub_resource type="ShaderMaterial" id="Mat_funnel"]
+render_priority = 1
+shader = ExtResource("19_vortex")
+shader_parameter/strength = 0.6
+shader_parameter/lines = 5.0
+shader_parameter/twist = 1.5
+shader_parameter/speed = 1.0
+shader_parameter/fade_in = 0.35
+shader_parameter/fade_out = 0.15
 
 [sub_resource type="CylinderMesh" id="Mesh_window"]
 top_radius = 0.9
@@ -75,12 +83,24 @@ height = 0.05
 material = SubResource("Mat_window")
 
 [sub_resource type="CylinderMesh" id="Mesh_current"]
-top_radius = 0.35
-bottom_radius = 0.35
+top_radius = 0.7
+bottom_radius = 0.7
 height = 1
-radial_segments = 10
+radial_segments = 16
 rings = 1
+cap_top = false
+cap_bottom = false
 material = SubResource("Mat_current")
+
+[sub_resource type="CylinderMesh" id="Mesh_funnel"]
+top_radius = 1.6
+bottom_radius = 0.15
+height = 2.6
+radial_segments = 16
+rings = 4
+cap_top = false
+cap_bottom = false
+material = SubResource("Mat_funnel")
 
 ; Area 3-boss: the flooded attic, the Tide Keeper (Chapter 3). Built from placeholders (see
 ; assets/NEEDED.md). Layout (meters, -Z is north):
@@ -93,6 +113,16 @@ material = SubResource("Mat_current")
 ;              and the rain gutter (west wall) in phase 2, with illusion copies of both (north-east
 ;              and east wall). Cozy spots: an armchair (west) and a pile of quilts (east).
 ;   ExitDoor   a sealed door in the north gable wall (only a glowing keyhole until Unlock) -> 4-1.
+
+[sub_resource type="BoxShape3D" id="Shape_chair_seat"]
+size = Vector3(1.3, 0.6, 1.2)
+
+[sub_resource type="BoxShape3D" id="Shape_chair_back"]
+size = Vector3(1.3, 1.4, 0.3)
+
+[sub_resource type="CylinderShape3D" id="Shape_nest"]
+height = 0.5
+radius = 1.2
 
 [node name="Area_3_Boss" type="Node3D"]
 script = ExtResource("1_area")
@@ -217,22 +247,29 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 8.6, 0.35, -8.8)
 size = Vector3(1, 0.7, 1)
 material = SubResource("Mat_cloth")
 
-[node name="ArmchairSeat" type="CSGBox3D" parent="Clutter"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -8.3, 0.25, -1)
-size = Vector3(1.3, 0.5, 1.3)
-material = SubResource("Mat_chair")
+; The two cozy spots (low-poly Blender models; solid boxes/cylinder for walking on).
 
-[node name="ArmchairBack" type="CSGBox3D" parent="Clutter"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -9, 0.9, -1)
-size = Vector3(0.3, 1.2, 1.3)
-material = SubResource("Mat_chair")
+[node name="Armchair" type="StaticBody3D" parent="."]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -8.3, 0, -1)
 
-[node name="Quilts" type="CSGCylinder3D" parent="Clutter"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 8, 0.25, 0)
-radius = 1.2
-height = 0.5
-sides = 14
-material = SubResource("Mat_quilt")
+[node name="Seat" type="CollisionShape3D" parent="Armchair"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.3, 0)
+shape = SubResource("Shape_chair_seat")
+
+[node name="Back" type="CollisionShape3D" parent="Armchair"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.7, -0.5)
+shape = SubResource("Shape_chair_back")
+
+[node name="Model" parent="Armchair" instance=ExtResource("20_armchair")]
+
+[node name="QuiltNest" type="StaticBody3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 8, 0, 0)
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="QuiltNest"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.25, 0)
+shape = SubResource("Shape_nest")
+
+[node name="Model" parent="QuiltNest" instance=ExtResource("21_nest")]
 
 [node name="ComfortZones" type="Node3D" parent="."]
 
@@ -296,14 +333,23 @@ transform = Transform3D(0.866, 0, -0.5, 0, 1, 0, 0.5, 0, 0.866, -3.2, 0, -2.4)
 appearance = ExtResource("18_mara")
 display_name = "Mara (illusion)"
 
-; The comfort current's glowing streak: the fight stretches it along its local Z.
+; The comfort current, drawn as an underwater vortex: a spiral tube from a little ahead of Ren
+; to the cozy spot (the fight stretches Tube along -Z) and a whirlpool funnel standing on the
+; spot. Thin additive streaks only, so it never hides the view.
 
 [node name="Current" type="Node3D" parent="."]
 
-[node name="Mesh" type="MeshInstance3D" parent="Current"]
+[node name="Tube" type="Node3D" parent="Current"]
+
+[node name="Mesh" type="MeshInstance3D" parent="Current/Tube"]
 transform = Transform3D(1, 0, 0, 0, 0, -1, 0, 1, 0, 0, 0, 0)
 cast_shadow = 0
 mesh = SubResource("Mesh_current")
+
+[node name="Funnel" type="MeshInstance3D" parent="Current"]
+top_level = true
+cast_shadow = 0
+mesh = SubResource("Mesh_funnel")
 
 [node name="TideKeeper" parent="." instance=ExtResource("7_keeper")]
 transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 0, 4.8, -3)

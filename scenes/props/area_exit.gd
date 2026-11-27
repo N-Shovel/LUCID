@@ -4,6 +4,10 @@ extends Area3D
 ## The rippling veil is visual only. The Area3D handles travel from either side.
 
 @export var next_area := "1-2"
+## For an exit that fills an opening (a hatch, the top of a shaft) instead of standing as an
+## arch: the posts, beam, sign and light are hidden, and the veil and trigger are this size
+## (meters), centered on the node. Zero = the normal standing arch.
+@export var opening_size := Vector2.ZERO
 
 var _leaving := false
 
@@ -11,9 +15,25 @@ var _leaving := false
 func _ready() -> void:
 	var area := GameState.get_area(next_area)
 	$Label3D.text = "To %s" % area.get("name", next_area)
+	if opening_size != Vector2.ZERO:
+		_fit_opening()
 	body_entered.connect(_on_body_entered)
 	# Load the next area in the background while the player plays this one.
 	GameState.preload_area(next_area)
+
+
+func _fit_opening() -> void:
+	for frame_part in [$PostLeft, $PostRight, $Beam, $Label3D, $Light]:
+		frame_part.visible = false
+	# The quad and box are shared by every exit, so each fitted exit gets its own copies.
+	var quad: QuadMesh = $Veil.mesh.duplicate()
+	quad.size = opening_size
+	$Veil.mesh = quad
+	$Veil.position = Vector3.ZERO
+	var box: BoxShape3D = $CollisionShape3D.shape.duplicate()
+	box.size = Vector3(opening_size.x, opening_size.y, 1.0)
+	$CollisionShape3D.shape = box
+	$CollisionShape3D.position = Vector3.ZERO
 
 
 func _on_body_entered(body: Node3D) -> void:

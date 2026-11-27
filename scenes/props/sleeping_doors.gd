@@ -43,6 +43,8 @@ func unlock(seconds: float = 2.0) -> void:
 	is_open = true
 	interactable.enabled = false
 	_keyhole.collision_layer = 0
+	# The lock is fixed to the left panel, so it swings open with it.
+	_keyhole.reparent(_hinges[0])
 	AudioManager.play_sound_at("unlock", global_position + Vector3.UP * 1.4, 2.0)
 	# The carved faces open their eyes: a soft light in each.
 	for material in _eye_materials:
@@ -123,7 +125,8 @@ func _build() -> void:
 	_keyhole = StaticBody3D.new()
 	_keyhole.collision_layer = 8
 	_keyhole.collision_mask = 0
-	_keyhole.position = Vector3(0, 1.4, 0.15)
+	# Just in front of the panels (their Ren-side face is at z = 0).
+	_keyhole.position = Vector3(0, 1.4, 0.05)
 	add_child(_keyhole)
 	var key_shape := CollisionShape3D.new()
 	var key_box := BoxShape3D.new()
@@ -142,7 +145,9 @@ func _build() -> void:
 	ring.rotation_degrees.x = 90.0
 	ring.material_override = gold
 	_keyhole.add_child(ring)
-	_add_box(_keyhole, Vector3(0, -0.12, 0), Vector3(0.06, 0.2, 0.05), _material(Color(0.05, 0.03, 0.02), 0.9))
+	# A dark iron plate behind the ring fastens it to the wood.
+	_add_box(_keyhole, Vector3(0, 0, -0.035), Vector3(0.62, 0.62, 0.03), _material(Color(0.12, 0.1, 0.1), 0.6))
+	_add_box(_keyhole, Vector3(0, -0.12, 0.0), Vector3(0.06, 0.2, 0.05), _material(Color(0.05, 0.03, 0.02), 0.9))
 	interactable = Interactable.new()
 	interactable.prompt = "Unlock"
 	_keyhole.add_child(interactable)

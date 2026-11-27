@@ -47,7 +47,7 @@ const ILLUSION_CALL_EVERY := 9.0
 @export var illusion_lines: PackedStringArray = []
 ## Where the comfort currents pull to (the comfort zones).
 @export var cozy_spots: Array[Node3D] = []
-## The visible current: a long glowing streak, stretched between Ren and the spot.
+## The visible current: a vortex (Tube + Funnel children) laid between Ren and the spot.
 @export var current_visual: Node3D
 
 var phase := 0
@@ -197,19 +197,27 @@ func _end_current() -> void:
 		current_visual.visible = false
 
 
-## Stretch the streak from just in front of Ren to the cozy spot.
+## Lay the vortex from a little ahead of Ren (below the eyes, so it never covers the view)
+## to the cozy spot, with the whirlpool funnel standing on the spot.
 func _place_current_visual(to: Vector3) -> void:
 	if current_visual == null:
 		return
-	var from: Vector3 = player.global_position + Vector3.UP * 1.0
-	var length := from.distance_to(to)
-	if length < 0.5:
+	var eyes: Vector3 = player.global_position + Vector3.UP * 1.0
+	if eyes.distance_to(to) < 2.5:
 		current_visual.visible = false
 		return
+	var from := eyes + (to - eyes).normalized() * 1.5 + Vector3.DOWN * 0.5
+	var length := from.distance_to(to)
 	current_visual.visible = true
-	current_visual.global_position = (from + to) / 2.0
+	current_visual.global_position = from
 	current_visual.look_at(to, Vector3.UP if absf((to - from).normalized().y) < 0.95 else Vector3.RIGHT)
-	current_visual.scale = Vector3(1.0, 1.0, length)
+	var tube: Node3D = current_visual.get_node("Tube")
+	tube.position = Vector3(0.0, 0.0, -length / 2.0)
+	tube.scale = Vector3(1.0, 1.0, length)
+	# Keep the spiral's spacing the same however long the tube gets.
+	tube.get_node("Mesh").get_active_material(0).set_shader_parameter("twist", length * 0.5)
+	var funnel: Node3D = current_visual.get_node("Funnel")
+	funnel.global_position = to + Vector3.UP * 1.3
 
 
 ## The illusions call out now and then, pull Ren in, and catch Ren if they get close.
