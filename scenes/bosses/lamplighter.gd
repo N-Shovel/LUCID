@@ -62,7 +62,16 @@ var _walk_tween: Tween
 var _crouch := 0.0
 ## The head-lantern light follows the model's head bone (crouching, leaning).
 var _head_bone := -1
-var _head_offset := Vector3.ZERO
+## The Head node (light, glow, glass cracks) relative to the head bone: it
+## follows the bone's turns too, so the cracks stay on the glass when he leans.
+var _head_offset := Transform3D.IDENTITY
+## How cracked the glass is: 0 = whole .. 4 = every pane cracked (see set_crack_level).
+var _crack_level := 0
+var _crack_panes: Array[MeshInstance3D] = []
+## The lantern head is a hexagon of glass; its panes sit this far from the middle.
+const GLASS_APOTHEM := 0.142
+## How many panes show cracks at each level (front pane first, then around).
+const PANES_PER_LEVEL := [0, 1, 3, 5, 6]
 
 
 func _ready() -> void:
@@ -85,7 +94,8 @@ func _ready() -> void:
 	_roll_axis = (to_skeleton * Vector3.BACK).normalized()
 	_head_bone = skeleton.find_bone("mixamorig_Head")
 	if _head_bone >= 0:
-		_head_offset = head.position - _head_bone_position()
+		_head_offset = _head_bone_transform().affine_inverse() * head.transform
+	_build_crack_panes()
 	_arc_material = swing_arc.get_active_material(0).duplicate()
 	swing_arc.material_override = _arc_material
 	shield.visible = false
@@ -135,7 +145,7 @@ func _apply_pose(delta: float) -> void:
 	var bob := absf(sin(_walk_phase)) * 0.08 * _walk_amount
 	$Body.position.y = -_crouch - bob
 	if _head_bone >= 0:
-		head.position = _head_bone_position() + _head_offset
+		head.transform = _head_bone_transform() * _head_offset
 
 
 ## Set one bone to its rest pose turned by `turn` (pitch, roll).
@@ -146,10 +156,28 @@ func _turn_bone(bone: int, turn: Vector2) -> void:
 	skeleton.set_bone_pose_rotation(bone, (parent_rest.inverse() * turned).get_rotation_quaternion())
 
 
-## Where the model's head bone is right now, in his own space.
-func _head_bone_position() -> Vector3:
-	var bone_global := skeleton.global_transform * skeleton.get_bone_global_pose(_head_bone)
-	return global_transform.affine_inverse() * bone_global.origin
+## The model's head bone right now, in his own space.
+func _head_bone_transform() -> Transform3D:
+	return global_transform.affine_inverse() * skeleton.global_transform * skeleton.get_bone_global_pose(_head_bone)
+
+
+## One crack picture on each of the six glass panes, just outside the glass,
+## facing out. Front pane first (he faces -Z), then alternating around to the back.
+func _build_crack_panes() -> void:
+	var crack_mesh: Mesh = $Head/Cracks/Front.mesh
+	for old in $Head/Cracks.get_children():
+		old.queue_free()
+	for angle_degrees in [0.0, 60.0, -60.0, 120.0, -120.0, 180.0]:
+		var a := deg_to_rad(angle_degrees)
+		var pane := MeshInstance3D.new()
+		pane.mesh = crack_mesh
+		pane.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		pane.position = Vector3(sin(a), 0.0, -cos(a)) * (GLASS_APOTHEM + 0.004)
+		pane.rotation.y = PI - a
+		pane.scale = Vector3(0.62, 0.92, 1.0)
+		pane.visible = false
+		$Head/Cracks.add_child(pane)
+		_crack_panes.append(pane)
 
 
 ## Blend into a gesture pose over `seconds`: {"LeftArm": Vector2(pitch, roll), ...}
@@ -361,15 +389,24 @@ func set_shielded(on: bool) -> void:
 	shield.visible = on
 
 
-## Fight phase 2 on: cracks show in the glass of his lantern head.
+## Cracks spread over his lantern glass as he loses health: one level per 25%
+## lost (level 1 = the front pane, 4 = every pane). Never un-cracks except at 0.
+func set_crack_level(level: int) -> void:
+	_crack_level = clampi(level, 0, 4)
+	$Head/Cracks.visible = _crack_level > 0
+	for i in _crack_panes.size():
+		_crack_panes[i].visible = i < PANES_PER_LEVEL[_crack_level]
+
+
+## Cracked glass on (at least level 1) or off.
 func set_glass_cracked(on: bool) -> void:
-	$Head/Cracks.visible = on
+	set_crack_level(maxi(_crack_level, 1) if on else 0)
 
 
 ## Phase 3: the head-lantern cracks further. Redder, dimmer glass that flickers.
 func set_cracked(on: bool) -> void:
 	if on:
-		set_glass_cracked(true)
+		set_crack_level(4)
 	_head_material.albedo_color = CRACKED_HEAD_COLOR if on else HEAD_COLOR
 	_head_material.emission = CRACKED_HEAD_COLOR if on else HEAD_COLOR
 	head_panes.set_instance_shader_parameter("fracture", 1.0 if on else 0.0)

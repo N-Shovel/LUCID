@@ -38,6 +38,11 @@ const CHOICE_OFFSET := Vector3(0, -0.6, 3.2)
 func _ready() -> void:
 	NavBaker.bake(navigation)
 	_build_whirlpool()
+	# The fight needs Dawnbreak, Echo Call and Unlock: by the throne Ren has
+	# every earlier Anchor's ability, even if areas were skipped to get here.
+	for chapter in GameState.ANCHOR_ABILITY:
+		if chapter < 4:
+			GameState.set_ability(GameState.ANCHOR_ABILITY[chapter], true)
 	player.mote.hide_instantly()
 	GameState.mote_hud_strength = 0.0
 	player.air.drain_rate = 0.0
@@ -192,6 +197,8 @@ func _final_choice() -> void:
 	player.air.value = player.air.max_value
 	player.calm_water = true
 	fight.whirlpool.visible = false
+	# The frozen water's surface (seen from below) no longer cuts across the view.
+	fight.water.get_node("Surface").visible = false
 	player.velocity = Vector3.ZERO
 	player.hud.set_boss_bar(0.0)
 	AudioManager.play_sound("cold")
@@ -222,14 +229,17 @@ func _place_panels() -> void:
 	to_ren.y = 0.0
 	to_ren = to_ren.normalized() if to_ren.length() > 0.1 else Vector3.BACK
 	var side := to_ren.cross(Vector3.UP)
-	var middle := face + to_ren * 1.2
+	# Small panels side by side just below its face, about 1.6 m in front of
+	# Ren, so both fit in view with its face above them.
+	var distance := Vector2(player.camera.global_position.x - face.x, player.camera.global_position.z - face.z).length()
+	var middle := face + to_ren * maxf(distance - 1.6, 0.4) + Vector3.DOWN * 1.15
 	var with_hold := hold_available()
-	destroy_panel.global_position = middle + side * (2.0 if with_hold else 0.0) + Vector3.UP * 1.4
-	hold_panel.global_position = middle - side * 2.0 + Vector3.UP * 1.4
+	destroy_panel.global_position = middle + side * (0.72 if with_hold else 0.0)
+	hold_panel.global_position = middle - side * 0.72
 	for panel in [destroy_panel, hold_panel]:
 		# Panels face +Z: turn them toward Ren.
 		panel.global_rotation = Vector3(0, atan2(to_ren.x, to_ren.z), 0)
-		panel.scale = Vector3.ONE * 0.6
+		panel.scale = Vector3.ONE * 0.27
 	destroy_panel.set_shown(true)
 	hold_panel.set_shown(with_hold)
 

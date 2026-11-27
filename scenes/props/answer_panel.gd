@@ -20,6 +20,10 @@ var _material: StandardMaterial3D
 
 func _ready() -> void:
 	label.text = answer
+	# Long answers ("DESTROY IT.") get a smaller font so they fit on the panel.
+	label.font_size = mini(400, int(1300.0 / maxi(answer.length(), 1)))
+	label.outline_size = 14
+	label.outline_modulate = Color(1, 1, 1, 0.55)
 	interactable.prompt = "Answer \"%s\"" % answer
 	interactable.interacted.connect(func(_p): _on_chosen())
 	_material = StandardMaterial3D.new()

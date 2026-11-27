@@ -2,7 +2,9 @@ class_name PorcelainMask
 extends StaticBody3D
 ## A porcelain mask on a pedestal in the Hall of Masks (Ch. 4, area 4-2). Each
 ## shows a version of Ren ("Ren the Failure"...). Walking past, it speaks one of
-## Ren's inner doubts (once). TAP E to break it: it shatters and Ren answers it.
+## Ren's inner doubts (once). TAP E to strike it: each strike spreads cracks
+## across the porcelain (HITS_TO_BREAK strikes), and the last one shatters it
+## into a burst of shards. Then Ren answers it.
 ## The area script counts broken masks (GameState.masks_broken): breaking all of
 ## them unlocks the "Hold it" choice at the end of the game.
 ## Everything but the settings is built in code.
@@ -27,6 +29,12 @@ signal broken(mask: PorcelainMask)
 
 const PORCELAIN := Color(0.93, 0.92, 0.9)
 const MASK_HEIGHT := 1.75
+const HITS_TO_BREAK := 3
+const CRACKS := preload("res://assets/town/glass_cracks.png")
+
+## Strikes so far (the cracks grow with each).
+var hits := 0
+var _crack_material: StandardMaterial3D
 
 var is_broken := false
 var has_spoken := false
@@ -40,9 +48,9 @@ func _ready() -> void:
 	collision_mask = 0
 	_build()
 	interactable = Interactable.new()
-	interactable.prompt = "Break the mask"
+	interactable.prompt = "Strike the mask"
 	add_child(interactable)
-	interactable.interacted.connect(func(_player): break_mask())
+	interactable.interacted.connect(func(_player): strike())
 	if mask_id in GameState.masks_broken:
 		_set_broken_look()
 
@@ -59,11 +67,63 @@ func _physics_process(_delta: float) -> void:
 		approached.emit(self)
 
 
+## One strike: the cracks spread (darker, finer, covering more of the face) and
+## it shudders. The last strike breaks it.
+func strike() -> void:
+	if is_broken:
+		return
+	hits += 1
+	if hits >= HITS_TO_BREAK:
+		break_mask()
+		return
+	_set_cracks(float(hits) / HITS_TO_BREAK)
+	AudioManager.play_sound_at("crack", _face.global_position, 0.0)
+	var start := _face.rotation_degrees.z
+	var shake := create_tween()
+	for i in 3:
+		shake.tween_property(_face, "rotation_degrees:z", start + (6.0 if i % 2 == 0 else -6.0), 0.04)
+	shake.tween_property(_face, "rotation_degrees:z", start, 0.06)
+	_chips(6)
+
+
+## 0 = whole .. 1 = about to break. The crack picture shows more strongly and
+## repeats more (more, smaller cracks) as it grows.
+func _set_cracks(amount: float) -> void:
+	_crack_material.albedo_color.a = 0.35 + 0.65 * amount
+	var repeat := 1.0 + amount * 1.5
+	_crack_material.uv1_scale = Vector3(repeat * 2.0, repeat, 1.0)
+
+
+## A small puff of porcelain chips flying off the face.
+func _chips(count: int, speed: float = 1.5) -> void:
+	var chips := CPUParticles3D.new()
+	chips.one_shot = true
+	chips.amount = count
+	chips.lifetime = 1.0
+	chips.explosiveness = 1.0
+	chips.direction = Vector3(0, 0.3, 1)
+	chips.spread = 70.0
+	chips.initial_velocity_min = speed * 0.5
+	chips.initial_velocity_max = speed
+	chips.angular_velocity_min = -360.0
+	chips.angular_velocity_max = 360.0
+	var mesh := BoxMesh.new()
+	mesh.size = Vector3(0.05, 0.05, 0.012)
+	mesh.material = _material(PORCELAIN, 0.2)
+	chips.mesh = mesh
+	chips.position = _face.position
+	add_child(chips)
+	chips.emitting = true
+	chips.finished.connect(chips.queue_free)
+
+
 ## Shatter it and play Ren's answer. `quiet` = no line (debug starts).
 func break_mask(quiet: bool = false) -> void:
 	if is_broken:
 		return
 	AudioManager.play_sound_at("shatter", _face.global_position)
+	# It bursts into a spray of shards that tumble down around the pedestal.
+	_chips(40, 3.5)
 	CollapseDebris.burst(get_parent(), _face.global_position, 14, 0.35, PORCELAIN, 1.6)
 	_set_broken_look()
 	if not mask_id in GameState.masks_broken:
@@ -129,6 +189,14 @@ func _build() -> void:
 	porcelain.emission = PORCELAIN
 	porcelain.emission_energy_multiplier = 0.15
 	egg.material_override = porcelain
+	# The cracks: a see-through crack picture drawn over the porcelain, hidden
+	# until the first strike (see _set_cracks).
+	_crack_material = StandardMaterial3D.new()
+	_crack_material.albedo_texture = CRACKS
+	_crack_material.albedo_color = Color(0.12, 0.1, 0.12, 0.0)
+	_crack_material.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	_crack_material.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	porcelain.next_pass = _crack_material
 	_face.add_child(egg)
 	var dark := _material(Color(0.05, 0.05, 0.07), 0.9)
 	for x in [-0.09, 0.09]:

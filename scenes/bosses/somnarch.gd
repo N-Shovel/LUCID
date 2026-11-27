@@ -101,6 +101,10 @@ var _masked_eye_offset := Transform3D.IDENTITY
 var _mask_offset := Transform3D.IDENTITY
 ## The mask is in Ren's hand (unmask): it stops following the head.
 var _unmasking := false
+## The blankets over its shoulders, and where they sit relative to the upper spine.
+var _cape: Node3D
+var _spine_bone := -1
+var _cape_offset := Transform3D.IDENTITY
 var _eye_material := StandardMaterial3D.new()
 var _mask_material := StandardMaterial3D.new()
 var _robe_material := StandardMaterial3D.new()
@@ -128,6 +132,8 @@ func _ready() -> void:
 	poser.pose_to(SLUMP, 0.0)
 	_head_bone = _skeleton.find_bone("mixamorig_Head")
 	_eye_offset = _head_transform().affine_inverse() * eyes.transform
+	_spine_bone = _skeleton.find_bone("mixamorig_Spine2")
+	_cape_offset = _bone_transform(_skeleton, _spine_bone).affine_inverse() * _cape.transform
 	# The cloak shares the pose dictionary, so every pose_to moves both looks.
 	_masked_skeleton = masked_model.find_children("*", "Skeleton3D", true, false)[0]
 	_masked_poser.name = "MaskedPoser"
@@ -171,6 +177,9 @@ func _process(delta: float) -> void:
 		unmasked_model.position.y -= absf(swing) * 0.06 * _walk_amount
 		masked_model.position.y -= absf(swing) * 0.06 * _walk_amount
 	_masked_poser.cycle = poser.cycle.duplicate()
+	if _spine_bone >= 0:
+		# _cape sits under unmasked_model, which bobs and turns: undo that.
+		_cape.transform = unmasked_model.transform.affine_inverse() * _bone_transform(_skeleton, _spine_bone) * _cape_offset
 	# The glowing eyes (and the mask, while it's on) stay on the face as the head turns.
 	if not masked and _head_bone >= 0:
 		eyes.transform = _head_transform() * _eye_offset
@@ -216,19 +225,26 @@ func _build() -> void:
 		eye.position = Vector3(x, 0.0, 0.0)
 		eye.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 		eyes.add_child(eye)
-	# The blanket robe around the unmasked Ren model: layered quilts, shoulders down.
+	# Blankets around the unmasked Ren model: two quilts over the shoulders,
+	# hanging down the back like a cape (not a robe: Ren's own legs show). They
+	# follow the upper spine (see _process), so they lean and curl with the body.
 	_robe_material.albedo_color = Color(0.32, 0.3, 0.46)
 	_robe_material.roughness = 0.9
-	for i in 3:
-		var layer := MeshInstance3D.new()
-		var cylinder := CylinderMesh.new()
-		cylinder.top_radius = 0.3 + i * 0.05
-		cylinder.bottom_radius = 0.55 + i * 0.08
-		cylinder.height = 1.8 - i * 0.45
-		layer.mesh = cylinder
-		layer.material_override = _robe_material
-		layer.position.y = (1.8 - i * 0.45) * 0.5 + i * 0.06
-		unmasked_model.add_child(layer)
+	_cape = Node3D.new()
+	_cape.name = "Blankets"
+	unmasked_model.add_child(_cape)
+	var lighter := _robe_material.duplicate()
+	lighter.albedo_color = Color(0.45, 0.4, 0.58)
+	for piece in [[Vector3(0.6, 1.15, 0.06), Vector3(0, 1.4, 0.2), _robe_material],
+			[Vector3(0.5, 0.85, 0.05), Vector3(0, 1.55, 0.25), lighter],
+			[Vector3(0.62, 0.09, 0.4), Vector3(0, 1.98, 0.03), _robe_material]]:
+		var quilt := MeshInstance3D.new()
+		var box := BoxMesh.new()
+		box.size = piece[0]
+		quilt.mesh = box
+		quilt.position = piece[1]
+		quilt.material_override = piece[2]
+		_cape.add_child(quilt)
 
 
 ## Masked (the porcelain face) or unmasked (Ren's own tired face), instantly.

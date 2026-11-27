@@ -22,6 +22,8 @@ const CLIPS := {
 	"somnarch_copies": ["4-boss", 2, "somnarch", 9.0, 12.0, []],
 	"somnarch_flood": ["4-boss", 3, "somnarch", 4.5, 8.0, [], -1.2],
 	# Story clips (debug start 0 = the intro cutscene plays; dialogue auto-advances).
+	# Distance -1: Ren stays where the area put them.
+	"somnarch_choice": ["4-boss", 4, "somnarch", -1.0, 4.0, []],
 	"examiner_intro": ["2-boss", 0, "examiner", 0.0, 12.0, []],
 	"somnarch_intro": ["4-boss", 0, "somnarch", 0.0, 22.0, []],
 }
@@ -63,6 +65,8 @@ func _run() -> void:
 	if setup.size() > 6 and setup[6] != null:
 		height = boss.global_position.y + setup[6]
 	var spot: Vector3 = Vector3(boss.global_position.x, height, boss.global_position.z) + away * setup[3]
+	if setup[3] < 0.0:
+		spot = player.global_position
 	var actions: Array = setup[5].duplicate()
 	var frames: Array[Image] = []
 	var time := 0.0
@@ -82,8 +86,9 @@ func _run() -> void:
 			tick += 1
 			_grab(raw, tick)
 			continue
-		player.global_position = spot
-		player.velocity = Vector3.ZERO
+		if setup[3] >= 0.0:
+			player.global_position = spot
+			player.velocity = Vector3.ZERO
 		player.drowsiness.value = 0.0
 		_look(player, _target(boss))
 		if not actions.is_empty() and time >= actions[0][0]:

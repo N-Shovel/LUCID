@@ -463,6 +463,8 @@ func _on_lamplighter_pulsed(impulse: Vector3) -> void:
 
 func _land_hit(offset: Vector3) -> void:
 	hits += 1
+	# A crack level per 25% of his health lost (6 hits = 100%).
+	lamplighter.set_crack_level(maxi(lamplighter._crack_level, hits * 4 / (HITS_PER_PHASE * 2)))
 	lamplighter.flash_hit()
 	lamplighter.stagger(_clamped_offset(offset), 0.5)
 	AudioManager.play_sound_at("boss_hit", lamplighter.global_position + Vector3.UP * 2.0, 4.0)
