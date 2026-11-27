@@ -51,8 +51,10 @@
 			"number": 4,
 			"title": "The Throne of Sleep",
 			"areas": [
-				{ "id": "4-1", "name": "The Collapsing Descent", "scene": "", "phase": 5 },
-				{ "id": "4-2", "name": "The Hall of Masks", "scene": "", "phase": 5 },
+				{ "id": "4-1", "name": "The Collapsing Descent", "scene": "res://scenes/chapters/ch4/area_4_1.tscn", "phase": 5,
+				  "debug_starts": ["Floor of Dusk (lanterns)", "Floor of Loops", "Floor of Water (Fragment #7)"] },
+				{ "id": "4-2", "name": "The Hall of Masks", "scene": "res://scenes/chapters/ch4/area_4_2.tscn", "phase": 5,
+				  "debug_starts": ["All masks broken (True Ending unlocked)", "At the sleeping doors"] },
 				{ "id": "4-boss", "name": "Final Boss: The Somnarch", "scene": "", "phase": 5 }
 			]
 		}

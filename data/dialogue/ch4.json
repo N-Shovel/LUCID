@@ -1,0 +1,91 @@
+{
+	"_comment": "Chapter 4 dialogue. Same format as ch1.json: 'vo': true = voice-over, 'note' = stage direction or reviewer note (never shown). Lines marked 'NEW' in their note are not in the Story Bible (tutorial or connective lines written for the first-person version); everything else is quoted from the Bible. Phase 5a: areas 4-1 (the Collapsing Descent) and 4-2 (the Hall of Masks). Mote is gone after Ch. 3, so Ren talks to themself here. New speakers: MASK (the porcelain masks, Ren's doubts) and CLASSMATE (in a Warm Memory).",
+	"conversations": {
+		"ch4_opening_ren": [
+			{ "speaker": "REN", "text": "Okay. Down it is.", "note": "(to the empty pocket) Ren at the 'top' of the inverted tower, looking down into the galaxy. Far below, the faint light of the Throne." }
+		],
+		"ch4_opening_somnarch": [
+			{ "speaker": "SOMNARCH", "vo": true, "text": "You broke my lamps. You silenced my teacher. You drowned my home. And still I'm not angry.", "note": "After the first step: the tower shudders and pieces break off and fall." },
+			{ "speaker": "SOMNARCH", "vo": true, "text": "Come down, Ren. Let's talk." }
+		],
+		"ch4_way_down": [
+			{ "speaker": "REN", "text": "The middle's caved in. That's the way down, then.", "note": "NEW: ambient, after the opening, pointing out the hole in the floor." }
+		],
+		"ch4_dusk_enter": [
+			{ "speaker": "REN", "text": "The town. Pitch black this time.", "note": "NEW: landing on the Floor of Dusk (Ch. 1 remix)." },
+			{ "speaker": "REN", "text": "No lanterns to hide in. I'll have to make my own light.", "note": "NEW: hints Dawnbreak (Q) lights the dead lanterns." }
+		],
+		"ch4_dusk_fading": [
+			{ "speaker": "REN", "text": "They're going out again. Keep moving!", "note": "NEW: the first time a lantern Ren lit goes out." }
+		],
+		"ch4_loops_enter": [
+			{ "speaker": "REN", "text": "The hallway. And the floor's cracking.", "note": "NEW: landing on the Floor of Loops (Ch. 2 remix)." },
+			{ "speaker": "REN", "text": "Something's always different. Find it before it all falls.", "note": "NEW: Mote's old rule, in Ren's words." }
+		],
+		"ch4_loops_next": [
+			{ "speaker": "REN", "text": "Again. Faster.", "note": "NEW: after a right door, the next loop begins." }
+		],
+		"ch4_loops_wrong": [
+			{ "speaker": "REN", "text": "Wrong one. And there are more of them now.", "note": "NEW: after a wrong door or walking off an end: another Echo wakes." }
+		],
+		"ch4_loops_cracking": [
+			{ "speaker": "REN", "text": "The floor's going!", "note": "NEW: 15 seconds left in a loop." }
+		],
+		"ch4_water_enter": [
+			{ "speaker": "REN", "text": "Water. It's rising. Less air down here... and no Mote to tell me where to breathe.", "note": "NEW: landing on the Floor of Water (Ch. 3 remix)." }
+		],
+		"ch4_memory_classmate": [
+			{ "speaker": "CLASSMATE", "text": "You stayed after class just to explain it to me? ...Thanks, Ren. Seriously. I get it now.", "note": "NEW: Warm Memory, Ren helping a classmate (Bible: 'Ren helping a classmate')." }
+		],
+		"ch4_memory_project": [
+			{ "speaker": "REN", "text": "Done. It's actually done. Three weeks of... huh. I did that.", "note": "NEW: Warm Memory, Ren at 19 finishing a hard project late at night." }
+		],
+		"ch4_memory_notes": [
+			{ "speaker": "REN", "text": "Why this scholarship. Because I want... no. Because I can. Start there.", "note": "NEW: Warm Memory, Ren writing the interview notes that became Mote." }
+		],
+		"ch4_memories_mine": [
+			{ "speaker": "REN", "text": "These are... mine. Good things I did.", "note": "(surprised) After the first Warm Memory on the Floor of Water." }
+		],
+		"ch4_voicemail": [
+			{ "speaker": "MARA", "vo": true, "text": "I saw you got the interview! I'm so proud of you. You're going to be amazing. Call me after, okay?", "note": "Memory Fragment #7: a voicemail Ren never listened to." },
+			{ "speaker": "REN", "text": "...I never even played it.", "note": "NEW" }
+		],
+		"ch4_water_exit": [
+			{ "speaker": "REN", "text": "Light. Down there, at the bottom.", "note": "NEW: near the end of the Floor of Water." }
+		],
+		"ch4_masks_enter": [
+			{ "speaker": "REN", "text": "It's so quiet down here.", "note": "NEW: arriving in the Hall of Masks." },
+			{ "speaker": "REN", "text": "Those faces. They're all... me.", "note": "NEW" }
+		],
+		"ch4_mask_failure_doubt": [
+			{ "speaker": "MASK", "text": "You'll walk in there and freeze. You always do.", "note": "NEW: Ren the Failure, as Ren walks past (the Bible: 'it speaks one of Ren's inner doubts')." }
+		],
+		"ch4_mask_failure_break": [
+			{ "speaker": "REN", "text": "I'm not a failure. I just haven't finished yet." }
+		],
+		"ch4_mask_disappointment_doubt": [
+			{ "speaker": "MASK", "text": "Months of silence. She's given up on you. Why wouldn't she?", "note": "NEW: Ren the Disappointment." }
+		],
+		"ch4_mask_disappointment_break": [
+			{ "speaker": "REN", "text": "Maybe I did disappoint someone. I can still fix it." }
+		],
+		"ch4_mask_coward_doubt": [
+			{ "speaker": "MASK", "text": "You've run from every hard thing. Run from this too.", "note": "NEW: Ren the Coward." }
+		],
+		"ch4_mask_coward_break": [
+			{ "speaker": "REN", "text": "I was scared. I'm still scared. I'm here anyway." }
+		],
+		"ch4_mask_sibling_doubt": [
+			{ "speaker": "MASK", "text": "Mara was always the good one. You're just the copy.", "note": "NEW: Ren the Lesser Sibling." }
+		],
+		"ch4_mask_sibling_break": [
+			{ "speaker": "REN", "text": "I'm not the lesser one. I'm just me. That has to be enough.", "note": "NEW: the Bible gives break lines for three masks; this is the fourth." }
+		],
+		"ch4_masks_all": [
+			{ "speaker": "REN", "text": "That's all of them. ...Huh. I can breathe a little easier.", "note": "NEW: after breaking the last mask (the True Ending requirement is met; not said out loud)." }
+		],
+		"ch4_doors": [
+			{ "speaker": "REN", "text": "Sleeping faces. Grandma's key, one more time.", "note": "NEW: walking up to the double doors at the end of the hall." }
+		]
+	}
+}

@@ -9,7 +9,7 @@ first-person, propose an adaptation and wait for my approval.
 I'm new to game development. When something has to be done in the editor (not in code),
 give me exact click-by-click steps.
 
-## Current status (updated 2026-11-24)
+## Current status (updated 2026-11-27)
 - **Done and approved: all of Chapter 1.** Phase 0, Phase 1, Phase 2a (areas 1-1 to 1-3) plus its
   feedback fixes, Phase 2a.5 (Dream Lens), the pre-2b changes (noticed errors return to normal,
   the Drowsiness floor penalty, the movement-lock safety rule, the 1-3 gear fix), Phase 2b (the
@@ -23,18 +23,37 @@ give me exact click-by-click steps.
   Hallway of Doors, `3-3` Mote's Confession) **and Phase 4b** (the Tide Keeper in `3-boss`: the
   warm current and the drains, the pleading with the memory illusions, letting go; the closing,
   Anchor 3 (the front door key), Unlock, Mote dissolving, and the door to `4-1`).
-- **Next (after approval):** Phase 5, Chapter 4: The Throne of Sleep.
+- **Built, waiting for approval: Phase 5a** (Chapter 4 areas `4-1` The Collapsing Descent: the
+  top of the upside-down tower, the Floor of Dusk, the Floor of Loops, the Floor of Water with
+  Fragment #7; and `4-2` The Hall of Masks: four masks and the sleeping doors).
+- **Next (after approval):** Phase 5b: the Somnarch in `4-boss` (3 phases; the model is
+  `scenes/characters/cloaked_figure.tscn`), the final choice and both endings.
+- **Phase 5a adaptations to confirm:**
+  - The Bible's "lanterns relight themselves" on the Floor of Dusk: Dawnbreak lights every dead
+    lantern in reach, but the dark puts each one out again after about 9 s (15 s at full power),
+    so Ren hurries from light to light.
+  - The tower's floors sit side by side in the scene; each drop is a short fade to black.
+  - Floor of Loops: each loop has ONE difference (an ajar door, a "4-?" room number, a dark slice
+    of hallway); its door leads on. 45 s per loop, then the floor falls away (Ren falls asleep
+    deeper and the loop starts over). Wrong doors and the black ends of the hall loop back and
+    wake one more Echo.
+  - Mote is gone, so Ren says the hint lines.
+  - Hall of Masks: there's a fourth mask, Ren the Lesser Sibling, with its own break line (NEW);
+    all four masks' doubts are NEW lines. Breaking masks is optional; all four in
+    `GameState.masks_broken` is the True Ending requirement (4-boss will read it).
+  - Mask "doubts" are ambient lines (Ren keeps walking).
 - **Adaptation to confirm:** the Bible has Ren use the key "on the attic ceiling"; here a glowing
   keyhole appears in the attic's end wall and the door grows out of it (a door in the ceiling
   couldn't be walked through once the water is gone).
 - **Open decisions:** New tutorial/connective lines are marked `"NEW"` in the notes of
-  `data/dialogue/ch1.json`, `ch2.json` and `ch3.json` for my review (in `ch3.json`, Mara's
+  `data/dialogue/ch1.json`, `ch2.json`, `ch3.json` and `ch4.json` for my review (in `ch3.json`, Mara's
   after-echo in her room, `ch3_echo_mara_room`, is new: the Bible only gives the kitchen and porch ones).
 - **Tests:** `tests/load_all.gd`, `tests/phase2a_test.gd` (covers 2a and 2a.5),
   `tests/phase2b_test.gd` (the pre-2b changes and 2b), `tests/phase3a_test.gd` and
   `tests/phase3b_test.gd` (the Examiner, closing, Anchor 2 and Echo Call) and `tests/phase4a_test.gd`
   (areas 3-1 to 3-3; add `-- 3-1`, `-- 3-2` or `-- 3-3` for one area) and `tests/phase4b_test.gd`
-  (the Tide Keeper, closing, Anchor 3 and Unlock) must pass
+  (the Tide Keeper, closing, Anchor 3 and Unlock) and `tests/phase5a_test.gd` (areas 4-1 and 4-2;
+  add `-- 4-1` or `-- 4-2` for one area) must pass
   before each commit (`phase3a_test` can run one area: add `-- 2-1`, `-- 2-2` or `-- 2-3`). The level
   `.tscn` files are the source of truth: edit them directly (the scripts that first generated
   them no longer exist). After adding a new `class_name`, run Godot once with `--import` so the
@@ -217,6 +236,31 @@ res://
 - **Other:** `tide_keeper.tscn` (`set_sadness`, `heal_pulse`, `lie_down`, `close_eyes`,
   `dissolve` into upward rain, `goodbye` signal), `front_door_key.tscn` (`appear()`, `taken`).
 
+## Code conventions (added in Phase 5a)
+- **Chapter 4 has no Mote:** areas call `player.mote.hide_instantly()` and set
+  `GameState.mote_hud_strength = 0` in `_ready()`.
+- **Void scenery:** `scenes/props/starfield.gd` (a Node3D: `star_count`, `star_radius`,
+  `debris_count`, `debris_min_distance`/`debris_max_distance`, `random_seed`) draws stars and
+  slowly turning dream debris around its position. Stars ignore fog.
+- **Collapse effects:** `CollapseDebris.burst(parent, origin, count, spread, color, fall)` (falling
+  chunks that free themselves), `await CollapseDebris.drop(piece, shake_seconds, fall)` (shake,
+  lose collision, fall) and `CollapseDebris.restore(piece, start)`.
+- **`fading_lantern.tscn`** (class `FadingLantern`, group `dawnbreak_target`): `on_dawnbreak()`
+  lights it for `burn_seconds` (full power: `full_power_burn_seconds`), it sputters for the last
+  `warning_seconds`, then goes out. `light_now(seconds)`, `put_out()`, `lit`, signal `lit_changed(on)`.
+  Its LightZone keeps Drowsers out while lit.
+- **`porcelain_mask.tscn`** (class `PorcelainMask`): `mask_id`, `title`, `doubt_conversation`
+  (ambient, once, within `speak_range`), `break_conversation`, `tilt`. Tap E = `break_mask()`
+  (adds `mask_id` to `GameState.masks_broken`; `break_mask(true)` = no line, for debug starts).
+  Signals `approached`, `broken`. It faces +Z.
+- **`sleeping_doors.tscn`** (class `SleepingDoors`): a 6 x 7 m double door; the keyhole needs the
+  `unlock` ability (`unlock()`, `is_open`, signals `unlocked`, `entered`). Walking through goes
+  to `next_area`. Ren's side is +Z.
+- **Area 4-1 floors** (`area_4_1.gd`): `Floor` TOP/DUSK/LOOPS/WATER; `_fall_to(floor)` (fade +
+  land), `_arrive(floor)` (no fade, used by the debug starts). Loop settings are the constants at
+  the top (`LOOP_SECONDS`, `LOOP_SLICES`, `LOOP_CHANGES`, `FIRST_ECHOES`). A dark hallway slice
+  uses `set_process(false)` (not `process_mode`, which would also switch off its door).
+
 ## Assets
 - All assets live in `assets/` and are listed in `assets/ASSETS.md` with their license.
 - Read `assets/ASSETS.md` before using anything, and pick assets by file name.
@@ -229,6 +273,18 @@ res://
   should find (e.g. "Lantern-head character, low-poly, 3D").
 - Keep placeholders easy to swap: one scene per character or prop, so replacing the mesh
   doesn't break scripts.
+
+## Character models (Tripo, added 2026-11-27)
+- Rigged character models live in `assets/characters/` (Tripo exports, kept low poly: about
+  4k triangles). They face **+Z** on import, so every scene turns them 180 degrees to face -Z.
+- In use: `mote_fox.glb` (Mote, `mote.tscn`), `lamplighter.glb` (Body of `lamplighter.tscn`;
+  `lamplighter.gd` turns the `mixamorig_RightArm` bone to follow the `ArmRight` pivot),
+  `tide_keeper_whale.glb` (Model of `tide_keeper.tscn`), `ren.glb` via
+  `scenes/characters/ren.tscn` (memory figures Ren 14 and 19), `mara.glb` via
+  `scenes/characters/mara.tscn` (Mara memory figures, the 3-boss illusion, and the Mara-Echo,
+  whose `ArmLeft`/`ArmRight` pivots drive the arm bones).
+- Waiting for a place: `robot.glb`, `cloaked_figure.glb` (`scenes/characters/cloaked_figure.tscn`,
+  likely the Somnarch in Phase 5).
 
 ## First-person adaptation of the mechanics
 - **Noticing dream errors (Lucidity):** Raycast from the camera center. Looking at an object in the

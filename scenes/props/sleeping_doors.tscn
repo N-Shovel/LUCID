@@ -1,0 +1,7 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scenes/props/sleeping_doors.gd" id="1_doors"]
+
+; Built in code (see sleeping_doors.gd). Ren's side is +Z.
+[node name="SleepingDoors" type="Node3D"]
+script = ExtResource("1_doors")

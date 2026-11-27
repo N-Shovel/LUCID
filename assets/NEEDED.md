@@ -134,3 +134,15 @@ Status key: **[placeholder]** = something in the game stands in for it now.
 - [placeholder] A sealed dream door: a door with a glowing gold seal/keyhole, and the starry void behind it with an upside-down tower (Now: `scenes/props/sealed_door.tscn`.)
 - [placeholder] Upward rain (the Tide Keeper's goodbye): a soft raindrop texture would help the particles.
 - [placeholder] Sound effects (.ogg) in `assets/audio/sfx/`: `drain.ogg` (water gurgling down a drain), `current.ogg` (a warm underwater swell), `whale.ogg` (a low, gentle whale call), `rain_up.ogg` (soft rain), `unlock.ogg` (an old key turning in a lock, a seal breaking).
+
+## Phase 5a (Chapter 4: areas `4-1` The Collapsing Descent and `4-2` The Hall of Masks)
+- [placeholder] An upside-down stone tower hanging in a starry void: a round broken top floor and a tapering underside (Now: CSG cylinders in `area_4_1.tscn`.)
+- [placeholder] Drifting dream debris in the void: pillows, clocks, lanterns, school desks, doors (Now: `scenes/props/starfield.gd` draws glowing boxes and spheres; the stars are billboard quads.)
+- [placeholder] The Throne's distant glow (Now: a glowing sphere.)
+- [placeholder] Dead street lanterns that light and sputter out (Now: `scenes/props/fading_lantern.tscn`, primitives.)
+- [placeholder] A flooded stone corridor with an alcove (Now: CSG in `area_4_1.tscn`.)
+- [placeholder] Porcelain masks: white, smooth, eyeless-looking faces, slightly different expressions, on stone pedestals with carved names (Now: `scenes/props/porcelain_mask.tscn`, a squashed sphere with box eye slits; the shards are boxes.)
+- [placeholder] A long marble hall with dark columns, open to the stars (Now: CSG in `area_4_2.tscn`.)
+- [placeholder] Huge double doors carved with sleeping faces and a gold keyhole (Now: `scenes/props/sleeping_doors.tscn`, boxes and spheres.)
+- [placeholder] Sound effects (.ogg) in `assets/audio/sfx/`: `rumble.ogg` (a tower groaning), `crumble.ogg` (stone breaking away and falling), `shatter.ogg` (porcelain breaking), `whisper.ogg` (a soft whisper from a mask). Until then the existing placeholder beeps play.
+- [upcoming] Ambience: a void room tone (a low, wide hum with faint chimes).
