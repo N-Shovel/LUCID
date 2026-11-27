@@ -1,0 +1,10 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://assets/characters/cloaked_figure.glb" id="1_cloak"]
+
+; The cloaked figure (Tripo model, not rigged). Ready for Chapter 4 (the Somnarch:
+; a tall robed figure). 2.4 m tall, faces -Z. Not placed in any area yet.
+[node name="CloakedFigure" type="Node3D"]
+
+[node name="Model" parent="." instance=ExtResource("1_cloak")]
+transform = Transform3D(-2.4, 0, 0, 0, 2.4, 0, 0, 0, -2.4, 0, 0, 0)

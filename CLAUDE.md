@@ -230,6 +230,16 @@ res://
 - Keep placeholders easy to swap: one scene per character or prop, so replacing the mesh
   doesn't break scripts.
 
+## Character models (Tripo, added 2026-11-27)
+- Rigged character models live in `assets/characters/` (Tripo exports, kept low poly: about
+  4k triangles). They face **+Z** on import, so every scene turns them 180 degrees to face -Z.
+- In use: `mote_fox.glb` (Mote, `mote.tscn`), `lamplighter.glb` (Body of `lamplighter.tscn`;
+  `lamplighter.gd` turns the `mixamorig_RightArm` bone to follow the `ArmRight` pivot),
+  `tide_keeper_whale.glb` (Model of `tide_keeper.tscn`), `ren.glb` via
+  `scenes/characters/ren.tscn` (memory figures Ren 14 and 19).
+- Waiting for a place: `robot.glb`, `cloaked_figure.glb` (`scenes/characters/cloaked_figure.tscn`,
+  likely the Somnarch in Phase 5). No Mara model yet.
+
 ## First-person adaptation of the mechanics
 - **Noticing dream errors (Lucidity):** Raycast from the camera center. Looking at an object in the
   `dream_error` group **through the raised Dream Lens** for ~0.6 seconds marks it noticed, fills

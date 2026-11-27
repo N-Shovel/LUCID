@@ -3,22 +3,13 @@
 [ext_resource type="Script" path="res://scenes/bosses/lamplighter.gd" id="1_lamp"]
 [ext_resource type="Script" path="res://scripts/systems/bend_freeze.gd" id="2_freeze"]
 
-[ext_resource type="PackedScene" path="res://assets/town/lamplighter_coat.glb" id="coat"]
-
-[ext_resource type="PackedScene" path="res://assets/town/lamplighter_sleeve.glb" id="sleeve"]
+[ext_resource type="PackedScene" path="res://assets/characters/lamplighter.glb" id="body"]
 
 [ext_resource type="PackedScene" path="res://scenes/props/lantern_housing.tscn" id="housing"]
 
-[sub_resource type="StandardMaterial3D" id="Mat_coat"]
-albedo_color = Color(0.12, 0.09, 0.12, 1)
-roughness = 1.0
-
-[sub_resource type="BoxMesh" id="Mesh_limb"]
-size = Vector3(0.1, 1.5, 0.1)
-
 [sub_resource type="SphereMesh" id="Mesh_glow"]
-radius = 0.24
-height = 0.5
+radius = 0.11
+height = 0.22
 
 [sub_resource type="StandardMaterial3D" id="Mat_flame"]
 albedo_color = Color(1, 0.75, 0.35, 1)
@@ -56,28 +47,24 @@ material = SubResource("Mat_arc")
 [node name="Lamplighter" type="Node3D"]
 script = ExtResource("1_lamp")
 
-[node name="Coat" parent="." instance=ExtResource("coat")]
+; The body is the Tripo model (Mixamo rig), turned to face -Z. ArmLeft/ArmRight are
+; empty pivots: lamplighter.gd copies ArmRight's rotation onto the arm bone.
+[node name="Body" parent="." instance=ExtResource("body")]
+transform = Transform3D(-3.4, 0, 0, 0, 3.4, 0, 0, 0, -3.4, 0, 0, 0)
 
 [node name="ArmLeft" type="Node3D" parent="."]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.4, 2.3, 0)
 
-[node name="Mesh" parent="ArmLeft" instance=ExtResource("sleeve")]
-scale = Vector3(-1, 1, 1)
-
 [node name="ArmRight" type="Node3D" parent="."]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.4, 2.3, 0)
-
-[node name="Mesh" parent="ArmRight" instance=ExtResource("sleeve")]
-
-[node name="Neck" type="MeshInstance3D" parent="."]
-transform = Transform3D(1, 0, 0, 0, 0.3, 0, 0, 0, 1, 0, 2.55, 0)
-mesh = SubResource("Mesh_limb")
-surface_material_override/0 = SubResource("Mat_coat")
 
 [node name="Head" type="Node3D" parent="."]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3.05, 0)
 
+; The model has its own lantern head, so the old cage is kept only for its pane
+; effects (cracking) and stays hidden.
 [node name="Cage" parent="Head" instance=ExtResource("housing")]
+visible = false
 scale = Vector3(0.90, 0.80, 0.90)
 
 [node name="Glow" type="MeshInstance3D" parent="Head"]

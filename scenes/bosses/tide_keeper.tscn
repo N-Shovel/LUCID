@@ -2,19 +2,7 @@
 
 [ext_resource type="Script" path="res://scenes/bosses/tide_keeper.gd" id="1_keeper"]
 [ext_resource type="Script" path="res://scripts/systems/interactable.gd" id="2_inter"]
-
-[sub_resource type="StandardMaterial3D" id="Mat_body"]
-resource_local_to_scene = true
-transparency = 1
-depth_draw_mode = 1
-albedo_color = Color(0.32, 0.42, 0.55, 1)
-roughness = 0.5
-rim_enabled = true
-rim = 0.5
-
-[sub_resource type="StandardMaterial3D" id="Mat_belly"]
-albedo_color = Color(0.62, 0.68, 0.72, 1)
-roughness = 0.6
+[ext_resource type="PackedScene" path="res://assets/characters/tide_keeper_whale.glb" id="3_whale"]
 
 [sub_resource type="StandardMaterial3D" id="Mat_eye"]
 resource_local_to_scene = true
@@ -23,16 +11,6 @@ albedo_color = Color(1, 0.85, 0.55, 1)
 emission_enabled = true
 emission = Color(1, 0.85, 0.55, 1)
 emission_energy_multiplier = 2.5
-
-[sub_resource type="StandardMaterial3D" id="Mat_frame"]
-albedo_color = Color(0.75, 0.62, 0.4, 1)
-roughness = 0.5
-
-[sub_resource type="StandardMaterial3D" id="Mat_photo"]
-albedo_color = Color(0.9, 0.85, 0.7, 1)
-emission_enabled = true
-emission = Color(0.6, 0.5, 0.35, 1)
-emission_energy_multiplier = 0.5
 
 [sub_resource type="StandardMaterial3D" id="Mat_rain"]
 transparency = 1
@@ -45,33 +23,9 @@ albedo_color = Color(0.7, 0.85, 1, 0.7)
 radius = 1.7
 height = 8.4
 
-[sub_resource type="SphereMesh" id="Mesh_body"]
-radius = 1
-height = 2
-
-[sub_resource type="SphereMesh" id="Mesh_belly"]
-radius = 1
-height = 2
-material = SubResource("Mat_belly")
-
-[sub_resource type="BoxMesh" id="Mesh_fin"]
-size = Vector3(2.4, 0.15, 1.1)
-material = SubResource("Mat_body")
-
-[sub_resource type="BoxMesh" id="Mesh_tail"]
-size = Vector3(3.6, 0.2, 1.4)
-
 [sub_resource type="SphereMesh" id="Mesh_eye"]
-radius = 0.28
-height = 0.56
-
-[sub_resource type="BoxMesh" id="Mesh_frame"]
-size = Vector3(0.45, 0.35, 0.06)
-material = SubResource("Mat_frame")
-
-[sub_resource type="QuadMesh" id="Mesh_photo"]
-size = Vector2(0.36, 0.26)
-material = SubResource("Mat_photo")
+radius = 0.16
+height = 0.32
 
 [sub_resource type="ParticleProcessMaterial" id="Particles_rain"]
 emission_shape = 3
@@ -99,37 +53,18 @@ script = ExtResource("1_keeper")
 transform = Transform3D(1, 0, 0, 0, 0, -1, 0, 1, 0, 0, 0, 0.3)
 shape = SubResource("Shape_body")
 
-[node name="Body" type="MeshInstance3D" parent="."]
-transform = Transform3D(2.1, 0, 0, 0, 1.75, 0, 0, 0, 4.3, 0, 0, 0.3)
-material_override = SubResource("Mat_body")
-mesh = SubResource("Mesh_body")
-
-[node name="Belly" type="MeshInstance3D" parent="."]
-transform = Transform3D(1.6, 0, 0, 0, 0.9, 0, 0, 0, 3.6, 0, -0.75, 0.3)
-mesh = SubResource("Mesh_belly")
-
-[node name="FinLeft" type="MeshInstance3D" parent="."]
-transform = Transform3D(0.8517, 0.3971, 0.342, -0.4226, 0.9063, 0, -0.31, -0.1445, 0.9397, -2.4, -0.6, -0.8)
-mesh = SubResource("Mesh_fin")
-material_override = SubResource("Mat_body")
-
-[node name="FinRight" type="MeshInstance3D" parent="."]
-transform = Transform3D(0.8517, -0.3971, -0.342, 0.4226, 0.9063, 0, 0.31, -0.1445, 0.9397, 2.4, -0.6, -0.8)
-mesh = SubResource("Mesh_fin")
-material_override = SubResource("Mat_body")
-
-[node name="Tail" type="MeshInstance3D" parent="."]
-transform = Transform3D(1, 0, 0, 0, 0.9848, -0.1736, 0, 0.1736, 0.9848, 0, 0.2, 5)
-material_override = SubResource("Mat_body")
-mesh = SubResource("Mesh_tail")
+; The whale (Tripo model, about 9.3 m long, photo barnacles on its back), turned to
+; face -Z. tide_keeper.gd gives it a see-through copy of its material so it can fade.
+[node name="Model" parent="." instance=ExtResource("3_whale")]
+transform = Transform3D(-9.3, 0, 0, 0, 9.3, 0, 0, 0, -9.3, 0, -2.1, 0.3)
 
 [node name="EyeLeft" type="MeshInstance3D" parent="."]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.35, 0.35, -2.9)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.05, 0.64, -3.26)
 mesh = SubResource("Mesh_eye")
 material_override = SubResource("Mat_eye")
 
 [node name="EyeRight" type="MeshInstance3D" parent="."]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.35, 0.35, -2.9)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.05, 0.64, -3.26)
 mesh = SubResource("Mesh_eye")
 material_override = SubResource("Mat_eye")
 
@@ -138,58 +73,6 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.5, -3.6)
 light_color = Color(1, 0.85, 0.6, 1)
 light_energy = 1.2
 omni_range = 6
-
-[node name="Barnacles" type="Node3D" parent="."]
-
-[node name="Photo1" type="Node3D" parent="Barnacles"]
-transform = Transform3D(1, 0, 0, 0, 0.5, 0.866, 0, -0.866, 0.5, -1.2, 1.45, -1)
-
-[node name="Frame" type="MeshInstance3D" parent="Barnacles/Photo1"]
-mesh = SubResource("Mesh_frame")
-
-[node name="Picture" type="MeshInstance3D" parent="Barnacles/Photo1"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0.035)
-mesh = SubResource("Mesh_photo")
-
-[node name="Photo2" type="Node3D" parent="Barnacles"]
-transform = Transform3D(0.9397, -0.3214, 0.117, 0, 0.342, 0.9397, -0.342, -0.883, 0.3214, 0.9, 1.55, 0.6)
-
-[node name="Frame" type="MeshInstance3D" parent="Barnacles/Photo2"]
-mesh = SubResource("Mesh_frame")
-
-[node name="Picture" type="MeshInstance3D" parent="Barnacles/Photo2"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0.035)
-mesh = SubResource("Mesh_photo")
-
-[node name="Photo3" type="Node3D" parent="Barnacles"]
-transform = Transform3D(0.9659, 0.25, -0.067, 0, 0.2588, 0.9659, 0.2588, -0.933, 0.25, -0.4, 1.7, 2)
-
-[node name="Frame" type="MeshInstance3D" parent="Barnacles/Photo3"]
-mesh = SubResource("Mesh_frame")
-
-[node name="Picture" type="MeshInstance3D" parent="Barnacles/Photo3"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0.035)
-mesh = SubResource("Mesh_photo")
-
-[node name="Photo4" type="Node3D" parent="Barnacles"]
-transform = Transform3D(0.342, 0, -0.9397, 0, 1, 0, 0.9397, 0, 0.342, 1.75, 0.6, -0.5)
-
-[node name="Frame" type="MeshInstance3D" parent="Barnacles/Photo4"]
-mesh = SubResource("Mesh_frame")
-
-[node name="Picture" type="MeshInstance3D" parent="Barnacles/Photo4"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0.035)
-mesh = SubResource("Mesh_photo")
-
-[node name="Photo5" type="Node3D" parent="Barnacles"]
-transform = Transform3D(0.342, 0, 0.9397, 0, 1, 0, -0.9397, 0, 0.342, -1.8, 0.7, 1.4)
-
-[node name="Frame" type="MeshInstance3D" parent="Barnacles/Photo5"]
-mesh = SubResource("Mesh_frame")
-
-[node name="Picture" type="MeshInstance3D" parent="Barnacles/Photo5"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0.035)
-mesh = SubResource("Mesh_photo")
 
 [node name="Rain" type="GPUParticles3D" parent="."]
 emitting = false

@@ -12,6 +12,7 @@
 [ext_resource type="Script" path="res://scenes/props/echo_memory.gd" id="10_echo"]
 [ext_resource type="Script" path="res://scenes/props/drift.gd" id="11_drift"]
 [ext_resource type="PackedScene" path="res://assets/school/faceless_student.glb" id="12_student"]
+[ext_resource type="PackedScene" path="res://scenes/characters/ren.tscn" id="16_ren"]
 [ext_resource type="PackedScene" path="res://assets/town/child.glb" id="13_child"]
 
 [sub_resource type="Environment" id="Env_underwater"]
@@ -552,7 +553,7 @@ model_scale = 1.03
 [node name="Ren14" parent="Rooms/Kitchen/Memory" instance=ExtResource("8_figure")]
 transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 2.8, 0, -12.4)
 display_name = "Ren (14)"
-appearance = ExtResource("12_student")
+appearance = ExtResource("16_ren")
 model_scale = 0.94
 
 [node name="After" type="Node3D" parent="Rooms/Kitchen"]
@@ -631,7 +632,7 @@ appearance = ExtResource("12_student")
 [node name="Ren19" parent="Rooms/Porch/Memory" instance=ExtResource("8_figure")]
 transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -3, 0, -18)
 display_name = "Ren (19)"
-appearance = ExtResource("12_student")
+appearance = ExtResource("16_ren")
 
 [node name="After" type="Node3D" parent="Rooms/Porch"]
 

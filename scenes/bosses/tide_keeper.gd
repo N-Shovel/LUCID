@@ -4,7 +4,7 @@ extends StaticBody3D
 ## fight (tide_keeper_fight.gd) sends its comfort currents and illusions. This
 ## script is only the creature: drifting, growing sadder, lying down, closing
 ## its eyes and turning into rain that falls upward.
-## Faces -Z (its eyes are at the -Z end). PLACEHOLDER look: primitive shapes.
+## Faces -Z (its eyes are at the -Z end). The body is the whale model ($Model).
 
 ## Tapped E on it ("Say goodbye.") once that's allowed.
 signal goodbye
@@ -20,7 +20,8 @@ var _base_position: Vector3
 var _base_rotation: Vector3
 var _time := 0.0
 
-@onready var body_material: StandardMaterial3D = $Body.material_override
+## A see-through copy of the whale's material (dissolve fades it).
+var body_material: StandardMaterial3D
 @onready var eye_material: StandardMaterial3D = $EyeLeft.material_override
 @onready var eyes: Array[Node3D] = [$EyeLeft, $EyeRight]
 @onready var rain: GPUParticles3D = $Rain
@@ -28,6 +29,11 @@ var _time := 0.0
 
 
 func _ready() -> void:
+	for mesh: MeshInstance3D in $Model.find_children("*", "MeshInstance3D", true, false):
+		body_material = mesh.get_active_material(0).duplicate()
+		body_material.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+		body_material.depth_draw_mode = BaseMaterial3D.DEPTH_DRAW_ALWAYS
+		mesh.material_override = body_material
 	_base_position = position
 	_base_rotation = rotation
 	interactable.enabled = false
@@ -108,6 +114,7 @@ func dissolve(seconds: float) -> void:
 	tween.tween_property(eye_material, "albedo_color:a", 0.0, seconds * 0.6)
 	tween.tween_property(eye_material, "emission_energy_multiplier", 0.0, seconds * 0.6)
 	await tween.finished
+	$Model.hide()
 	for child in get_children():
 		if child is MeshInstance3D:
 			child.hide()

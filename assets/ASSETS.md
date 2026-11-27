@@ -35,3 +35,10 @@ screen is generated from this table.
 | school/school_desk_01_SchoolDesk_01_diff_1k.jpg | Colour texture of the school desk (extracted from the .glb by Godot) | Ethan Place | https://polyhaven.com/a/SchoolDesk_01 | CC0 |
 | school/school_desk_01_SchoolDesk_01_nor_gl.jpg | Normal map of the school desk | Ethan Place | https://polyhaven.com/a/SchoolDesk_01 | CC0 |
 | school/school_desk_01_SchoolDesk_01_metallic-SchoolDesk_01_roughness.jpg | Metallic/roughness map of the school desk | Ethan Place | https://polyhaven.com/a/SchoolDesk_01 | CC0 |
+| characters/ren.glb | Ren in a hoodie, Mixamo-rigged (memory figures of Ren at 14 and 19) | LUCID project | Generated with Tripo AI | Project-owned, all rights reserved (check Tripo plan terms) |
+| characters/lamplighter.glb | The Lamplighter: lanky old man with a lantern head, Mixamo-rigged | LUCID project | Generated with Tripo AI | Project-owned, all rights reserved (check Tripo plan terms) |
+| characters/tide_keeper_whale.glb | The Tide Keeper: gentle whale with photo-frame barnacles, rigged | LUCID project | Generated with Tripo AI | Project-owned, all rights reserved (check Tripo plan terms) |
+| characters/mote_fox.glb | Mote, the origami paper fox, re-rigged in Blender | LUCID project | Generated with Tripo AI, rigged in Blender | Project-owned, all rights reserved (check Tripo plan terms) |
+| characters/robot.glb | Robot with a red ring head, Mixamo-rigged (not placed yet) | LUCID project | Generated with Tripo AI | Project-owned, all rights reserved (check Tripo plan terms) |
+| characters/cloaked_figure.glb | Robed, hooded figure, not rigged (for Chapter 4, not placed yet) | LUCID project | Generated with Tripo AI | Project-owned, all rights reserved (check Tripo plan terms) |
+| characters/*_3d_model_basecolor.jpg | Colour textures of the character models above (extracted from the .glb files by Godot) | LUCID project | Generated with Tripo AI | Project-owned, all rights reserved (check Tripo plan terms) |

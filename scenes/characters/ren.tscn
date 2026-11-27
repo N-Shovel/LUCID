@@ -1,0 +1,10 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://assets/characters/ren.glb" id="1_ren"]
+
+; Ren (Tripo model, Mixamo-rigged). 1.75 m tall, faces -Z like the NPCs.
+; Used by memory figures (Ren at 14 and 19). The player itself has no body in view.
+[node name="Ren" type="Node3D"]
+
+[node name="Model" parent="." instance=ExtResource("1_ren")]
+transform = Transform3D(-1.75, 0, 0, 0, 1.75, 0, 0, 0, -1.75, 0, 0, 0)

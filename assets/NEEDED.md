@@ -18,7 +18,6 @@ Status key: **[placeholder]** = something in the game stands in for it now.
 - [upcoming] UI sounds: button hover and click (.ogg/.wav).
 
 ## Phase 1: Player & core systems
-- [placeholder] Mote: a small low-poly origami/paper fox, 3D (.glb). No animation needed (it bobs in code). (Now: white prisms in `scenes/player/mote.tscn`.)
 - [placeholder] Sound effects (.ogg). Save them in `assets/audio/sfx/` with exactly these names and they'll replace the synthesized beeps automatically:
   - `chime.ogg`: soft bell for noticing a dream error
   - `bend.ogg`: rising "whoom" when a Bend completes
@@ -129,7 +128,6 @@ Status key: **[placeholder]** = something in the game stands in for it now.
 - [upcoming] Ambience: an underwater room tone loop (muffled, low, with distant bubbles).
 
 ## Phase 4b (the Tide Keeper, `3-boss`)
-- [placeholder] The Tide Keeper: a huge, gentle, whale-like creature (about 9 m long) with soft glowing eyes and barnacles shaped like little family photos (Now: `scenes/bosses/tide_keeper.tscn` from spheres and boxes.)
 - [placeholder] An attic with a gable roof, rafters, a round window and sheeted furniture (Now: CSG in `area_3_boss.tscn`.)
 - [placeholder] Drains: an old clawfoot bathtub, a kitchen sink on a cabinet, a basement floor grate, a rain gutter downpipe (Now: `scenes/props/drain.tscn`, CSG.)
 - [placeholder] An old armchair and a pile of quilts (Now: CSG.)

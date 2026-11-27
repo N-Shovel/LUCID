@@ -7,14 +7,15 @@ extends Node3D
 ## Being hit: Pulse calls apply_pulse() and Bend-freeze calls freeze(); both just
 ## pass the news on through the `pulsed` / `frozen` signals, so the fight script
 ## decides whether the hit counts (shielded, out of breath...).
-## The split coat and hinged sleeves frame the light in the lantern head.
+## The body is a rigged model (Body); his right arm bone follows the ArmRight pivot.
 
 signal pulsed(impulse: Vector3)
 signal frozen(seconds: float)
 
 const HEAD_COLOR := Color(1, 0.6, 0.2)
 const CRACKED_HEAD_COLOR := Color(1, 0.3, 0.1)
-const COAT_COLOR := Color(0.33, 0.22, 0.31)
+## Multiplies the body texture (white = its own colors).
+const COAT_COLOR := Color.WHITE
 const FROZEN_COAT_COLOR := Color(0.45, 0.65, 0.95)
 
 ## Mote's enemy warnings show a chevron while this is true (the fight sets it).
@@ -28,6 +29,7 @@ var threatening := false
 @onready var shield: MeshInstance3D = $Shield
 @onready var swing_arc: MeshInstance3D = $SwingArc
 @onready var freeze_bend: BendFreeze = $Freeze
+@onready var skeleton: Skeleton3D = $Body.find_children("*", "Skeleton3D", true, false)[0]
 
 var _head_material: StandardMaterial3D
 var _coat_material: StandardMaterial3D
@@ -39,6 +41,8 @@ var _panting := false
 ## The current glide or stagger. A new move cancels the old one, so a knockback
 ## can interrupt a glide cleanly.
 var _move_tween: Tween
+var _arm_bone := -1
+var _arm_axis := Vector3.RIGHT
 
 
 func _ready() -> void:
@@ -46,15 +50,17 @@ func _ready() -> void:
 	add_to_group("pulse_target")
 	_head_material = head_glow.get_active_material(0).duplicate()
 	head_glow.material_override = _head_material
-	# Tint the wool for Freeze and Pulse while keeping boots, buttons and iron fittings intact.
-	_coat_material = StandardMaterial3D.new()
-	_coat_material.albedo_color = COAT_COLOR
-	for branch in [$Coat, $ArmLeft, $ArmRight]:
-		for piece: MeshInstance3D in branch.find_children("*", "MeshInstance3D", true, false):
-			for surface in piece.mesh.get_surface_count():
-				var cloth := piece.mesh.surface_get_material(surface)
-				if cloth != null and cloth.resource_name.begins_with("Porphyry"):
-					piece.set_surface_override_material(surface, _coat_material)
+	# His own copy of the body material, tinted for Freeze and flashed by hits.
+	for piece: MeshInstance3D in $Body.find_children("*", "MeshInstance3D", true, false):
+		_coat_material = piece.get_active_material(0).duplicate()
+		_coat_material.albedo_color = COAT_COLOR
+		piece.material_override = _coat_material
+	_arm_bone = skeleton.find_bone("mixamorig_RightArm")
+	if _arm_bone < 0:
+		_arm_bone = skeleton.find_bone("mixamorig:RightArm")
+	# Raising the arm = turning it around his sideways (X) axis, seen from the skeleton.
+	var to_skeleton := (skeleton.global_transform.affine_inverse() * global_transform).basis.orthonormalized()
+	_arm_axis = (to_skeleton * Vector3.RIGHT).normalized()
 	_arc_material = swing_arc.get_active_material(0).duplicate()
 	swing_arc.material_override = _arc_material
 	shield.visible = false
@@ -62,6 +68,7 @@ func _ready() -> void:
 
 
 func _process(_delta: float) -> void:
+	_pose_arm()
 	# Flickering (head-lantern failing) and panting (out of breath) both wobble
 	# the head light around its set brightness.
 	var t := Time.get_ticks_msec() / 1000.0
@@ -72,6 +79,18 @@ func _process(_delta: float) -> void:
 		amount *= 0.45 + 0.25 * sin(t * 6.0)
 	head_light.light_energy = 3.0 * amount
 	_head_material.emission_energy_multiplier = 3.0 * amount
+
+
+## Copy ArmRight's raise (rotation.x, which the tweens below animate) onto the
+## model's right upper-arm bone: rotate its rest pose around the sideways axis.
+func _pose_arm() -> void:
+	if _arm_bone < 0:
+		return
+	var parent := skeleton.get_bone_parent(_arm_bone)
+	var parent_rest := skeleton.get_bone_global_rest(parent).basis if parent >= 0 else Basis()
+	var bone_rest := skeleton.get_bone_global_rest(_arm_bone).basis
+	var raised := Basis(_arm_axis, arm.rotation.x) * bone_rest
+	skeleton.set_bone_pose_rotation(_arm_bone, (parent_rest.inverse() * raised).get_rotation_quaternion())
 
 
 # --- Being hit ------------------------------------------------------------------
