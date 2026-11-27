@@ -36,6 +36,8 @@ const MAX_WISPS := 4
 const SUMMON_INTERVAL := 11.0
 const MAX_DROWSERS := 2
 const DRIFT_INTERVAL := 4.0
+## With his lanterns out he keeps fighting, but weaker: a wisp this often (s).
+const VULNERABLE_WISP_INTERVAL := 6.0
 
 # Phase 2
 const TELEPORT_DISTANCE := 3.5
@@ -207,12 +209,12 @@ func _phase1_tick(delta: float) -> void:
 		_drift_timer = DRIFT_INTERVAL * (1.5 if _vulnerable else 1.0)
 		var spot := _random_spot(5.0, 8.5, 4.0)
 		lamplighter.glide_to(spot, 2.2 if not _vulnerable else 3.5, false)
-	if _vulnerable:
-		return
 	_wisp_timer -= delta
 	if _wisp_timer <= 0.0:
-		_wisp_timer = WISP_INTERVAL
+		_wisp_timer = VULNERABLE_WISP_INTERVAL if _vulnerable else WISP_INTERVAL
 		_throw_wisp()
+	if _vulnerable:
+		return  # no more Drowsers once his lanterns are out
 	_summon_timer -= delta
 	if _summon_timer <= 0.0:
 		_summon_timer = SUMMON_INTERVAL
@@ -234,12 +236,23 @@ func _set_vulnerable(on: bool) -> void:
 	lamplighter.set_shielded(not on)
 	lamplighter.set_flicker(on)
 	if on:
-		GameState.set_objective("His light is failing: Pulse him!")
+		_update_phase1_objective()
+		_wisp_timer = VULNERABLE_WISP_INTERVAL
+		# The cue: he reels back clutching his flickering head, then fights on.
+		_reel(_run_id)
+
+
+func _reel(id: int) -> void:
+	await lamplighter.reel_back(0.8)
+	if id == _run_id:
+		lamplighter.rest_pose(0.5)
 
 
 func _update_phase1_objective() -> void:
 	if not _vulnerable:
 		GameState.set_objective("Put out his lanterns (%d/4): hold E on each" % (4 - lit_lantern_count()))
+	else:
+		GameState.set_objective("His light is failing: Pulse him! (%d/%d)" % [hits, HITS_PER_PHASE])
 
 
 func _throw_wisp() -> void:
@@ -429,6 +442,8 @@ func _on_lamplighter_pulsed(impulse: Vector3) -> void:
 			_land_hit(push * 2.5)
 			if hits >= HITS_PER_PHASE:
 				_win(1)
+			else:
+				_update_phase1_objective()
 		2:
 			if _state != "pant":
 				AudioManager.play_sound_at("clink", lamplighter.global_position + Vector3.UP * 2.0, 2.0)

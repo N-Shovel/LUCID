@@ -381,6 +381,8 @@ func _test_boss_intro_and_phase_1() -> void:
 	_check(not area.lamplighter.shield.visible, "all four out: the shield drops")
 	await _frames(30)
 	_check(area.get_node("Summons").get_children().filter(func(n): return n.is_in_group("enemy")).is_empty(), "his Drowsers are dismissed")
+	_check(GameState.objective.ends_with("(0/3)"), "the objective says to Pulse him and counts the hits (got '%s')" % GameState.objective)
+	_check(fight._wisp_timer > 0.0 and fight._wisp_timer <= LamplighterFight.VULNERABLE_WISP_INTERVAL, "he keeps throwing wisps, slower")
 
 	# Real Pulses from 3 m away.
 	var lamplighter: Node3D = area.lamplighter
