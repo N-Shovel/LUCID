@@ -286,11 +286,18 @@ func _slam_ink() -> void:
 	summons_root.add_child(mark)
 
 
+## It grabs a desk or a chair off the floor and throws it from its hand.
 func _throw_desk() -> void:
-	examiner.throw_pose(0.8)
 	var desk := DESK_SCENE.instantiate()
+	desk.chair = randf() < 0.5
 	summons_root.add_child(desk)
-	var hand: Vector3 = examiner.global_position + Vector3.UP * 6.0 * examiner.scale.y
+	var id := _run_id
+	var hand: Vector3 = await examiner.throw_object(desk)
+	if not is_instance_valid(desk):
+		return  # cleared (fell asleep, cutscene)
+	if id != _run_id or not _active:
+		desk.queue_free()
+		return
 	desk.throw(hand, _hazard_spot(1.5))
 
 

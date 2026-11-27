@@ -2,13 +2,14 @@ extends SceneTree
 ## Renders a boss in each of its code-made poses, front and side, so poses can
 ## be checked without playing the fight. Needs a window (not --headless):
 ##   Godot_v4.7.2-stable_win64_console.exe --path . -s res://tools/pose_preview.gd -- <boss> <output folder>
-## <boss> is one of: somnarch, tide_keeper, examiner, ren_rest.
+## <boss> is one of: somnarch, somnarch_masked, tide_keeper, examiner, ren_rest.
 ## All shots go into one contact sheet, <boss>_sheet.png: one tile per step (in
 ## the order of _steps(), left to right, top to bottom), front view on the left,
 ## side view on the right.
 
 const BOSSES := {
 	"somnarch": "res://scenes/bosses/somnarch.tscn",
+	"somnarch_masked": "res://scenes/bosses/somnarch.tscn",
 	"tide_keeper": "res://scenes/bosses/tide_keeper.tscn",
 	"examiner": "res://scenes/bosses/examiner.tscn",
 	"ren_rest": "res://scenes/characters/ren.tscn",
@@ -43,7 +44,7 @@ func _run() -> void:
 	var camera := Camera3D.new()
 	world.add_child(camera)
 	camera.current = true
-	var size := {"somnarch": 3.4, "tide_keeper": 12.0, "examiner": 11.0, "ren_rest": 2.4}[which] as float
+	var size := {"somnarch": 3.4, "somnarch_masked": 3.4, "tide_keeper": 12.0, "examiner": 11.0, "ren_rest": 2.4}[which] as float
 	await process_frame
 	var shots: Array[Image] = []
 	for step in _steps(which, boss):
@@ -77,6 +78,14 @@ func _run() -> void:
 	quit()
 
 
+## A held prop for the Examiner's throw preview (a chair).
+func _prop() -> Node3D:
+	var prop: Node3D = load("res://scenes/bosses/thrown_desk.tscn").instantiate()
+	prop.chair = true
+	current_scene.add_child(prop)
+	return prop
+
+
 ## [label, callable] pairs. A callable may return a Signal to wait on.
 func _steps(which: String, boss: Node3D) -> Array:
 	var wait := func(seconds: float): return create_timer(seconds).timeout
@@ -98,6 +107,15 @@ func _steps(which: String, boss: Node3D) -> Array:
 				["straighten", func(): boss.set_walking(false); boss.slump(0.0); boss.straighten(0.6); return wait.call(0.8)],
 				["hug", func(): boss.open_arms(); return wait.call(1.0)],
 			]
+		"somnarch_masked":
+			return [
+				["idle", func(): return wait.call(1.0)],
+				["throw", func(): boss.throw_gesture(); return wait.call(0.35)],
+				["stun", func(): boss.stun(5.0); return wait.call(0.8)],
+				["walk", func(): boss.end_stun(); boss.set_walking(true); return wait.call(0.55)],
+				["hold_dark", func(): boss.set_walking(false); boss.hold_up_the_dark(true); return wait.call(1.0)],
+				["unmask_hand", func(): boss.hold_up_the_dark(false); boss.unmask(2.0); return wait.call(0.6)],
+			]
 		"tide_keeper":
 			return [
 				["swim", func(): return wait.call(1.0)],
@@ -113,6 +131,9 @@ func _steps(which: String, boss: Node3D) -> Array:
 				["idle", func(): return wait.call(1.0)],
 				["throw", func(): boss.throw_pose(0.8); return wait.call(0.45)],
 				["slam", func(): boss.slam_pose(1.2); return wait.call(1.0)],
+				["grab", func(): boss.throw_object(_prop()); return wait.call(0.6)],
+				["wind_up", func(): return wait.call(0.5)],
+				["fling", func(): return wait.call(0.2)],
 				["recoil", func(): boss.flash_hit(); return wait.call(0.12)],
 				["boom", func(): boss.boom(); return wait.call(0.15)],
 				["collapse_mid", func(): boss.collapse(2.5); return wait.call(1.2)],

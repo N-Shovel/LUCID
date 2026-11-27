@@ -158,3 +158,4 @@ Status key: **[placeholder]** = something in the game stands in for it now.
 - [placeholder] The post-credits paper fox: Ren's interview notes folded into a small, still fox (Now: `mote_fox.glb` scaled down.)
 - [placeholder] Sound effects (.ogg) in `assets/audio/sfx/`: `dusk_orb.ogg` (a low whoosh of darkness), `real_voice.ogg` (a voice echoing back, warm), `fake_voice.ogg` (a flat, hollow answer), `heartbeat.ogg` (a single slow heartbeat, deep), `key_jingle.ogg` (keys jingling), `phone_ring.ogg` (an outgoing call ringing), `typing.ogg` (one soft tap on a phone keyboard).
 - [upcoming] Music: the final fight (soft, sad, building) and a gentle sunrise theme for the True Ending.
+- School chair, low-poly, 3D (the Examiner throws chairs as well as desks; now built from boxes in thrown_desk.gd)

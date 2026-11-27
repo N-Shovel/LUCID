@@ -92,6 +92,15 @@ var _head_bone := -1
 var _eye_offset := Transform3D.IDENTITY
 ## Counts gestures, so an old gesture doesn't return to rest over a newer one.
 var _gesture_id := 0
+## The masked look (the rigged cloak) mirrors the same poses with its own poser;
+## its head carries the porcelain mask and the eyes until the mask comes off.
+var _masked_poser := BonePoser.new()
+var _masked_skeleton: Skeleton3D
+var _masked_head := -1
+var _masked_eye_offset := Transform3D.IDENTITY
+var _mask_offset := Transform3D.IDENTITY
+## The mask is in Ren's hand (unmask): it stops following the head.
+var _unmasking := false
 var _eye_material := StandardMaterial3D.new()
 var _mask_material := StandardMaterial3D.new()
 var _robe_material := StandardMaterial3D.new()
@@ -119,6 +128,16 @@ func _ready() -> void:
 	poser.pose_to(SLUMP, 0.0)
 	_head_bone = _skeleton.find_bone("mixamorig_Head")
 	_eye_offset = _head_transform().affine_inverse() * eyes.transform
+	# The cloak shares the pose dictionary, so every pose_to moves both looks.
+	_masked_skeleton = masked_model.find_children("*", "Skeleton3D", true, false)[0]
+	_masked_poser.name = "MaskedPoser"
+	add_child(_masked_poser)
+	_masked_poser.setup(_masked_skeleton, self, BonePoser.mixamo_names(poser.bones.keys()))
+	_masked_poser.pose = poser.pose
+	_masked_head = _masked_skeleton.find_bone("mixamorig_Head")
+	var masked_head := _bone_transform(_masked_skeleton, _masked_head)
+	_masked_eye_offset = masked_head.affine_inverse() * eyes.transform
+	_mask_offset = masked_head.affine_inverse() * mask.transform
 	set_unmasked(false)
 
 
@@ -150,14 +169,25 @@ func _process(delta: float) -> void:
 		for bone_name in stride:
 			poser.cycle[bone_name] = Vector3(deg_to_rad(stride[bone_name]) * _walk_amount, 0.0, 0.0)
 		unmasked_model.position.y -= absf(swing) * 0.06 * _walk_amount
-	# The glowing eyes stay on the face as the head turns (not on the static cloak).
+		masked_model.position.y -= absf(swing) * 0.06 * _walk_amount
+	_masked_poser.cycle = poser.cycle.duplicate()
+	# The glowing eyes (and the mask, while it's on) stay on the face as the head turns.
 	if not masked and _head_bone >= 0:
 		eyes.transform = _head_transform() * _eye_offset
+	elif masked and _masked_head >= 0 and not _unmasking:
+		var head := _bone_transform(_masked_skeleton, _masked_head)
+		eyes.transform = head * _masked_eye_offset
+		mask.transform = head * _mask_offset
 
 
 ## The head bone, in the Somnarch's own space.
 func _head_transform() -> Transform3D:
-	return global_transform.affine_inverse() * _skeleton.global_transform * _skeleton.get_bone_global_pose(_head_bone)
+	return _bone_transform(_skeleton, _head_bone)
+
+
+## A bone of either look, in the Somnarch's own space.
+func _bone_transform(skeleton: Skeleton3D, bone: int) -> Transform3D:
+	return global_transform.affine_inverse() * skeleton.global_transform * skeleton.get_bone_global_pose(bone)
 
 
 # --- Look ---------------------------------------------------------------------
@@ -208,14 +238,23 @@ func set_unmasked(on: bool) -> void:
 	unmasked_model.visible = on and _body_shown()
 	mask.visible = not on and _body_shown()
 	_mask_material.albedo_color.a = 1.0
+	_unmasking = false
 	mask.position = Vector3(0.0, EYE_HEIGHT, -0.2)
 
 
 ## The pre-fight conversation: it lifts the mask away. Ren sees their own face.
 func unmask(seconds: float = 2.0) -> void:
 	AudioManager.play_sound_at("clink", global_position + Vector3.UP * EYE_HEIGHT, 0.0)
+	# Its right hand comes up to the mask and draws it away and down.
+	_unmasking = true
+	_gesture_id += 1
+	poser.pose_to({"RightArm": Vector3(120, 0, 30), "RightForeArm": Vector2(110, 0), "Head": Vector2(-6, 0)}, seconds * 0.3)
+	get_tree().create_timer(seconds * 0.3).timeout.connect(func():
+		poser.pose_to({"RightArm": Vector3(40, 30, 0), "RightForeArm": Vector2(30, 0)}, seconds * 0.5))
+	get_tree().create_timer(seconds).timeout.connect(func(): poser.pose_to(_base, 0.6))
 	var tween := create_tween().set_trans(Tween.TRANS_SINE)
-	tween.tween_property(mask, "position", Vector3(0.45, EYE_HEIGHT - 0.4, -0.35), seconds * 0.5)
+	tween.tween_interval(seconds * 0.3)
+	tween.tween_property(mask, "position", Vector3(0.45, EYE_HEIGHT - 0.4, -0.35), seconds * 0.2)
 	tween.tween_callback(func():
 		masked_model.visible = false
 		unmasked_model.visible = _body_shown()

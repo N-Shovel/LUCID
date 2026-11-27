@@ -9,6 +9,9 @@ extends Node3D
 ## rattle when it moves, it leans into every throw, stamps when it slams ink,
 ## rocks back when a sheet hits its face, nods each word of its question, rises
 ## out of a heap of desks in the intro and comes down top first in its defeat.
+## Each chalkboard arm ends in an elbow, a wooden-ruler forearm and a big chalk
+## hand (built in code, _build_arm) whose fingers curl: it grabs desks and chairs
+## off the floor, winds up and throws them from its hand (throw_object).
 ##
 ## Like the Lamplighter, this script only knows how to MOVE and LOOK (throw,
 ## slam, crack, heal, collapse...). scenes/bosses/examiner_fight.gd decides when.
@@ -60,6 +63,18 @@ var _time := 0.0
 var collapsed := false
 var _home_y := 0.0
 
+## Per arm: its elbow pivot, its wrist (where held things sit) and its fingers.
+var _elbows := {}
+var _wrists := {}
+var _fingers := {}
+## How closed each hand is (0 open .. 1 fist), tweened; _process curls the fingers.
+var _grips := {}
+## The right hand is holding a desk or chair (throw_object).
+var _carrying := false
+## The floating question's place: it stays steady while the tower sways, so
+## noticing it through the lens isn't a moving target.
+var _question_home := Transform3D.IDENTITY
+
 
 func _ready() -> void:
 	add_to_group("enemy")
@@ -72,10 +87,100 @@ func _ready() -> void:
 	for part in [head, arm_left, arm_right, ink]:
 		_part_homes[part] = part.transform
 	_home_y = position.y
+	_question_home = question.transform
+	_build_arm(arm_left, -1.0)
+	_build_arm(arm_right, 1.0)
 	set_sheet_damage(0.0)
 
 
+## The forearm and hand under a chalkboard arm. `side` = -1 left, +1 right.
+## Elbow rotation.x: negative bends the forearm forward (like the shoulder).
+func _build_arm(arm: Node3D, side: float) -> void:
+	var wood := StandardMaterial3D.new()
+	wood.albedo_color = Color(0.62, 0.45, 0.25)
+	var chalk := StandardMaterial3D.new()
+	chalk.albedo_color = Color(0.93, 0.92, 0.86)
+	chalk.roughness = 1.0
+	var elbow := Node3D.new()
+	elbow.name = "Elbow"
+	elbow.position = Vector3(0.15 * side, -3.25, 0.0)
+	arm.add_child(elbow)
+	# The forearm: a giant wooden ruler with inch marks in red ink.
+	elbow.add_child(_box(Vector3(0.22, 1.5, 0.34), Vector3(0, -0.75, 0), wood))
+	for i in 5:
+		elbow.add_child(_box(Vector3(0.24, 0.03, 0.12), Vector3(0, -0.2 - i * 0.28, -0.11), _red()))
+	var wrist := Node3D.new()
+	wrist.name = "Wrist"
+	wrist.position = Vector3(0, -1.5, 0)
+	elbow.add_child(wrist)
+	# The hand: a chalk-white palm (its flat face turned in, toward the body),
+	# four fingers and a thumb on hinges at the palm's edge.
+	wrist.add_child(_box(Vector3(0.22, 0.5, 0.62), Vector3(0, -0.25, 0), chalk))
+	var fingers: Array[Node3D] = []
+	for i in 4:
+		var hinge := Node3D.new()
+		hinge.position = Vector3(0, -0.5, -0.24 + i * 0.16)
+		hinge.add_child(_box(Vector3(0.13, 0.42, 0.12), Vector3(0, -0.21, 0), chalk))
+		wrist.add_child(hinge)
+		fingers.append(hinge)
+	var thumb := Node3D.new()
+	thumb.position = Vector3(0, -0.15, -0.31)
+	thumb.rotation_degrees.x = 50.0
+	thumb.add_child(_box(Vector3(0.13, 0.36, 0.13), Vector3(0, -0.18, 0), chalk))
+	wrist.add_child(thumb)
+	fingers.append(thumb)
+	_elbows[arm] = elbow
+	_wrists[arm] = wrist
+	_fingers[arm] = fingers
+	_grips[arm] = 0.0
+	arm.set_meta("side", side)
+
+
+func _box(size: Vector3, at: Vector3, material: Material) -> MeshInstance3D:
+	var mesh := BoxMesh.new()
+	mesh.size = size
+	var node := MeshInstance3D.new()
+	node.mesh = mesh
+	node.material_override = material
+	node.position = at
+	return node
+
+
+func _red() -> Material:
+	return $ArmLeft/Drip.get_active_material(0)
+
+
+## Bend an arm's elbow (degrees; negative = forearm forward).
+func _bend(arm: Node3D, degrees: float, seconds: float) -> void:
+	arm.create_tween().set_trans(Tween.TRANS_SINE).tween_property(
+			_elbows[arm], "rotation_degrees:x", degrees, maxf(seconds, 0.001))
+
+
+## Close (1) or open (0) a hand.
+func _grip(arm: Node3D, amount: float, seconds: float) -> void:
+	create_tween().set_trans(Tween.TRANS_SINE).tween_method(
+			func(v: float): _grips[arm] = v, _grips[arm], amount, maxf(seconds, 0.001))
+
+
+## The fingers curl inward (toward the body) by the hand's grip, with a slow,
+## restless flexing on top, like fingers drumming.
+func _curl_fingers() -> void:
+	for arm in _fingers:
+		var side: float = arm.get_meta("side")
+		var i := 0
+		for finger: Node3D in _fingers[arm]:
+			var twitch := sin(_time * 2.3 + i * 0.9) * 0.08
+			finger.rotation.z = -side * (_grips[arm] * 1.5 + 0.15 + twitch)
+			i += 1
+
+
+## Where a held thing sits (the inside of the palm).
+func hand_position(arm: Node3D) -> Vector3:
+	return _wrists[arm].global_position
+
+
 func _process(delta: float) -> void:
+	_curl_fingers()
 	if collapsed:
 		return
 	_time += delta
@@ -85,6 +190,8 @@ func _process(delta: float) -> void:
 	rotation.x = sin(_time * 0.7) * 0.012 - _lean
 	rotation.z = sin(_time * 0.5 + 1.0) * 0.018
 	position.y = _home_y - _dip
+	var steady := Transform3D(Basis(Vector3.UP, rotation.y).scaled(scale), Vector3(position.x, _home_y, position.z))
+	question.transform = transform.affine_inverse() * steady * _question_home
 	head.rotation.x = _part_homes[head].basis.get_euler().x + sin(_time * 1.3) * 0.04 - _nod
 	head.position.y = _part_homes[head].origin.y + sin(_time * 1.4) * 0.05
 	# Desks rattle in their places (a slow wobble, plus shaking after a jolt).
@@ -204,24 +311,75 @@ func face_toward(point: Vector3, delta: float) -> void:
 
 
 ## Raise the right chalkboard arm (wind-up for a throw), then fling it forward,
-## the whole tower leaning back for the wind-up and into the throw.
+## the whole tower leaning back for the wind-up and into the throw. The elbow
+## cocks back with a loose fist and snaps straight as the hand flicks open.
 func throw_pose(seconds: float) -> void:
+	if _carrying:
+		return  # the right hand is busy with a desk; the question marks still fly
 	_pose(arm_right, -150.0, seconds * 0.6)
+	_bend(arm_right, -100.0, seconds * 0.6)
+	_grip(arm_right, 0.6, seconds * 0.4)
 	_jolt("_lean", -0.04, seconds * 0.6, 0.01)
 	await get_tree().create_timer(seconds * 0.6).timeout
 	_pose(arm_right, -60.0, seconds * 0.15)
+	_bend(arm_right, -5.0, seconds * 0.15)
+	_grip(arm_right, 0.0, seconds * 0.1)
 	_jolt("_lean", 0.06, seconds * 0.15, 0.6)
 	_rattle = 0.5
 	await get_tree().create_timer(seconds * 0.4).timeout
 	_pose(arm_right, 0.0, 0.4)
+	_bend(arm_right, 0.0, 0.4)
+
+
+## Phase 3: it reaches down, grabs a desk or chair off the floor, swings it back
+## over its shoulder and hurls it. `prop` has hold(node) (it follows the hand
+## until thrown). Returns where the hand is when it lets go (the fight throws
+## the prop from there). The tower leans with every step of it.
+func throw_object(prop: Node3D) -> Vector3:
+	var arm := arm_right
+	_carrying = true
+	# Reach: the shoulder swings down and out, elbow bent, hand open, leaning in.
+	_pose(arm, -35.0, 0.45, 25.0)
+	_bend(arm, -55.0, 0.45)
+	_grip(arm, 0.0, 0.2)
+	_jolt("_lean", 0.06, 0.45, 0.01)
+	await get_tree().create_timer(0.45).timeout
+	# Grab.
+	if is_instance_valid(prop):
+		prop.hold(_wrists[arm])
+	_grip(arm, 1.0, 0.15)
+	_rattle = 0.6
+	AudioManager.play_sound_at("clink", hand_position(arm), 0.0)
+	await get_tree().create_timer(0.15).timeout
+	# Wind up: over the shoulder, elbow folded, leaning far back.
+	_pose(arm, -175.0, 0.55, 5.0)
+	_bend(arm, -115.0, 0.55)
+	_jolt("_lean", -0.07, 0.55, 0.01)
+	await get_tree().create_timer(0.55).timeout
+	# Fling: the arm whips forward and straightens; the hand opens at the end.
+	_pose(arm, -70.0, 0.16)
+	_bend(arm, -10.0, 0.16)
+	_jolt("_lean", 0.08, 0.16, 0.7)
+	_rattle = 1.0
+	await get_tree().create_timer(0.16).timeout
+	var release := hand_position(arm)
+	_carrying = false
+	_grip(arm, 0.0, 0.1)
+	_pose(arm, 0.0, 0.6)
+	_bend(arm, 0.0, 0.6)
+	return release
 
 
 ## Lift the left chalkboard arm high, then slam it down (red ink).
 func slam_pose(seconds: float) -> void:
+	# A fist, raised high with the elbow cocked, then driven straight down.
 	_pose(arm_left, -170.0, seconds * 0.7)
+	_bend(arm_left, -80.0, seconds * 0.7)
+	_grip(arm_left, 1.0, seconds * 0.3)
 	_jolt("_lean", -0.05, seconds * 0.7, 0.01)
 	await get_tree().create_timer(seconds * 0.7).timeout
 	_pose(arm_left, -20.0, seconds * 0.12)
+	_bend(arm_left, 0.0, seconds * 0.12)
 	_jolt("_lean", 0.07, seconds * 0.12, 0.8)
 	await get_tree().create_timer(seconds * 0.12).timeout
 	# The stamp: the whole pile sinks and every desk jumps.
@@ -230,17 +388,25 @@ func slam_pose(seconds: float) -> void:
 	AudioManager.play_sound_at("thud", global_position + Vector3.UP, 4.0)
 	await get_tree().create_timer(seconds * 0.38).timeout
 	_pose(arm_left, 0.0, 0.5)
+	_grip(arm_left, 0.0, 0.5)
 
 
 ## Both arms out wide (summoning the Mara-Echo; asking its question).
 func spread_arms(on: bool, seconds: float = 0.6) -> void:
 	_pose(arm_left, -100.0 if on else 0.0, seconds, 30.0 if on else 0.0)
 	_pose(arm_right, -100.0 if on else 0.0, seconds, -30.0 if on else 0.0)
+	# Palms open wide, elbows a little bent, like presenting the question.
+	for arm in [arm_left, arm_right]:
+		_bend(arm, -25.0 if on else 0.0, seconds)
+		_grip(arm, 0.0, seconds)
 
 
 func reset_pose() -> void:
 	_pose(arm_left, 0.0, 0.3)
 	_pose(arm_right, 0.0, 0.3)
+	for arm in [arm_left, arm_right]:
+		_bend(arm, 0.0, 0.3)
+		_grip(arm, 0.0, 0.3)
 
 
 ## Phase 3: each repeat of ARE. YOU. GOOD. ENOUGH? is four heavy nods of its

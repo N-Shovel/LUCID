@@ -100,6 +100,13 @@ The bar the others were brought up to (commit 8f18c2d).
     (`throw_pose`).
   - Slam (red-ink X): the left board lifts high and slams down; the whole pile
     sinks with a thud and every desk jumps (`slam_pose`).
+  - Arms: each chalkboard arm has an elbow, a wooden-ruler forearm and a big
+    chalk hand with four fingers and a thumb that curl (built in code,
+    `_build_arm`). Phase 3 desk throws (`throw_object`): it reaches down, grabs
+    a desk or a chair (half the time) off the floor, swings it back over its
+    shoulder and hurls it from its hand; the desk flies from where the hand
+    lets go. Question throws cock the elbow and flick the hand open; slams are
+    a fist driven down; spreading its arms opens the palms.
   - Hit by an answer sheet: it rocks back, the head snaps up, the desks
     rattle (`flash_hit`), and cracks spread across the face.
   - Healed by YES/NO: it swells and lifts both arms in triumph (`heal`).
@@ -182,8 +189,12 @@ The bar the others were brought up to (commit 8f18c2d).
 ## 4. The Somnarch (Chapter 4, area `4-boss`)
 
 - **Model:** placeholder. Masked (before the unmasking only): the cloaked
-  figure (`assets/characters/cloaked_figure.glb`, **not rigged**) with a
-  porcelain mask built in code. Unmasked (the whole fight): the Ren model
+  figure, rigged in Blender with Mixamo bone names
+  (`assets/characters/cloaked_figure_rigged.glb`, made by `tools/rig_cloak.py`
+  with smooth position-based weights so the layered cloak doesn't tear), with a
+  porcelain mask built in code. A second BonePoser mirrors every pose onto it,
+  and the mask and eyes follow its head; at the unmasking its right hand comes
+  up and draws the mask away. Unmasked (the whole fight): the Ren model
   (`ren.glb`, Mixamo rig) scaled to 2.4 m inside a robe of three blanket
   cylinders. See `assets/NEEDED.md`.
 - **Built in code (BonePoser on the Ren rig):**
@@ -223,9 +234,9 @@ The bar the others were brought up to (commit 8f18c2d).
     rigged Mixamo-style so the current poses carry over. The blanket robe
     should be skinned to the spine and legs (now the robe cylinders stand
     still, so the curled float shows the legs through the front).
-  - The masked figure is not rigged, so before the unmasking it can't move at
-    all; with one rig for both looks, the mask can simply be a separate prop on
-    the head bone, and the unmasking becomes a hand lifting it away.
+  - The masked figure's rig is a quick Blender rig (no fingers, the cloak
+    only follows the legs 55%); a real model with one rig for both looks would
+    let the mask be a prop on the head bone held by the hand bones.
   - Face: crying and exhaustion need facial blend shapes (eyes closing, brow,
     mouth); the code can only bow the head.
   - Clips: `idle_slump` (loop), `stand_up_slowly`, `walk_stalk` (loop),
@@ -242,12 +253,12 @@ The bar the others were brought up to (commit 8f18c2d).
 | Lamplighter | done | done (Mixamo) | optional: walk/run, swing, death fall |
 | Examiner | **new rigged model** (desk tower, board arms, grade face) | spine, neck, head, 2 board arms, loose desk bones | idle, rise, throw, slam, recoil, heal, summon, ask nod, tower up, collapse, heap |
 | Tide Keeper | add a jaw bone and eyelid blend shapes | spine chain exists | swim loop, exhale, call out, happy flick, sad swim, lie down, struggle loop, last breath |
-| Somnarch | **new rigged model** (blanket robe, porcelain mask prop, Ren's tired face with blend shapes) | Mixamo-style so current poses carry over | idle, stand up, stalk walk, throw, summon, flinch, recoil, hold dark, ask, float curled, plead, cry, shatter, hug |
+| Somnarch | **new rigged model** (the cloak rig is a quick one) (blanket robe, porcelain mask prop, Ren's tired face with blend shapes) | Mixamo-style so current poses carry over | idle, stand up, stalk walk, throw, summon, flinch, recoil, hold dark, ask, float curled, plead, cry, shatter, hug |
 
 No paid steps (Tripo credits or paid assets) were used for any of this.
 
 ## Pose contact sheets
 
 `docs/boss_poses/` holds the current renders from `tools/pose_preview.gd` (front and side
-view per step, in the order of `_steps()` in that tool): `somnarch_sheet.png`,
+view per step, in the order of `_steps()` in that tool): `somnarch_sheet.png`, `somnarch_masked_sheet.png`,
 `tide_keeper_sheet.png`, `examiner_sheet.png`.
