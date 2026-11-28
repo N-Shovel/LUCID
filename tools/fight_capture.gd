@@ -71,6 +71,8 @@ func _run() -> void:
 	var frames: Array[Image] = []
 	var time := 0.0
 	var next_shot := 0.5
+	# A new output folder (e.g. C:\new_clips) must exist before the file opens, or `raw` is null.
+	DirAccess.make_dir_recursive_absolute(out)
 	var raw := FileAccess.open(out.path_join(clip + ".rgb"), FileAccess.WRITE)
 	var tick := 0
 	while time < setup[4]:

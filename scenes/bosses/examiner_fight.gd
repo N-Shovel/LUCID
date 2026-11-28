@@ -83,8 +83,6 @@ var storm_level := 1
 ## Phase 2: Pulses Ren threw at the Mara-Echo, and seconds in the phase.
 var mara_attacks := 0
 var phase_time := 0.0
-## Phase 3: YES/NO picks so far.
-var answers: Array[String] = []
 
 var _active := false
 var _question_timer := 0.0
@@ -375,7 +373,6 @@ func _on_mara_faded() -> void:
 func _on_answer_chosen(answer: String) -> void:
 	if phase != 3 or not _active:
 		return
-	answers.append(answer)
 	health = minf(health + ANSWER_HEAL, 1.0)
 	storm_level = mini(storm_level + 1, 3)
 	examiner.heal()

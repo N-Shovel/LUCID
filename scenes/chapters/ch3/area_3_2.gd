@@ -272,7 +272,8 @@ func _ambient_done() -> void:
 
 
 func _on_air_changed(value: float, max_value: float) -> void:
-	if value < max_value * 0.25:
+	# Not over another line (an echo memory plays only once); it comes later if Air stays low.
+	if value < max_value * 0.25 and not DialogueManager.is_active():
 		_say_once("air_low", "ch3_air_low")
 
 

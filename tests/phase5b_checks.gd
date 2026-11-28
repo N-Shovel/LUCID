@@ -72,7 +72,7 @@ func _test_intro() -> Node:
 	_check(player.is_in_cutscene(), "the intro is a cutscene")
 	_check(DialogueManager._active_id == "ch4_boss_hello", "'Hello, Ren.'")
 	await _press_through_dialogue(2500, func(): return fight.is_active())
-	_check(not area.somnarch.masked, "it took the mask off (Ren's own face)")
+	_check(area.somnarch.masked, "it keeps the mask on for Phase 1")
 	_check(_said(_first_line("ch4_boss_unmasked")), "'I'm the part of you that's tired...'")
 	_check(_said("Then I'll make you stay."), "'Then I'll make you stay.'")
 	_check(fight.is_active() and fight.phase == 1, "phase 1 (the endless dusk) starts")
@@ -109,7 +109,7 @@ func _test_phase_1(area: Node) -> void:
 		await _frames(3)
 		if i == 0:
 			_check(somnarch.stunned, "Dawnbreak [Q] pins it in light (stunned)")
-			_check(somnarch.unmasked_model.visible, "its body shows while it's lit")
+			_check(somnarch.masked_model.visible, "its body (still masked) shows while it's lit")
 			await _frames(20)
 			_check(somnarch.poser.pose["LeftArm"].x > deg_to_rad(60.0), "it flinches, arms up across its face")
 		await _pulse_at(player, somnarch.get_pulse_point())
@@ -131,6 +131,9 @@ func _test_phase_1(area: Node) -> void:
 		_check(not moon.is_lit(), "hold E Bends a moon lantern out (%s)" % moon.name)
 	await _press_through_dialogue(1500, func(): return fight.phase == 2 and fight.is_active())
 	_check(fight.phase == 2, "every moon out: phase 2")
+	_check(not area.somnarch.masked, "it took the mask off: under it is Ren")
+	# (cutscenes are skipped here, so only check that the unmasking lines exist)
+	_check(_first_line("ch4_boss_same").begins_with("Even while we fight"), "ch4_boss_same: 'Even while we fight... You and I are the same.'")
 	await _frames(100)
 	_check(fight.environment.ambient_light_energy > 0.3, "the light comes back")
 
@@ -149,6 +152,7 @@ func _test_phase_2(area: Node) -> void:
 	_check(fight.lecture_hall.visible, "the arena becomes a lecture hall")
 	_check(fight.copies.all(func(c): return c.visible), "it splits into three copies")
 	_check(fight.copies.filter(func(c): return c.is_real).size() == 1, "only one of them is real")
+	_check(fight.copies.all(func(c): return not c.masked and c.unmasked_model.visible), "the copies are Ren too")
 	await _wait_for(400, func(): return _said("What if you fail?"))
 	_check(_said("What if you fail?"), "each asks a question ('What if you fail?')")
 	# Echo Call: the real one answers.

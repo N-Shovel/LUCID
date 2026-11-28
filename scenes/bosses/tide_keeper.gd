@@ -3,7 +3,7 @@ extends StaticBody3D
 ## glowing eyes and barnacles shaped like family photos. It never attacks: the
 ## fight (tide_keeper_fight.gd) sends its comfort currents and illusions. This
 ## script is only the creature: drifting, growing sadder, lying down, closing
-## its eyes and turning into rain that falls upward.
+## its eyes and dissolving into rising light and bubbles.
 ## Faces -Z (its eyes are at the -Z end). The body is the whale model ($Model).
 ##
 ## Body language: the whale's bones are posed in code by a BonePoser (the Tripo
@@ -57,7 +57,8 @@ var _model_scale := Vector3.ONE
 var body_material: StandardMaterial3D
 @onready var eye_material: StandardMaterial3D = $EyeLeft.material_override
 @onready var eyes: Array[Node3D] = [$EyeLeft, $EyeRight]
-@onready var rain: GPUParticles3D = $Rain
+@onready var motes: GPUParticles3D = $Motes
+@onready var bubbles: GPUParticles3D = $Bubbles
 @onready var interactable: Interactable = $Interactable
 
 
@@ -211,24 +212,45 @@ func close_eyes(seconds: float) -> void:
 	await tween.finished
 
 
-## Its body becomes gentle rain that falls upward, and then it's gone.
+## Its goodbye: the body glows softly and fades into rising light motes and
+## bubbles, while caustic light ripples on the floor below. Then it's gone.
 func dissolve(seconds: float) -> void:
 	interactable.enabled = false
 	collision_layer = 0
-	rain.emitting = true
-	AudioManager.play_sound_at("rain_up", global_position, 4.0)
 	if seconds <= 0.0:
 		hide()
-		rain.emitting = false
+		set_process(false)
 		return
-	var tween := create_tween().set_parallel()
-	tween.tween_property(body_material, "albedo_color:a", 0.0, seconds)
+	motes.emitting = true
+	bubbles.emitting = true
+	AudioManager.play_sound_at("rain_up", global_position, 4.0)
+	var caustics: MeshInstance3D = $Caustics
+	caustics.global_position = Vector3(global_position.x, 0.03, global_position.z)
+	caustics.visible = true
+	var caustic_material: ShaderMaterial = caustics.mesh.material
+	body_material.emission_enabled = true
+	body_material.emission = Color(0.55, 0.8, 1.0)
+	body_material.emission_energy_multiplier = 0.0
+	var tween := create_tween().set_parallel().set_trans(Tween.TRANS_SINE)
+	# First it brightens into light...
+	tween.tween_property(body_material, "emission_energy_multiplier", 2.5, seconds * 0.5)
+	tween.tween_property($GoodbyeLight, "light_energy", 2.5, seconds * 0.5)
+	tween.tween_method(func(v: float): caustic_material.set_shader_parameter("strength", v), 0.0, 0.9, seconds * 0.5)
 	tween.tween_property(eye_material, "albedo_color:a", 0.0, seconds * 0.6)
 	tween.tween_property(eye_material, "emission_energy_multiplier", 0.0, seconds * 0.6)
+	# ...then the light fades away with it.
+	tween.tween_property(body_material, "albedo_color:a", 0.0, seconds * 0.6).set_delay(seconds * 0.4)
 	await tween.finished
 	$Model.hide()
+	# Gone: stop posing and drifting the hidden body every frame.
+	set_process(false)
 	for child in get_children():
-		if child is MeshInstance3D:
+		if child is MeshInstance3D and child != caustics:
 			child.hide()
-	await get_tree().create_timer(2.5).timeout
-	rain.emitting = false
+	motes.emitting = false
+	bubbles.emitting = false
+	var fade_out := create_tween().set_parallel()
+	fade_out.tween_property($GoodbyeLight, "light_energy", 0.0, 3.0)
+	fade_out.tween_method(func(v: float): caustic_material.set_shader_parameter("strength", v), 0.9, 0.0, 3.0)
+	await fade_out.finished
+	caustics.visible = false

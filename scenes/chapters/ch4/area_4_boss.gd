@@ -58,7 +58,8 @@ func _ready() -> void:
 	match start:
 		1, 2, 3:
 			GameState.set_flag("4-boss:intro")
-			somnarch.set_unmasked(true)
+			# Phase 1 is fought in the mask; it comes off when Phase 2 begins.
+			somnarch.set_unmasked(start >= 2)
 			fight.set_progress(start)
 			if start >= 2:
 				somnarch.visible = false
@@ -82,26 +83,40 @@ func _ready() -> void:
 			_intro()
 
 
-## Glowing streaks spiralling in toward the throne (the fight spins the whole node).
+## The whirlpool: the same see-through vortex as the Tide Keeper's current
+## (vortex.gdshader), here as two open funnels narrowing down onto the pillows. Only thin
+## additive streaks are drawn, so Ren can always see the Somnarch through it. The fight
+## spins the whole node.
+const VORTEX_SHADER := preload("res://scenes/props/materials/vortex.gdshader")
+
 func _build_whirlpool() -> void:
-	var material := StandardMaterial3D.new()
-	material.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-	material.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
-	material.albedo_color = Color(0.7, 0.8, 1.0, 0.22)
-	var mesh := CapsuleMesh.new()
-	mesh.radius = 0.12
-	mesh.height = 3.5
-	mesh.material = material
-	for i in 18:
-		var streak := MeshInstance3D.new()
-		streak.mesh = mesh
-		streak.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-		var angle := i * 1.1
-		var radius := 2.5 + i * 0.7
-		streak.position = Vector3(cos(angle) * radius, 1.0 + i * 0.6, sin(angle) * radius)
-		# Lying along the circle (tangent), tipped slightly downward and inward.
-		streak.rotation = Vector3(PI / 2.0 - 0.25, -angle, 0.0)
-		$Whirlpool.add_child(streak)
+	# [top radius, bottom radius, height, streaks, twist, speed, strength]
+	for funnel in [[14.0, 1.4, 11.6, 8.0, 3.0, 0.9, 0.35], [7.0, 0.8, 8.5, 5.0, 2.2, 1.4, 0.3]]:
+		var mesh := CylinderMesh.new()
+		mesh.top_radius = funnel[0]
+		mesh.bottom_radius = funnel[1]
+		mesh.height = funnel[2]
+		mesh.radial_segments = 32
+		mesh.rings = 8
+		mesh.cap_top = false
+		mesh.cap_bottom = false
+		var material := ShaderMaterial.new()
+		material.shader = VORTEX_SHADER
+		material.render_priority = 1
+		material.set_shader_parameter("tint", Color(0.7, 0.82, 1.0))
+		material.set_shader_parameter("lines", funnel[3])
+		material.set_shader_parameter("twist", funnel[4])
+		material.set_shader_parameter("speed", funnel[5])
+		material.set_shader_parameter("strength", funnel[6])
+		material.set_shader_parameter("fade_in", 0.25)
+		material.set_shader_parameter("fade_out", 0.15)
+		mesh.material = material
+		var cone := MeshInstance3D.new()
+		cone.mesh = mesh
+		cone.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		# The narrow end sits on the pillows (top at y 1.4).
+		cone.position = Vector3(0.0, 1.4 + funnel[2] / 2.0, 0.0)
+		$Whirlpool.add_child(cone)
 
 
 # --- Intro and the fight ----------------------------------------------------------------
@@ -109,7 +124,6 @@ func _build_whirlpool() -> void:
 func _intro() -> void:
 	if GameState.has_flag("4-boss:intro") or GameState.debug_skip_cutscenes:
 		GameState.set_flag("4-boss:intro")
-		somnarch.set_unmasked(true)
 		_show_bar()
 		_run_fight(1)
 		return
@@ -122,8 +136,7 @@ func _intro() -> void:
 	await walk.finished
 	await Cutscene.look_at(player, somnarch.get_face_position(), 0.6)
 	await Cutscene.say("ch4_boss_hello")
-	await somnarch.unmask(2.0)
-	await Cutscene.wait(self, 0.8)
+	# It keeps the mask on for Phase 1 (it comes off in _to_the_test).
 	await Cutscene.say("ch4_boss_unmasked")
 	# "(standing slowly, voice cracking) Then I'll make you stay."
 	await somnarch.straighten(1.6)
@@ -154,16 +167,23 @@ func _run_fight(from_phase: int) -> void:
 	_final_choice()
 
 
-## Phase 1 -> 2: the lights come back, the arena becomes a lecture hall, it splits in three.
+## Phase 1 -> 2: the lights come back and it takes off the mask: under it is Ren
+## ("you and I are the same"). Then the arena becomes a lecture hall and it splits
+## into three copies (all Ren, since the copies follow its mask).
 func _to_the_test() -> void:
 	fight.set_dark(false, 1.5)
 	somnarch.set_dark(false)
 	if GameState.debug_skip_cutscenes:
+		somnarch.set_unmasked(true)
 		somnarch.visible = false
 		return
 	await Cutscene.wait_until_safe(player)
 	Cutscene.begin(player)
 	await Cutscene.look_at(player, somnarch.get_face_position(), 1.2)
+	await Cutscene.say("ch4_boss_same_before")
+	await somnarch.unmask(2.0)
+	await Cutscene.wait(self, 0.8)
+	await Cutscene.say("ch4_boss_same")
 	fight.lecture_hall.visible = true
 	AudioManager.play_sound_at("bell", somnarch.global_position + Vector3.UP * 2.0, 2.0)
 	await Cutscene.wait(self, 0.8)

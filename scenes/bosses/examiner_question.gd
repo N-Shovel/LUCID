@@ -41,6 +41,9 @@ func is_asking() -> bool:
 
 ## DreamError calls this at the peak of its green flash: the question is gone.
 func restore_normal() -> void:
+	# Asked again (ask() resets the error) before the flash peaked: keep the new question.
+	if not dream_error.is_noticed:
+		return
 	label.visible = false
 	shape.set_deferred("disabled", true)
 

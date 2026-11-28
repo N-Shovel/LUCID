@@ -170,10 +170,6 @@ func preload_scene(path: String) -> void:
 	_wanted.append(path)
 
 
-func is_preloaded(path: String) -> bool:
-	return _ready_scenes.has(path)
-
-
 func _process(_delta: float) -> void:
 	for path in _retired_loads.duplicate():
 		var status := ResourceLoader.load_threaded_get_status(path)

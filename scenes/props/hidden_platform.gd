@@ -22,6 +22,7 @@ var revealed := false
 
 var _material := StandardMaterial3D.new()
 var _reveal_left := 0.0
+var _fade: Tween
 
 @onready var mesh: MeshInstance3D = $Mesh
 @onready var shape: CollisionShape3D = $CollisionShape3D
@@ -57,10 +58,9 @@ func on_echo_call(_origin: Vector3) -> void:
 	AudioManager.play_sound_at("echo_return", global_position, 2.0)
 	EchoCall.spawn_ring(get_tree().current_scene, global_position, maxf(size.x, size.z) * 0.9, 0.8)
 	_reveal_left = reveal_seconds
-	if not revealed:
-		revealed = true
-		var tween := create_tween()
-		tween.tween_method(_set_alpha, 0.0, 0.75, 0.4)
+	revealed = true
+	# From wherever it is now (fading out or mid-flicker) back to fully shown.
+	_fade_to(0.75, 0.4)
 
 
 func _process(delta: float) -> void:
@@ -69,11 +69,18 @@ func _process(delta: float) -> void:
 	_reveal_left -= delta
 	if _reveal_left <= 0.0:
 		revealed = false
-		var tween := create_tween()
-		tween.tween_method(_set_alpha, 0.75, 0.0, 1.2)
+		_fade_to(0.0, 1.2)
 	elif _reveal_left < 2.0:
 		# Flicker before it fades, so you know it's about to go.
 		_set_alpha(0.45 + 0.3 * absf(sin(_reveal_left * 9.0)))
+
+
+## One fade at a time: a new Echo Call during the fade-out must not lose to it.
+func _fade_to(alpha: float, seconds: float) -> void:
+	if _fade:
+		_fade.kill()
+	_fade = create_tween()
+	_fade.tween_method(_set_alpha, _material.albedo_color.a, alpha, seconds)
 
 
 func _set_alpha(alpha: float) -> void:

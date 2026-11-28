@@ -180,6 +180,8 @@ func _on_exit_door_tried(_door: Node3D) -> void:
 ## (The key stays in Ren's pocket.)
 func _on_player_respawned() -> void:
 	echoes_awake = false
+	# The desk and Dawnbreak hints count again from waking up.
+	_awake_time = 0.0
 	for echo in echoes:
 		echo.set_active(false)
 		echo.reset()

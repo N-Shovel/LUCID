@@ -572,9 +572,11 @@ func _test_anchor_and_fall() -> void:
 	_check(not GameState.has_ability("dawnbreak"), "no Dawnbreak yet")
 	await _place(player, Vector3(0, 0, 2), 0)
 	await Cutscene.look_at(player, area.alarm_clock.global_position + Vector3.UP * 1.2, 0.02)
-	await _frames(3)
+	await _frames(10)
 	_check(player.aim.target.get("interactable") == area.alarm_clock.interactable, "aim at the clock: [E] Take the alarm clock")
-	player.aim.target["interactable"].interact(player)
+	# Missed aim = one failed check above, not a script error that wrecks the rest.
+	if player.aim.target.has("interactable"):
+		player.aim.target["interactable"].interact(player)
 	await _frames(25)
 	_check(GameState.has_ability("dawnbreak") and 1 in GameState.anchors_collected, "ANCHOR 1 acquired: Dawnbreak unlocked")
 	_check(is_zero_approx(GameState.drowsiness_floor), "the Anchor resets the Drowsiness floor")

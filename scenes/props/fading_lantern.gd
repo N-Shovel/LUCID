@@ -53,8 +53,12 @@ func _process(delta: float) -> void:
 
 ## Dawnbreak: light up (or burn longer).
 func on_dawnbreak(full_power: bool) -> void:
-	_burn_left = full_power_burn_seconds if full_power else burn_seconds
-	if not lit:
+	# A weaker Dawnbreak never shortens a longer burn already going.
+	_burn_left = maxf(_burn_left, full_power_burn_seconds if full_power else burn_seconds)
+	if lit:
+		# Caught mid-sputter: back to full brightness (_process only writes it while sputtering).
+		_light.light_energy = LIGHT_ENERGY
+	else:
 		_set_lit(true)
 
 

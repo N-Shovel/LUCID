@@ -883,8 +883,9 @@ script = ExtResource("12_hint")
 ; around X, so swimming up through it leaves for 3-2).
 
 [node name="AreaExit" parent="." instance=ExtResource("7_exit")]
-transform = Transform3D(1, 0, 0, 0, 0, -1, 0, 1, 0, -5.5, 5.6, -9.5)
+transform = Transform3D(1, 0, 0, 0, 0, -1, 0, 1, 0, -5.5, 6.2, -8)
 next_area = "3-2"
+opening_size = Vector2(2.96, 2.96)
 
 [node name="Player" parent="." instance=ExtResource("2_player")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 11, 18)

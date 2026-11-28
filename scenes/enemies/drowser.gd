@@ -88,7 +88,8 @@ func _physics_process(delta: float) -> void:
 	if state == State.FROZEN:
 		pass
 	elif _knockback.length() > 0.2:
-		move = _knockback
+		# A Pulse can't shove it into lantern light either.
+		move = _avoid_light(_knockback)
 		_knockback = _knockback.move_toward(Vector3.ZERO, 25.0 * delta)
 	else:
 		move = _steer(player, delta) * move_speed

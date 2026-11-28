@@ -416,7 +416,8 @@ func _blink() -> void:
 	if id != _run_id:
 		return
 	await get_tree().create_timer(0.6).timeout
-	if id != _run_id:
+	# _between: the last hit landed mid-blink and _light_moons already sent it to the throne.
+	if id != _run_id or _between:
 		return
 	await somnarch.appear_at(_ring_spot(PHASE1_RING, 6.0), 0.5)
 
@@ -713,7 +714,14 @@ func _on_player_respawned() -> void:
 	if phase == 2:
 		for copy in copies:
 			copy.visible = false
+	var heard := anchors_heard
 	start_phase(phase)
+	if phase == 3:
+		# Progress is kept: anchors already heard stay heard (the current stays weaker),
+		# and a bubble that was cleared unpopped comes back.
+		anchors_heard = heard
+		_bubbles_spawned = heard
+		_update_bar()
 
 
 # --- Helpers ------------------------------------------------------------------------------------

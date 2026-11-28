@@ -385,6 +385,8 @@ func fall_asleep(forced: bool = false) -> void:
 	drowsiness.value = drowsiness.minimum()
 	air.value = air.max_value
 	await get_tree().create_timer(0.4).timeout
+	# Wake up free of every current; whatever still pulls sets its flow again.
+	_flows.clear()
 	_asleep = false
 	respawned.emit()
 

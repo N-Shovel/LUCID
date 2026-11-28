@@ -254,6 +254,11 @@ func grant_abilities_for_chapter(chapter: int) -> void:
 	set_ability("lens", true)
 	for anchor_chapter in ANCHOR_ABILITY:
 		set_ability(ANCHOR_ABILITY[anchor_chapter], anchor_chapter < chapter)
+	# A jump back (debug menu) also forgets the Anchors from this chapter on, so a
+	# replayed boss grants its ability again (collect_anchor skips known Anchors).
+	for anchor_chapter in ANCHORS:
+		if anchor_chapter >= chapter:
+			anchors_collected.erase(anchor_chapter)
 
 
 # --- Collectibles and checkpoints ---------------------------------------

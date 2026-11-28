@@ -151,7 +151,8 @@ func _physics_process(delta: float) -> void:
 	_update_state(player, delta)
 
 	var move := Vector3.ZERO
-	if _knockback.length() > 0.2:
+	# Echoes never move while movement is locked, knockback included.
+	if _knockback.length() > 0.2 and not player.is_movement_locked():
 		move = _knockback
 		_knockback = _knockback.move_toward(Vector3.ZERO, 25.0 * delta)
 	elif state == State.MOVING:

@@ -275,7 +275,7 @@ collision_mask = 0
 [node name="CollisionShape3D" type="CollisionShape3D" parent="Ceiling"]
 shape = SubResource("Shape_ceiling")
 
-; The whirlpool's glowing streaks (built by area_4_boss.gd), spun by the fight in Phase 3.
+; The whirlpool (see-through vortex funnels built by area_4_boss.gd), spun by the fight in Phase 3.
 [node name="Whirlpool" type="Node3D" parent="."]
 
 [node name="ThronePoint" type="Marker3D" parent="."]

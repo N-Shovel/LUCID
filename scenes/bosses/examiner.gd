@@ -45,7 +45,6 @@ var dawnbreak_range := 7.0
 @onready var head_light: OmniLight3D = $Head/Light
 
 var _face_material: StandardMaterial3D
-var _pose_tween: Tween
 ## Each desk's place in the tower (so collapse can be undone by the debug starts).
 var _desk_homes: Dictionary = {}
 ## The head's and arms' places, and the ink's (rise() puts them back).

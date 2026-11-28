@@ -16,9 +16,9 @@ func _ready() -> void:
 	quit_button.pressed.connect(get_tree().quit)
 
 	continue_button.disabled = not SaveManager.has_save()
-	continue_button.tooltip_text = "Save/load arrives in Phase 6."
+	continue_button.tooltip_text = "Coming soon."
 	settings_button.disabled = true
-	settings_button.tooltip_text = "Settings arrive in Phase 6."
+	settings_button.tooltip_text = "Coming soon."
 
 	footer_label.visible = OS.is_debug_build()
 

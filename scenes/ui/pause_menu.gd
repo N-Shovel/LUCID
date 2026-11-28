@@ -8,12 +8,17 @@ extends CanvasLayer
 @onready var main_menu_button: Button = %MainMenuButton
 @onready var quit_button: Button = %QuitButton
 
+# Restored on close, so a pause/mouse state set before opening (e.g. the F1 debug menu) isn't lost.
+var _was_paused := false
+var _old_mouse_mode := Input.MOUSE_MODE_CAPTURED
+
 
 func _ready() -> void:
 	root.visible = false
 	resume_button.pressed.connect(close)
 	main_menu_button.pressed.connect(func():
 		close()
+		get_tree().paused = false
 		GameState.go_to_main_menu())
 	quit_button.pressed.connect(get_tree().quit)
 
@@ -29,6 +34,8 @@ func _unhandled_input(event: InputEvent) -> void:
 
 func open() -> void:
 	root.visible = true
+	_was_paused = get_tree().paused
+	_old_mouse_mode = Input.mouse_mode
 	get_tree().paused = true
 	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
 	resume_button.grab_focus()
@@ -36,5 +43,5 @@ func open() -> void:
 
 func close() -> void:
 	root.visible = false
-	get_tree().paused = false
-	Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
+	get_tree().paused = _was_paused
+	Input.mouse_mode = _old_mouse_mode

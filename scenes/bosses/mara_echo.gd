@@ -217,6 +217,9 @@ func _fade_away() -> void:
 	var tween := create_tween()
 	tween.tween_method(_set_alpha, 1.0, 0.0, 2.0)
 	tween.tween_callback(func():
+		# vanish() or a new appear() cut the fade short: no free win.
+		if state != State.FADING:
+			return
 		visible = false
 		state = State.HIDDEN
 		faded.emit())

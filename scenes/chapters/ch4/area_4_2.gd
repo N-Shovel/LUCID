@@ -29,7 +29,10 @@ func _ready() -> void:
 	for mask in masks:
 		mask.broken.connect(_on_mask_broken)
 	$Triggers/DoorsNear.triggered.connect(func(_p): _on_doors_near())
-	doors.unlocked.connect(func(): GameState.set_flag("4-2:doors_open"))
+	# Also updates the objective: the doors can be unlocked before DoorsNear fires.
+	doors.unlocked.connect(func():
+		GameState.set_flag("4-2:doors_open")
+		_update_objective())
 	var start := GameState.debug_boss_start
 	GameState.debug_boss_start = 0
 	await get_tree().physics_frame

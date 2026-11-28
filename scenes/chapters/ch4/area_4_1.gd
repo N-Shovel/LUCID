@@ -227,6 +227,8 @@ func _leave_floor(old: Floor) -> void:
 		for echo in echoes:
 			echo.set_active(false)
 	if old == Floor.DUSK:
+		# Not "they're going out" while Ren drops away: these are put out on purpose.
+		_lantern_was_lit = false
 		for lantern in lanterns:
 			lantern.put_out()
 

@@ -30,6 +30,8 @@ const SPEAKER_COLORS := {
 	"ECHO": Color(0.7, 0.72, 0.78),
 	"GRANDMA": Color(1.0, 0.85, 0.6),
 	"PARENTS": Color(0.62, 0.66, 0.78),
+	"MASK": Color(0.93, 0.9, 0.84),
+	"CLASSMATE": Color(0.72, 0.8, 0.68),
 }
 ## The dialogue log keeps at most this many lines (oldest are dropped).
 const HISTORY_LIMIT := 500
