@@ -12,6 +12,14 @@ shader_type spatial;
 //   mean  = the albedo texture's real average colour (measure it with tools/texture_means.gd).
 // The shader scales the photo by color / mean, so the texture only adds detail and the
 // surface is never darker or lighter than the colour the level asked for.
+// Two optional modes (both off by default):
+//   checker (floor slot): light squares in floor_color, dark ones in checker_dark (the Ch. 2
+//     school floors). Make checker_size one photo tile and floor_size a whole number of them,
+//     and use checker_offset to line the squares up with the photo's grout lines.
+//   round walls (wall slot): for round towers, rings and tiers, the wall texture wraps around
+//     a vertical axis at round_center instead of being laid flat (a flat projection smears
+//     into stripes on a cylinder). It always fits a whole number of repeats around, so the
+//     texture has no seam.
 
 uniform sampler2D floor_albedo : source_color, filter_linear_mipmap_anisotropic, repeat_enable;
 uniform sampler2D floor_normal : hint_normal, filter_linear_mipmap_anisotropic, repeat_enable;
@@ -33,6 +41,17 @@ uniform sampler2D ceil_rough : hint_default_white, filter_linear_mipmap_anisotro
 uniform float ceil_size = 2.0;
 uniform vec4 ceil_color : source_color = vec4(0.5, 0.5, 0.5, 1.0);
 uniform vec4 ceil_mean : source_color = vec4(0.5, 0.5, 0.5, 1.0);
+
+// Checker mode (floor slot). checker_size = metres per square, 0 = off.
+uniform float checker_size = 0.0;
+// Moves the squares (metres in world x, z) so their edges sit on the photo's grout lines.
+uniform vec2 checker_offset = vec2(0.0);
+uniform vec4 checker_dark : source_color = vec4(0.16, 0.16, 0.18, 1.0);
+
+// Round-wall mode (wall slot): wrap the wall texture around the vertical axis at round_center
+// (world x, z).
+uniform bool wall_round = false;
+uniform vec2 round_center = vec2(0.0);
 
 varying vec3 world_pos;
 varying vec3 world_normal;
@@ -58,12 +77,42 @@ void fragment() {
 	vec3 b = level_face ? vec3(0.0, 0.0, -1.0) : cross(n, t);
 	// Image rows go down, so "up" along the face is minus v.
 	vec2 uv = vec2(dot(world_pos, t), -dot(world_pos, b));
+
+	// Round walls: u runs around the axis (the angle, scaled to a whole number of repeats),
+	// v runs down. This is worked out here, outside the per-face branches below, because the
+	// screen-space derivatives (dFdx/dFdy) are only reliable outside them (wall_round is the
+	// same for the whole material, so this `if` is safe).
+	vec2 d = world_pos.xz - round_center;
+	vec2 round_uv = vec2(0.0);
+	vec2 round_gx = vec2(0.0);
+	vec2 round_gy = vec2(0.0);
+	if (wall_round) {
+		float repeats = max(1.0, round(TAU * length(d) / wall_size));
+		// Two versions of the angle (0..1 per turn): a1 jumps at +Z, a2 at -Z. They give the
+		// same texture, but where one jumps its derivative is huge (a visible 1-pixel line of
+		// the blurriest mipmap), so each derivative is taken from the one that doesn't jump.
+		float a1 = atan(-d.x, -d.y) / TAU;
+		float a2 = fract(a1);
+		round_uv = vec2(a1 * repeats, -world_pos.y / wall_size);
+		float ax = abs(dFdx(a1)) <= abs(dFdx(a2)) ? dFdx(a1) : dFdx(a2);
+		float ay = abs(dFdy(a1)) <= abs(dFdy(a2)) ? dFdy(a1) : dFdy(a2);
+		round_gx = vec2(ax * repeats, dFdx(round_uv.y));
+		round_gy = vec2(ay * repeats, dFdy(round_uv.y));
+	}
+
 	vec3 albedo;
 	vec3 normal_map;
 	float roughness;
 	if (n.y > 0.7) {
 		uv /= floor_size;
-		albedo = texture(floor_albedo, uv).rgb * shift(floor_color, floor_mean);
+		vec4 target = floor_color;
+		if (checker_size > 0.0) {
+			vec2 cell = floor((world_pos.xz - checker_offset) / checker_size);
+			if (mod(cell.x + cell.y, 2.0) > 0.5) {
+				target = checker_dark;
+			}
+		}
+		albedo = texture(floor_albedo, uv).rgb * shift(target, floor_mean);
 		normal_map = texture(floor_normal, uv).rgb;
 		roughness = texture(floor_rough, uv).r;
 	} else if (n.y < -0.7) {
@@ -71,6 +120,13 @@ void fragment() {
 		albedo = texture(ceil_albedo, uv).rgb * shift(ceil_color, ceil_mean);
 		normal_map = texture(ceil_normal, uv).rgb;
 		roughness = texture(ceil_rough, uv).r;
+	} else if (wall_round) {
+		albedo = textureGrad(wall_albedo, round_uv, round_gx, round_gy).rgb * shift(wall_color, wall_mean);
+		normal_map = textureGrad(wall_normal, round_uv, round_gx, round_gy).rgb;
+		roughness = textureGrad(wall_rough, round_uv, round_gx, round_gy).r;
+		// The texture's axes: u grows the way the angle grows, v points down (so "up" is +Y).
+		t = normalize(vec3(d.y, 0.0, -d.x));
+		b = vec3(0.0, 1.0, 0.0);
 	} else {
 		uv /= wall_size;
 		albedo = texture(wall_albedo, uv).rgb * shift(wall_color, wall_mean);

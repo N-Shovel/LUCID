@@ -36,6 +36,11 @@ const SHOTS := [
 	["2-3", "2-3_stairs_from_bottom", Vector3(0, 0, 2.5), Vector3(0, 3.5, -12)],
 	["2-3", "2-3_flight2_from_landing", Vector3(0, 4.95, -12.5), Vector3(0, 7.5, -26)],
 	["2-3", "2-3_final_exam_doors", Vector3(0, 9.9, -27.8), Vector3(0, 12, -32)],
+	["2-1", "2-1_floor_close", Vector3(0, 0, 2), Vector3(0.3, 0, 0.8)],
+	["2-boss", "2-boss_hall_from_doors", Vector3(0, 0, 12.5), Vector3(0, 2.5, -12)],
+	["2-boss", "2-boss_tiers_close", Vector3(-9, 0, 4), Vector3(-14.5, 1.2, 6)],
+	["1-boss", "1-boss_parapet_close", Vector3(0, 0, 10), Vector3(5, 0.5, 12.8)],
+	["4-1", "4-1_loops_hallway", Vector3(200, 0, -2), Vector3(200, 1.5, -30)],
 ]
 
 

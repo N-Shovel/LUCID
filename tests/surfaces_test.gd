@@ -10,9 +10,9 @@ const SURFACES_DIR := "res://scenes/props/materials/surfaces"
 const TEXTURES_DIR := "res://assets/textures"
 const SLOTS := ["floor", "wall", "ceil"]
 ## Areas whose walls, floors and ground are photo-real already (grows chapter by chapter).
-const TEXTURED_AREAS := ["1-1", "1-2", "1-3", "1-boss"]
+const TEXTURED_AREAS := ["1-1", "1-2", "1-3", "1-boss", "2-1", "2-2", "2-3", "2-boss"]
 ## The old placeholder looks that a textured area must no longer use on its level boxes.
-const OLD_SHADERS := ["town_masonry.gdshader", "placeholder_grid.gdshader"]
+const OLD_SHADERS := ["town_masonry.gdshader", "placeholder_grid.gdshader", "checker.gdshader"]
 
 var _checks := 0
 var _failures := 0
@@ -29,16 +29,23 @@ func _run() -> void:
 	check_normal_maps()
 	check_surface_materials()
 	check_level_surfaces(TEXTURED_AREAS)
+	check_round_walls(TEXTURED_AREAS)
 	check_town_house()
+	check_hallway_module()
 	print("surfaces_test: %d checks, %d failures" % [_checks, _failures])
 	quit(1 if _failures > 0 else 0)
 
 
-## A shader that fails to compile still loads, so check that Godot sees all 18 uniforms.
+## A shader that fails to compile still loads, so check that Godot sees all 23 uniforms
+## (18 for the three slots, 3 for the checker, 2 for round walls).
 func check_shader_compiles() -> void:
 	var shader := load(SURFACE_SHADER) as Shader
-	_expect(shader != null and shader.get_shader_uniform_list().size() == 18,
-			"surface.gdshader compiles (18 uniforms)")
+	var count := shader.get_shader_uniform_list().size() if shader else -1
+	_expect(count == 23, "surface.gdshader compiles (23 uniforms, found %d)" % count)
+	# The school floors draw their light/dark squares with the checker mode.
+	var checker := load(SURFACES_DIR.path_join("school_checker.tres")) as ShaderMaterial
+	_expect(checker != null and float(checker.get_shader_parameter("checker_size")) > 0.0,
+			"school_checker.tres has the checker on")
 
 
 ## Every texture file is named in ASSETS.md (the credits screen is built from it).
@@ -50,6 +57,11 @@ func check_textures_credited() -> void:
 		var folder := path.get_base_dir().get_file()
 		_expect(credits.contains(path.get_file()) or credits.contains("textures/" + folder + "/"),
 				"ASSETS.md credits " + path)
+	# One texture set per table row: the credits screen reads ASSETS.md row by row.
+	for line: String in credits.split("
+"):
+		var sets := line.count("| textures/")
+		_expect(sets <= 1, "ASSETS.md row credits one texture set (%d in: %s)" % [sets, line.left(60)])
 
 
 ## Normal maps must be imported as normal maps, or the lighting on them is wrong.
@@ -90,6 +102,15 @@ func _check_material(material: ShaderMaterial, where: String) -> void:
 			var real := _texture_mean(albedo)
 			_expect(mean is Color and _close(mean, real, 0.03),
 					"%s %s_mean is %s (stored %s)" % [where, slot, real, mean])
+	# Checker squares must be whole photo tiles, or a square's edge misses the grout line.
+	var checker = material.get_shader_parameter("checker_size")
+	if checker != null and float(checker) > 0.0:
+		_expect(material.get_shader_parameter("checker_dark") is Color, where + " has checker_dark")
+		var per_repeat := float(material.get_shader_parameter("floor_size")) / float(checker)
+		_expect(absf(per_repeat - roundf(per_repeat)) < 0.001,
+				"%s floor_size is a whole number of checker squares (%.3f)" % [where, per_repeat])
+	if material.get_shader_parameter("wall_round") == true:
+		_expect(material.get_shader_parameter("round_center") is Vector2, where + " has round_center")
 
 
 ## No level box (CSG) in a textured area still uses an old placeholder shader.
@@ -111,6 +132,32 @@ func check_level_surfaces(areas: Array) -> void:
 				# A cut-out (or any shape) without a material shows Godot's plain default grey.
 				old_boxes.append(str(level.get_path_to(box)) + " (no material)")
 		_expect(old_boxes.is_empty(), "%s has no untextured boxes: %s" % [area, ", ".join(old_boxes)])
+		level.free()
+
+
+## Round level pieces (towers, rings, tiers) use round-wall mode around their own centre: a flat
+## projection smears into stripes on a cylinder. Thin ones (lamp posts) don't need it.
+func check_round_walls(areas: Array) -> void:
+	var scenes := _area_scenes()
+	for area: String in areas:
+		if not scenes.has(area):
+			continue
+		var level: Node = load(scenes[area]).instantiate()
+		for cylinder: CSGCylinder3D in level.find_children("*", "CSGCylinder3D", true, false):
+			var material := cylinder.material as ShaderMaterial
+			if cylinder.radius < 1.0 or not _is_surface(material, Color()):
+				continue
+			# The level isn't in the tree (no global_position), so add up the transforms.
+			var where := cylinder.transform
+			var parent := cylinder.get_parent()
+			while parent != level and parent is Node3D:
+				where = parent.transform * where
+				parent = parent.get_parent()
+			var center = material.get_shader_parameter("round_center")
+			var name := "%s %s" % [area, level.get_path_to(cylinder)]
+			_expect(material.get_shader_parameter("wall_round") == true, name + " has wall_round on")
+			_expect(center is Vector2 and center.distance_to(Vector2(where.origin.x, where.origin.z)) < 0.01,
+					"%s round_center %s is its centre (%.2f, %.2f)" % [name, center, where.origin.x, where.origin.z])
 		level.free()
 
 
@@ -143,6 +190,65 @@ func check_town_house() -> void:
 			_check_material(trim.material_override, "town house trim")
 	_expect(textured_trim >= 3, "town house timber, wood and stone trim are textured (found %d)" % textured_trim)
 	house.free()
+
+
+## School hallway slices (2-1's loop, 4-1's Floor of Loops): photo-real walls, ceiling and
+## checker floor in the slice's old colours; the light panel keeps its glowing material (the
+## flicker drives it); and every texture repeat divides the loop length, or the floor and walls
+## would visibly jump when the loop moves Ren back.
+func check_hallway_module() -> void:
+	var hall: Node3D = load("res://scenes/props/hallway_module.tscn").instantiate()
+	hall.board_over_door = true
+	root.add_child(hall)
+	var consts: Dictionary = hall.get_script().get_script_constant_map()
+	var floor_ok := false
+	var ceiling_ok := false
+	var walls := 0
+	var plain_walls: Array[String] = []
+	var panel_ok := false
+	var sizes: Array[float] = []
+	for mesh: MeshInstance3D in hall.find_children("*", "MeshInstance3D", true, false):
+		if not mesh.mesh is BoxMesh:
+			continue
+		var size: Vector3 = mesh.mesh.size
+		var material := mesh.material_override
+		if _is_surface(material, Color()):
+			for slot: String in SLOTS:
+				sizes.append(float(material.get_shader_parameter(slot + "_size")))
+			if _checker_size(material) > 0.0:
+				sizes.append(_checker_size(material))
+		if is_equal_approx(size.y, 0.3):
+			floor_ok = _is_surface(material, Color()) \
+					and _checker_size(material) > 0.0 \
+					and _close(material.get_shader_parameter("floor_color"), Color(0.82, 0.8, 0.74), 0.001) \
+					and _close(material.get_shader_parameter("checker_dark"), Color(0.16, 0.16, 0.18), 0.001)
+		elif is_equal_approx(size.y, 0.2):
+			ceiling_ok = _is_surface(material, Color()) \
+					and _close(material.get_shader_parameter("ceil_color"), consts["CEILING_COLOR"], 0.001)
+		elif is_equal_approx(size.x, consts["WALL_THICKNESS"]):
+			walls += 1
+			if not _is_surface(material, consts["WALL_COLOR"]):
+				plain_walls.append(str(hall.get_path_to(mesh)))
+		elif material is StandardMaterial3D and material.emission_enabled:
+			panel_ok = true
+	_expect(floor_ok, "hallway floor is a checker surface in (0.82, 0.8, 0.74) / (0.16, 0.16, 0.18)")
+	_expect(ceiling_ok, "hallway ceiling is a surface in CEILING_COLOR")
+	_expect(walls >= 4 and plain_walls.is_empty(),
+			"hallway walls (and the board patch) are surfaces in WALL_COLOR (%d walls, plain: %s)" % [walls, plain_walls])
+	_expect(panel_ok, "hallway light panel keeps its glowing StandardMaterial3D")
+	var loop: float = load("res://scenes/chapters/ch2/area_2_1.gd").get_script_constant_map()["LOOP_LENGTH"]
+	_expect(not sizes.is_empty(), "hallway surfaces have texture sizes")
+	for size: float in sizes:
+		var repeats := loop / size
+		_expect(absf(repeats - roundf(repeats)) < 0.001,
+				"hallway texture repeat %.3f m divides the %.0f m loop" % [size, loop])
+	hall.free()
+
+
+## A material's checker square size (0 when the checker is off or not set).
+func _checker_size(material: Material) -> float:
+	var size = material.get_shader_parameter("checker_size") if material is ShaderMaterial else null
+	return float(size) if size != null else 0.0
 
 
 ## A surface material; when `color` isn't black, all three slots have that colour.

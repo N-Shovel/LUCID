@@ -31,7 +31,7 @@ Status key: **[placeholder]** = something in the game stands in for it now.
 - [placeholder] Warm Memory bubble: can stay a glowing sphere, but a soft bubble texture or particle would help.
 - [placeholder] Old-fashioned street lantern on a pole, low-poly 3D. (Now: pole + glowing box.)
 - [placeholder] Wooden signpost, low-poly 3D. (Now: post + board.)
-- [placeholder] Floor/wall textures (cobblestone, plaster, wood). (Chapter 1 now uses CC0 Poly Haven photo textures, `assets/textures/`; Chapters 2-4 follow. The test room keeps the grid.)
+- [placeholder] Floor/wall textures (cobblestone, plaster, wood). (Chapters 1 and 2 now use CC0 Poly Haven photo textures, `assets/textures/`; Chapters 3-4 follow. The test room keeps the grid.)
 - [upcoming] Footstep sounds (stone, wood, tile) and swimming/splash sounds.
 
 ## Phase 2: Chapter 1, The Drifting Town
@@ -80,7 +80,8 @@ Status key: **[placeholder]** = something in the game stands in for it now.
 
 ## Phase 3a: Chapter 2, areas 2-1 to 2-3
 - [placeholder] School hallway kit, low-poly 3D: wall sections, a ceiling fluorescent light panel, a bank of metal lockers, a classroom door with a small window and a number plate. (Now: `scenes/props/hallway_module.tscn` builds boxes in code; `scenes/props/classroom_door.tscn`.)
-- [placeholder] Checkered floor tile texture (black and white). (Now: `scenes/props/materials/checker.gdshader`; fine to keep.)
+- [done] Checkered floor tile texture (black and white). (Now: Poly Haven `floor_tiles_08` in checker mode, `scenes/props/materials/surfaces/school_checker.tres`.)
+- [placeholder] Drop-ceiling (acoustic) tile texture, CC0, for the school ceilings. (Now: painted plaster; Poly Haven has no ceiling-tile set.)
 - [placeholder] School wall poster, wall calendar and a big report card (flat boards; the words are separate so they can change). (Now: `look_away_poster.tscn`, `wall_calendar.tscn`, `report_card.tscn`.)
 - [placeholder] Student desk with chair, and a teacher's desk. (Now: `scenes/props/school_desk.tscn`, a box in area 2-2.)
 - [placeholder] A pile of stacked spare desks (for the desk wall). (Now: `scenes/props/desk_stack.tscn`.)

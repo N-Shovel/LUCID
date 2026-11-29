@@ -2,6 +2,12 @@
 
 Date: 2026-11-29. Status: approved by the user on 2026-11-29 (with the lighting rule below).
 Chapter 1 done and approved on 2026-11-29 (plan `docs/superpowers/plans/2026-11-29-photoreal-surfaces-ch1.md`).
+Chapter 2 built (plan `docs/superpowers/plans/2026-11-29-photoreal-surfaces-ch2.md`), waiting for approval.
+
+> **Changes during the build (Chapter 2):** Poly Haven has no ceiling-tile set, so the school
+> ceilings use `painted_plaster_wall`. The shader gained a round-wall mode: a flat projection
+> smears into stripes on cylinders centred on their own axis (it fixed the 1-boss parapet too).
+> School floor tiles are 0.48 m (not 0.5 m), so every hallway texture repeat divides the 48 m loop.
 
 > **Change during the build (Chapter 1):** the tint rule below was replaced. Each slot has
 > `_color` (the old flat colour) and `_mean` (the texture's measured average) and the shader

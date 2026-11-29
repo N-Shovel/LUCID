@@ -13,7 +13,16 @@
 [ext_resource type="PackedScene" path="res://scenes/props/memory_fragment.tscn" id="11_fragment"]
 [ext_resource type="PackedScene" path="res://scenes/props/checkpoint.tscn" id="12_checkpoint"]
 [ext_resource type="Script" path="res://scripts/systems/hint_marker.gd" id="13_hint"]
-[ext_resource type="Shader" path="res://scenes/props/materials/checker.gdshader" id="14_checker"]
+[ext_resource type="Shader" path="res://scenes/props/materials/surface.gdshader" id="surface_shader"]
+[ext_resource type="Texture2D" path="res://assets/textures/floor_tiles_08/floor_tiles_08_diff.jpg" id="tex_floor_tiles_08_diff"]
+[ext_resource type="Texture2D" path="res://assets/textures/floor_tiles_08/floor_tiles_08_nor_gl.jpg" id="tex_floor_tiles_08_nor_gl"]
+[ext_resource type="Texture2D" path="res://assets/textures/floor_tiles_08/floor_tiles_08_rough.jpg" id="tex_floor_tiles_08_rough"]
+[ext_resource type="Texture2D" path="res://assets/textures/concrete_wall_004/concrete_wall_004_diff.jpg" id="tex_concrete_wall_004_diff"]
+[ext_resource type="Texture2D" path="res://assets/textures/concrete_wall_004/concrete_wall_004_nor_gl.jpg" id="tex_concrete_wall_004_nor_gl"]
+[ext_resource type="Texture2D" path="res://assets/textures/concrete_wall_004/concrete_wall_004_rough.jpg" id="tex_concrete_wall_004_rough"]
+[ext_resource type="Texture2D" path="res://assets/textures/painted_plaster_wall/painted_plaster_wall_diff.jpg" id="tex_painted_plaster_wall_diff"]
+[ext_resource type="Texture2D" path="res://assets/textures/painted_plaster_wall/painted_plaster_wall_nor_gl.jpg" id="tex_painted_plaster_wall_nor_gl"]
+[ext_resource type="Texture2D" path="res://assets/textures/painted_plaster_wall/painted_plaster_wall_rough.jpg" id="tex_painted_plaster_wall_rough"]
 
 [sub_resource type="Environment" id="Env_classroom"]
 background_mode = 1
@@ -31,17 +40,70 @@ fog_depth_begin = 10.0
 fog_depth_end = 40.0
 
 [sub_resource type="ShaderMaterial" id="Mat_floor"]
-render_priority = 0
-shader = ExtResource("14_checker")
-shader_parameter/color_a = Color(0.78, 0.76, 0.7, 1)
-shader_parameter/color_b = Color(0.3, 0.32, 0.3, 1)
+shader = ExtResource("surface_shader")
+shader_parameter/floor_albedo = ExtResource("tex_floor_tiles_08_diff")
+shader_parameter/floor_normal = ExtResource("tex_floor_tiles_08_nor_gl")
+shader_parameter/floor_rough = ExtResource("tex_floor_tiles_08_rough")
+shader_parameter/floor_size = 2.4
+shader_parameter/floor_color = Color(0.78, 0.76, 0.7, 1)
+shader_parameter/floor_mean = Color(0.534, 0.4633, 0.394, 1)
+shader_parameter/wall_albedo = ExtResource("tex_concrete_wall_004_diff")
+shader_parameter/wall_normal = ExtResource("tex_concrete_wall_004_nor_gl")
+shader_parameter/wall_rough = ExtResource("tex_concrete_wall_004_rough")
+shader_parameter/wall_size = 2.0
+shader_parameter/wall_color = Color(0.78, 0.76, 0.7, 1)
+shader_parameter/wall_mean = Color(0.4625, 0.45, 0.3898, 1)
+shader_parameter/ceil_albedo = ExtResource("tex_painted_plaster_wall_diff")
+shader_parameter/ceil_normal = ExtResource("tex_painted_plaster_wall_nor_gl")
+shader_parameter/ceil_rough = ExtResource("tex_painted_plaster_wall_rough")
+shader_parameter/ceil_size = 2.0
+shader_parameter/ceil_color = Color(0.78, 0.76, 0.7, 1)
+shader_parameter/ceil_mean = Color(0.6702, 0.6386, 0.6266, 1)
+shader_parameter/checker_size = 0.48
+shader_parameter/checker_offset = Vector2(0.019, 0.007)
+shader_parameter/checker_dark = Color(0.3, 0.32, 0.3, 1)
 
-[sub_resource type="StandardMaterial3D" id="Mat_wall"]
-albedo_color = Color(0.7, 0.68, 0.58, 1)
-roughness = 0.9
+[sub_resource type="ShaderMaterial" id="Mat_wall"]
+shader = ExtResource("surface_shader")
+shader_parameter/floor_albedo = ExtResource("tex_floor_tiles_08_diff")
+shader_parameter/floor_normal = ExtResource("tex_floor_tiles_08_nor_gl")
+shader_parameter/floor_rough = ExtResource("tex_floor_tiles_08_rough")
+shader_parameter/floor_size = 2.4
+shader_parameter/floor_color = Color(0.7, 0.68, 0.58, 1)
+shader_parameter/floor_mean = Color(0.534, 0.4633, 0.394, 1)
+shader_parameter/wall_albedo = ExtResource("tex_concrete_wall_004_diff")
+shader_parameter/wall_normal = ExtResource("tex_concrete_wall_004_nor_gl")
+shader_parameter/wall_rough = ExtResource("tex_concrete_wall_004_rough")
+shader_parameter/wall_size = 2.0
+shader_parameter/wall_color = Color(0.7, 0.68, 0.58, 1)
+shader_parameter/wall_mean = Color(0.4625, 0.45, 0.3898, 1)
+shader_parameter/ceil_albedo = ExtResource("tex_painted_plaster_wall_diff")
+shader_parameter/ceil_normal = ExtResource("tex_painted_plaster_wall_nor_gl")
+shader_parameter/ceil_rough = ExtResource("tex_painted_plaster_wall_rough")
+shader_parameter/ceil_size = 2.0
+shader_parameter/ceil_color = Color(0.7, 0.68, 0.58, 1)
+shader_parameter/ceil_mean = Color(0.6702, 0.6386, 0.6266, 1)
 
-[sub_resource type="StandardMaterial3D" id="Mat_ceiling"]
-albedo_color = Color(0.8, 0.8, 0.76, 1)
+[sub_resource type="ShaderMaterial" id="Mat_ceiling"]
+shader = ExtResource("surface_shader")
+shader_parameter/floor_albedo = ExtResource("tex_floor_tiles_08_diff")
+shader_parameter/floor_normal = ExtResource("tex_floor_tiles_08_nor_gl")
+shader_parameter/floor_rough = ExtResource("tex_floor_tiles_08_rough")
+shader_parameter/floor_size = 2.4
+shader_parameter/floor_color = Color(0.8, 0.8, 0.76, 1)
+shader_parameter/floor_mean = Color(0.534, 0.4633, 0.394, 1)
+shader_parameter/wall_albedo = ExtResource("tex_concrete_wall_004_diff")
+shader_parameter/wall_normal = ExtResource("tex_concrete_wall_004_nor_gl")
+shader_parameter/wall_rough = ExtResource("tex_concrete_wall_004_rough")
+shader_parameter/wall_size = 2.0
+shader_parameter/wall_color = Color(0.8, 0.8, 0.76, 1)
+shader_parameter/wall_mean = Color(0.4625, 0.45, 0.3898, 1)
+shader_parameter/ceil_albedo = ExtResource("tex_painted_plaster_wall_diff")
+shader_parameter/ceil_normal = ExtResource("tex_painted_plaster_wall_nor_gl")
+shader_parameter/ceil_rough = ExtResource("tex_painted_plaster_wall_rough")
+shader_parameter/ceil_size = 2.0
+shader_parameter/ceil_color = Color(0.8, 0.8, 0.76, 1)
+shader_parameter/ceil_mean = Color(0.6702, 0.6386, 0.6266, 1)
 
 [sub_resource type="StandardMaterial3D" id="Mat_wood"]
 albedo_color = Color(0.45, 0.3, 0.18, 1)

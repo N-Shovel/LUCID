@@ -12,6 +12,16 @@
 [ext_resource type="PackedScene" path="res://scenes/props/memory_fragment.tscn" id="10_fragment"]
 [ext_resource type="PackedScene" path="res://scenes/props/checkpoint.tscn" id="11_checkpoint"]
 [ext_resource type="Script" path="res://scripts/systems/hint_marker.gd" id="12_hint"]
+[ext_resource type="Shader" path="res://scenes/props/materials/surface.gdshader" id="surface_shader"]
+[ext_resource type="Texture2D" path="res://assets/textures/floor_tiles_08/floor_tiles_08_diff.jpg" id="tex_floor_tiles_08_diff"]
+[ext_resource type="Texture2D" path="res://assets/textures/floor_tiles_08/floor_tiles_08_nor_gl.jpg" id="tex_floor_tiles_08_nor_gl"]
+[ext_resource type="Texture2D" path="res://assets/textures/floor_tiles_08/floor_tiles_08_rough.jpg" id="tex_floor_tiles_08_rough"]
+[ext_resource type="Texture2D" path="res://assets/textures/concrete_wall_004/concrete_wall_004_diff.jpg" id="tex_concrete_wall_004_diff"]
+[ext_resource type="Texture2D" path="res://assets/textures/concrete_wall_004/concrete_wall_004_nor_gl.jpg" id="tex_concrete_wall_004_nor_gl"]
+[ext_resource type="Texture2D" path="res://assets/textures/concrete_wall_004/concrete_wall_004_rough.jpg" id="tex_concrete_wall_004_rough"]
+[ext_resource type="Texture2D" path="res://assets/textures/painted_plaster_wall/painted_plaster_wall_diff.jpg" id="tex_painted_plaster_wall_diff"]
+[ext_resource type="Texture2D" path="res://assets/textures/painted_plaster_wall/painted_plaster_wall_nor_gl.jpg" id="tex_painted_plaster_wall_nor_gl"]
+[ext_resource type="Texture2D" path="res://assets/textures/painted_plaster_wall/painted_plaster_wall_rough.jpg" id="tex_painted_plaster_wall_rough"]
 
 ; A dim school at night: fluorescent light, and DEPTH fog that fades everything
 ; into black between 4 m and 24 m away. That fog is what hides the loop's seam
@@ -35,9 +45,26 @@ fog_depth_end = 24.0
 shading_mode = 0
 albedo_color = Color(0.01, 0.012, 0.015, 1)
 
-[sub_resource type="StandardMaterial3D" id="Mat_wall"]
-albedo_color = Color(0.62, 0.66, 0.56, 1)
-roughness = 0.9
+[sub_resource type="ShaderMaterial" id="Mat_wall"]
+shader = ExtResource("surface_shader")
+shader_parameter/floor_albedo = ExtResource("tex_floor_tiles_08_diff")
+shader_parameter/floor_normal = ExtResource("tex_floor_tiles_08_nor_gl")
+shader_parameter/floor_rough = ExtResource("tex_floor_tiles_08_rough")
+shader_parameter/floor_size = 2.4
+shader_parameter/floor_color = Color(0.62, 0.66, 0.56, 1)
+shader_parameter/floor_mean = Color(0.534, 0.4633, 0.394, 1)
+shader_parameter/wall_albedo = ExtResource("tex_concrete_wall_004_diff")
+shader_parameter/wall_normal = ExtResource("tex_concrete_wall_004_nor_gl")
+shader_parameter/wall_rough = ExtResource("tex_concrete_wall_004_rough")
+shader_parameter/wall_size = 2.0
+shader_parameter/wall_color = Color(0.62, 0.66, 0.56, 1)
+shader_parameter/wall_mean = Color(0.4625, 0.45, 0.3898, 1)
+shader_parameter/ceil_albedo = ExtResource("tex_painted_plaster_wall_diff")
+shader_parameter/ceil_normal = ExtResource("tex_painted_plaster_wall_nor_gl")
+shader_parameter/ceil_rough = ExtResource("tex_painted_plaster_wall_rough")
+shader_parameter/ceil_size = 2.0
+shader_parameter/ceil_color = Color(0.62, 0.66, 0.56, 1)
+shader_parameter/ceil_mean = Color(0.6702, 0.6386, 0.6266, 1)
 
 ; Area 2-1: The Loop. Built from placeholders (see assets/NEEDED.md).
 ; Layout (meters, -Z is north). The hallway runs along Z, 4 m wide (x -2 to 2):

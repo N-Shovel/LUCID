@@ -52,6 +52,8 @@ shader_parameter/ceil_rough = ExtResource("tex_stone_brick_wall_001_rough")
 shader_parameter/ceil_size = 2.5
 shader_parameter/ceil_color = Color(0.36, 0.3, 0.35, 1)
 shader_parameter/ceil_mean = Color(0.3037, 0.2587, 0.1897, 1)
+shader_parameter/wall_round = true
+shader_parameter/round_center = Vector2(0, 0)
 [sub_resource type="ShaderMaterial" id="Mat_stone"]
 shader = ExtResource("surface_shader")
 shader_parameter/floor_albedo = ExtResource("tex_stone_brick_wall_001_diff")
@@ -72,6 +74,28 @@ shader_parameter/ceil_rough = ExtResource("tex_stone_brick_wall_001_rough")
 shader_parameter/ceil_size = 2.5
 shader_parameter/ceil_color = Color(0.36, 0.3, 0.35, 1)
 shader_parameter/ceil_mean = Color(0.3037, 0.2587, 0.1897, 1)
+[sub_resource type="ShaderMaterial" id="Mat_stone_round"]
+shader = ExtResource("surface_shader")
+shader_parameter/floor_albedo = ExtResource("tex_stone_brick_wall_001_diff")
+shader_parameter/floor_normal = ExtResource("tex_stone_brick_wall_001_nor_gl")
+shader_parameter/floor_rough = ExtResource("tex_stone_brick_wall_001_rough")
+shader_parameter/floor_size = 2.5
+shader_parameter/floor_color = Color(0.36, 0.3, 0.35, 1)
+shader_parameter/floor_mean = Color(0.3037, 0.2587, 0.1897, 1)
+shader_parameter/wall_albedo = ExtResource("tex_stone_brick_wall_001_diff")
+shader_parameter/wall_normal = ExtResource("tex_stone_brick_wall_001_nor_gl")
+shader_parameter/wall_rough = ExtResource("tex_stone_brick_wall_001_rough")
+shader_parameter/wall_size = 2.5
+shader_parameter/wall_color = Color(0.36, 0.3, 0.35, 1)
+shader_parameter/wall_mean = Color(0.3037, 0.2587, 0.1897, 1)
+shader_parameter/ceil_albedo = ExtResource("tex_stone_brick_wall_001_diff")
+shader_parameter/ceil_normal = ExtResource("tex_stone_brick_wall_001_nor_gl")
+shader_parameter/ceil_rough = ExtResource("tex_stone_brick_wall_001_rough")
+shader_parameter/ceil_size = 2.5
+shader_parameter/ceil_color = Color(0.36, 0.3, 0.35, 1)
+shader_parameter/ceil_mean = Color(0.3037, 0.2587, 0.1897, 1)
+shader_parameter/wall_round = true
+shader_parameter/round_center = Vector2(0, 0)
 [sub_resource type="ShaderMaterial" id="Mat_ground"]
 shader = ExtResource("surface_shader")
 shader_parameter/floor_albedo = ExtResource("tex_cobblestone_floor_08_diff")
@@ -171,14 +195,14 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.3, 0)
 radius = 14.6
 height = 1.6
 sides = 48
-material = SubResource("Mat_stone")
+material = SubResource("Mat_stone_round")
 
 [node name="Hole" type="CSGCylinder3D" parent="NavigationRegion3D/Level/Parapet"]
 operation = 2
 radius = 13.8
 height = 3.0
 sides = 48
-material = SubResource("Mat_stone")
+material = SubResource("Mat_stone_round")
 
 [node name="LookoutGap" type="CSGBox3D" parent="NavigationRegion3D/Level/Parapet"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.5, 14.2)
@@ -402,7 +426,7 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 9.5, 0)
 radius = 13.5
 height = 19.0
 sides = 24
-material = SubResource("Mat_stone")
+material = SubResource("Mat_stone_round")
 
 [node name="House1" parent="TownBelow" instance=ExtResource("16_house")]
 transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, -16, 0, 34)

@@ -34,7 +34,9 @@ give me exact click-by-click steps.
 - **In progress: photo-real surfaces** (asked for on 2026-11-29; design
   `docs/superpowers/specs/2026-11-29-photoreal-surfaces-design.md`, one plan per chapter in
   `docs/superpowers/plans/`). Chapter 1 (areas 1-1 to 1-boss and the town houses) is done and
-  approved (2026-11-29); Chapters 2, 3, 4 and the ending follow, one at a time.
+  approved (2026-11-29). Chapter 2 (areas 2-1 to 2-boss, the hallway slices, and the round-wall
+  fix for the 1-boss parapet) is built and waiting for approval; Chapters 3, 4 and the ending
+  follow, one at a time.
 - **Phase 5b adaptations to confirm:**
   - (Asked for on 2026-11-27) The Somnarch keeps the porcelain mask on through Phase 1 (the Bible
     unmasks it in the pre-fight talk). It takes the mask off when Phase 2 begins, with NEW lines
@@ -327,9 +329,20 @@ res://
   here) and `_mean` (the albedo texture's real average, from `tools/texture_means.gd`). The
   photo is scaled by color / mean, so a surface is never darker than its colour asks for.
   Set `_color` = `_mean` for the photo's own look.
+- **Checker mode** (floor slot, the Ch. 2 school floors): `checker_size` (metres per square,
+  0 = off), `checker_offset` (lines the squares up with the photo's grout), `checker_dark` (the
+  dark squares; light ones use `floor_color`). `floor_size` must be a whole number of squares.
+- **Round walls** (wall slot): `wall_round = true` and `round_center` (the cylinder's world x, z)
+  wrap the wall texture around a round tower, ring or tier with a whole number of repeats. Every
+  `CSGCylinder3D` with a radius of 1 m or more needs it (a flat projection smears into stripes).
+  Give flat cut-outs into a round piece their own flat copy of the material.
+- **The Loop rule:** every texture repeat in `hallway_module.gd` (each `_size` and
+  `checker_size`) must divide `area_2_1.gd`'s `LOOP_LENGTH` (48 m), or the floor and walls jump
+  when the loop moves Ren back.
 - **Shared materials:** `scenes/props/materials/surfaces/*.tres` (cobble_ground, stone_wall,
-  stone_brick, wood_floor, plaster, roof_tiles, stone_tiles, timber). A level uses one directly
-  or a local copy with its own `_color`s; code duplicates them (`town_house.gd` `_surface()`).
+  stone_brick, wood_floor, plaster, roof_tiles, stone_tiles, timber, school, school_checker). A
+  level uses one directly or a local copy with its own `_color`s; code duplicates them
+  (`town_house.gd` and `hallway_module.gd` `_surface()`).
 - **Textures:** `assets/textures/<polyhaven_id>/<id>_diff.jpg`, `_nor_gl.jpg`, `_rough.jpg`, from
   Poly Haven via the Blender MCP, 1k (2k for big ground). Their `.import` files need
   `compress/mode=2`, `mipmaps/generate=true` and, for normals, `compress/normal_map=1` (a
@@ -342,7 +355,8 @@ res://
   a `LightZone` or `dawnbreak_target`, and never where darkness is the gameplay.
 - **Test:** `tests/surfaces_test.gd` (headless): textures credited and imported right, every
   surface material complete with correct means, textured areas (`TEXTURED_AREAS`) have no old
-  placeholder shaders or untextured boxes, town houses textured.
+  placeholder shaders or untextured boxes, round pieces use round walls, town houses and
+  hallway slices textured (with the Loop rule).
 
 ## Assets
 - All assets live in `assets/` and are listed in `assets/ASSETS.md` with their license.

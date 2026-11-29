@@ -14,11 +14,15 @@ extends Node3D
 ## 1 = as bad as it gets. Lights dim and flicker, lockers and the door lean. The
 ## result depends only on `look_seed`, so two modules with the same seed always
 ## look identical (the loop's seamless wrap-around relies on that).
-## PLACEHOLDER look: boxes with a checker floor, see assets/NEEDED.md.
+## Walls, ceiling and the checkered floor are photo-real (surface.gdshader, school*.tres);
+## lockers, the board and the door are still simple shapes (see assets/NEEDED.md).
+## Every texture repeat must divide area_2_1.gd's LOOP_LENGTH (48 m), or the floor and walls
+## would visibly jump when the loop moves Ren back (tests/surfaces_test.gd checks it).
 
 const LOCKER_DOOR_SHADER := preload("res://scenes/props/materials/locker_door.gdshader")
 const DOOR_SCENE := preload("res://scenes/props/classroom_door.tscn")
-const CHECKER_SHADER := preload("res://scenes/props/materials/checker.gdshader")
+const SCHOOL := preload("res://scenes/props/materials/surfaces/school.tres")
+const SCHOOL_CHECKER := preload("res://scenes/props/materials/surfaces/school_checker.tres")
 
 enum WestFeature { WALL, DOOR, BOARD }
 
@@ -36,6 +40,9 @@ const LIGHT_ENERGY := 1.3
 
 const WALL_COLOR := Color(0.62, 0.66, 0.56)
 const CEILING_COLOR := Color(0.78, 0.78, 0.74)
+## The checkered floor's light and dark squares.
+const FLOOR_LIGHT := Color(0.82, 0.8, 0.74)
+const FLOOR_DARK := Color(0.16, 0.16, 0.18)
 const LOCKER_COLOR := Color(0.24, 0.38, 0.46)
 const PANEL_COLOR := Color(0.92, 0.96, 1.0)
 
@@ -129,11 +136,11 @@ func _rebuild() -> void:
 	_built.name = "Built"
 	add_child(_built)
 
-	var wall := _material(WALL_COLOR, 0.9)
-	var floor_material := ShaderMaterial.new()
-	floor_material.shader = CHECKER_SHADER
+	var wall := _surface(SCHOOL, WALL_COLOR)
+	var floor_material := _surface(SCHOOL_CHECKER, FLOOR_LIGHT)
+	floor_material.set_shader_parameter("checker_dark", FLOOR_DARK)
 	_add_box(Vector3(0, -0.15, 0), Vector3(HALF_WIDTH * 2 + WALL_THICKNESS * 2, 0.3, LENGTH), floor_material, true)
-	_add_box(Vector3(0, HEIGHT + 0.1, 0), Vector3(HALF_WIDTH * 2 + WALL_THICKNESS * 2, 0.2, LENGTH), _material(CEILING_COLOR, 0.9), true)
+	_add_box(Vector3(0, HEIGHT + 0.1, 0), Vector3(HALF_WIDTH * 2 + WALL_THICKNESS * 2, 0.2, LENGTH), _surface(SCHOOL, CEILING_COLOR), true)
 	# East wall (lockers stand against it).
 	_add_box(Vector3(HALF_WIDTH + WALL_THICKNESS / 2, HEIGHT / 2, 0), Vector3(WALL_THICKNESS, HEIGHT, LENGTH), wall, true)
 	_build_west_wall(wall)
@@ -293,6 +300,15 @@ func _material(color: Color, roughness: float, metallic: float = 0.0) -> Standar
 	material.albedo_color = color
 	material.roughness = roughness
 	material.metallic = metallic
+	return material
+
+
+## A copy of a shared surface material whose floor, wall and ceiling slots all average to
+## `color` (the photo adds detail; the hallway keeps its colours and brightness).
+func _surface(base: ShaderMaterial, color: Color) -> ShaderMaterial:
+	var material := base.duplicate() as ShaderMaterial
+	for slot: String in ["floor", "wall", "ceil"]:
+		material.set_shader_parameter(slot + "_color", color)
 	return material
 
 

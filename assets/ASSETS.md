@@ -54,3 +54,5 @@ screen is generated from this table.
 | textures/roof_09/* | Old clay roof tiles (colour, normal and roughness maps, 1k): house roofs | Rob Tuytel | https://polyhaven.com/a/roof_09 | CC0 |
 | textures/wood_planks/* | Weathered wooden planks (colour, normal and roughness maps, 1k): floors, ledges, timber frames | Amal Kumar | https://polyhaven.com/a/wood_planks | CC0 |
 | textures/floor_tiles_04/* | Pale marble floor tiles (colour, normal and roughness maps, 1k): the tower-top floor | Rob Tuytel | https://polyhaven.com/a/floor_tiles_04 | CC0 |
+| textures/concrete_wall_004/* | Worn painted concrete wall (colour, normal and roughness maps, 1k): school walls | Charlotte Baglioni, Dario Barresi | https://polyhaven.com/a/concrete_wall_004 | CC0 |
+| textures/floor_tiles_08/* | Beige square ceramic floor tiles (colour, normal and roughness maps, 1k): school floors | Rob Tuytel | https://polyhaven.com/a/floor_tiles_08 | CC0 |
