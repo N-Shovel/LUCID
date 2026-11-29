@@ -31,11 +31,11 @@ Status key: **[placeholder]** = something in the game stands in for it now.
 - [placeholder] Warm Memory bubble: can stay a glowing sphere, but a soft bubble texture or particle would help.
 - [placeholder] Old-fashioned street lantern on a pole, low-poly 3D. (Now: pole + glowing box.)
 - [placeholder] Wooden signpost, low-poly 3D. (Now: post + board.)
-- [placeholder] Floor/wall textures (cobblestone, plaster, wood). (Chapter 1 town exteriors use procedural masonry. Other blockout surfaces still use the grid.)
+- [placeholder] Floor/wall textures (cobblestone, plaster, wood). (Chapter 1 now uses CC0 Poly Haven photo textures, `assets/textures/`; Chapters 2-4 follow. The test room keeps the grid.)
 - [upcoming] Footstep sounds (stone, wood, tile) and swimming/splash sounds.
 
 ## Phase 2: Chapter 1, The Drifting Town
-- [placeholder] Low-poly town kit: houses, rooftops, doors, windows (.glb). (Now: `scenes/props/town_house.tscn`, modular timber fronts, glazed windows and pitched roofs.)
+- [placeholder] Low-poly town kit: houses, rooftops, doors, windows (.glb). (Now: `scenes/props/town_house.tscn`, modular timber fronts, glazed windows and pitched roofs, with photo-real plaster, roof tile, timber and stone textures.)
 - [placeholder] Clock dial artwork to replace the plain numbered disc. The separate Blender hour and minute hands and brass bezel are already in `scenes/props/clock_face.tscn`.
 - [placeholder] Stone staircase piece (for the stairs hanging upside down). (Now: boxes, `scenes/props/upside_down_stairs.tscn`.)
 - [placeholder] Wall graffiti texture or decal reading "Morning comes at six, if you let it." (Now: a Label3D on the alley wall in area 1-2.)

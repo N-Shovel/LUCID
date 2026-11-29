@@ -47,3 +47,10 @@ screen is generated from this table.
 | town/glass_cracks.png | Transparent cracked-glass overlay for the Lamplighter's lantern head (fight phase 2 on) | LUCID project | Original procedural artwork | Project-owned, all rights reserved |
 | house/cozy_armchair.glb | Low-poly armchair with cushions, a pillow and a throw (3-boss cozy spot) | LUCID project | Original Blender model | Project-owned, all rights reserved |
 | house/quilt_nest.glb | Low-poly round nest of quilts and pillows (3-boss cozy spot) | LUCID project | Original Blender model | Project-owned, all rights reserved |
+| textures/cobblestone_floor_08/* | Smooth worn cobblestones (colour, normal and roughness maps, 2k): town ground | Rob Tuytel | https://polyhaven.com/a/cobblestone_floor_08 | CC0 |
+| textures/stone_wall_05/* | Timeworn stone block wall (colour, normal and roughness maps, 1k): town walls | Charlotte Baglioni | https://polyhaven.com/a/stone_wall_05 | CC0 |
+| textures/stone_brick_wall_001/* | Dark weathered stone bricks (colour, normal and roughness maps, 1k): clock tower, tower interior | Dimitrios Savva, Rico Cilliers | https://polyhaven.com/a/stone_brick_wall_001 | CC0 |
+| textures/painted_plaster_wall/* | Worn painted plaster (colour, normal and roughness maps, 1k): house walls | Amal Kumar | https://polyhaven.com/a/painted_plaster_wall | CC0 |
+| textures/roof_09/* | Old clay roof tiles (colour, normal and roughness maps, 1k): house roofs | Rob Tuytel | https://polyhaven.com/a/roof_09 | CC0 |
+| textures/wood_planks/* | Weathered wooden planks (colour, normal and roughness maps, 1k): floors, ledges, timber frames | Amal Kumar | https://polyhaven.com/a/wood_planks | CC0 |
+| textures/floor_tiles_04/* | Pale marble floor tiles (colour, normal and roughness maps, 1k): the tower-top floor | Rob Tuytel | https://polyhaven.com/a/floor_tiles_04 | CC0 |

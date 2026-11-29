@@ -32,6 +32,12 @@ extends StaticBody3D
 		windows_lit = value
 		_update_windows()
 
+## Photo-real surfaces (surface.gdshader). Each house gets copies in its own colours.
+const PLASTER := preload("res://scenes/props/materials/surfaces/plaster.tres")
+const ROOF_TILES := preload("res://scenes/props/materials/surfaces/roof_tiles.tres")
+const TIMBER := preload("res://scenes/props/materials/surfaces/timber.tres")
+const STONE := preload("res://scenes/props/materials/surfaces/stone_wall.tres")
+
 const WINDOW_LIT := Color(1.0, 0.76, 0.46)
 const WINDOW_DARK := Color(0.08, 0.07, 0.12)
 
@@ -66,17 +72,17 @@ func _rebuild() -> void:
 
 	var walls := BoxMesh.new()
 	walls.size = size
-	_add_mesh(walls, _material(wall_color), Vector3(0, size.y / 2.0, 0))
+	_add_mesh(walls, _surface(PLASTER, wall_color), Vector3(0, size.y / 2.0, 0))
 
 	if flat_roof:
 		var rim := BoxMesh.new()
 		rim.size = Vector3(size.x + 0.3, 0.25, size.z + 0.3)
-		_add_mesh(rim, _material(roof_color), Vector3(0, size.y + 0.125, 0))
+		_add_mesh(rim, _surface(ROOF_TILES, roof_color), Vector3(0, size.y + 0.125, 0))
 	else:
 		# PrismMesh is a triangular prism: a simple pointed roof.
 		var roof := PrismMesh.new()
 		roof.size = Vector3(size.x + 0.6, size.x * 0.45, size.z + 0.6)
-		_add_mesh(roof, _material(roof_color), Vector3(0, size.y + roof.size.y / 2.0, 0))
+		_add_mesh(roof, _surface(ROOF_TILES, roof_color), Vector3(0, size.y + roof.size.y / 2.0, 0))
 
 	_build_facade()
 	_update_windows()
@@ -143,6 +149,8 @@ func _build_facade() -> void:
 			_box(cloth, Vector3(stripe_width, 0.16, 0.07), Vector3(x, 2.52, front + 0.89))
 
 	# All trim of one color shares one draw call, including window frames and sills.
+	# Timber, door wood and stone get photo textures; brass and awning cloth stay plain.
+	var textured := {timber: TIMBER, wood: TIMBER, stone: STONE}
 	for tint: Color in _trim_boxes:
 		var transforms: Array = _trim_boxes[tint]
 		var batch := MultiMesh.new()
@@ -153,7 +161,7 @@ func _build_facade() -> void:
 			batch.set_instance_transform(i, transforms[i])
 		var trim := MultiMeshInstance3D.new()
 		trim.multimesh = batch
-		trim.material_override = _material(tint)
+		trim.material_override = _surface(textured[tint], tint) if textured.has(tint) else _material(tint)
 		_generated.add_child(trim)
 	_trim_boxes.clear()
 
@@ -194,6 +202,15 @@ func _material(color: Color) -> StandardMaterial3D:
 	var material := StandardMaterial3D.new()
 	material.albedo_color = color
 	material.roughness = 0.9
+	return material
+
+
+## A copy of a shared surface material whose floor, wall and ceiling slots all average to
+## `color` (the photo adds detail; the house keeps its colour and brightness).
+func _surface(base: ShaderMaterial, color: Color) -> ShaderMaterial:
+	var material := base.duplicate() as ShaderMaterial
+	for slot: String in ["floor", "wall", "ceil"]:
+		material.set_shader_parameter(slot + "_color", color)
 	return material
 
 

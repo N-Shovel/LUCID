@@ -17,40 +17,82 @@
 [ext_resource type="PackedScene" path="res://scenes/props/area_exit.tscn" id="12_area_exit"]
 [ext_resource type="PackedScene" path="res://scenes/props/story_trigger.tscn" id="13_story_trig"]
 [ext_resource type="Script" path="res://scripts/systems/hint_marker.gd" id="14_hint_marke"]
-[ext_resource type="Shader" path="res://scenes/props/materials/placeholder_grid.gdshader" id="15_placeholde"]
 
-[ext_resource type="Shader" path="res://scenes/props/materials/town_masonry.gdshader" id="masonry"]
 [ext_resource type="PackedScene" path="res://assets/town/clocktower_belfry.glb" id="belfry"]
 
 [ext_resource type="PackedScene" path="res://assets/town/square_bench.glb" id="bench"]
+[ext_resource type="Shader" path="res://scenes/props/materials/surface.gdshader" id="surface_shader"]
+[ext_resource type="Texture2D" path="res://assets/textures/cobblestone_floor_08/cobblestone_floor_08_diff.jpg" id="tex_cobblestone_floor_08_diff"]
+[ext_resource type="Texture2D" path="res://assets/textures/cobblestone_floor_08/cobblestone_floor_08_nor_gl.jpg" id="tex_cobblestone_floor_08_nor_gl"]
+[ext_resource type="Texture2D" path="res://assets/textures/cobblestone_floor_08/cobblestone_floor_08_rough.jpg" id="tex_cobblestone_floor_08_rough"]
+[ext_resource type="Texture2D" path="res://assets/textures/stone_wall_05/stone_wall_05_diff.jpg" id="tex_stone_wall_05_diff"]
+[ext_resource type="Texture2D" path="res://assets/textures/stone_wall_05/stone_wall_05_nor_gl.jpg" id="tex_stone_wall_05_nor_gl"]
+[ext_resource type="Texture2D" path="res://assets/textures/stone_wall_05/stone_wall_05_rough.jpg" id="tex_stone_wall_05_rough"]
+[ext_resource type="Texture2D" path="res://assets/textures/stone_brick_wall_001/stone_brick_wall_001_diff.jpg" id="tex_stone_brick_wall_001_diff"]
+[ext_resource type="Texture2D" path="res://assets/textures/stone_brick_wall_001/stone_brick_wall_001_nor_gl.jpg" id="tex_stone_brick_wall_001_nor_gl"]
+[ext_resource type="Texture2D" path="res://assets/textures/stone_brick_wall_001/stone_brick_wall_001_rough.jpg" id="tex_stone_brick_wall_001_rough"]
+[ext_resource type="Material" path="res://scenes/props/materials/surfaces/timber.tres" id="surface_timber"]
 
 [sub_resource type="ShaderMaterial" id="Mat_cobble"]
-shader = ExtResource("masonry")
-shader_parameter/stone = Color(0.59, 0.54, 0.53, 1)
-shader_parameter/mortar = Color(0.40, 0.38, 0.43, 1)
-shader_parameter/block_size = Vector2(0.8, 0.43)
-shader_parameter/fountain_inlay = true
-
+shader = ExtResource("surface_shader")
+shader_parameter/floor_albedo = ExtResource("tex_cobblestone_floor_08_diff")
+shader_parameter/floor_normal = ExtResource("tex_cobblestone_floor_08_nor_gl")
+shader_parameter/floor_rough = ExtResource("tex_cobblestone_floor_08_rough")
+shader_parameter/floor_size = 2.0
+shader_parameter/floor_color = Color(0.59, 0.54, 0.53, 1)
+shader_parameter/floor_mean = Color(0.5805, 0.556, 0.5124, 1)
+shader_parameter/wall_albedo = ExtResource("tex_stone_wall_05_diff")
+shader_parameter/wall_normal = ExtResource("tex_stone_wall_05_nor_gl")
+shader_parameter/wall_rough = ExtResource("tex_stone_wall_05_rough")
+shader_parameter/wall_size = 2.055
+shader_parameter/wall_color = Color(0.59, 0.54, 0.53, 1)
+shader_parameter/wall_mean = Color(0.3093, 0.2775, 0.2328, 1)
+shader_parameter/ceil_albedo = ExtResource("tex_stone_wall_05_diff")
+shader_parameter/ceil_normal = ExtResource("tex_stone_wall_05_nor_gl")
+shader_parameter/ceil_rough = ExtResource("tex_stone_wall_05_rough")
+shader_parameter/ceil_size = 2.055
+shader_parameter/ceil_color = Color(0.59, 0.54, 0.53, 1)
+shader_parameter/ceil_mean = Color(0.3093, 0.2775, 0.2328, 1)
 [sub_resource type="ShaderMaterial" id="Mat_wall"]
-shader = ExtResource("masonry")
-shader_parameter/stone = Color(0.60, 0.49, 0.49, 1)
-shader_parameter/mortar = Color(0.41, 0.35, 0.38, 1)
-shader_parameter/block_size = Vector2(1.26, 0.52)
-
+shader = ExtResource("surface_shader")
+shader_parameter/floor_albedo = ExtResource("tex_stone_wall_05_diff")
+shader_parameter/floor_normal = ExtResource("tex_stone_wall_05_nor_gl")
+shader_parameter/floor_rough = ExtResource("tex_stone_wall_05_rough")
+shader_parameter/floor_size = 2.055
+shader_parameter/floor_color = Color(0.6, 0.49, 0.49, 1)
+shader_parameter/floor_mean = Color(0.3093, 0.2775, 0.2328, 1)
+shader_parameter/wall_albedo = ExtResource("tex_stone_wall_05_diff")
+shader_parameter/wall_normal = ExtResource("tex_stone_wall_05_nor_gl")
+shader_parameter/wall_rough = ExtResource("tex_stone_wall_05_rough")
+shader_parameter/wall_size = 2.055
+shader_parameter/wall_color = Color(0.6, 0.49, 0.49, 1)
+shader_parameter/wall_mean = Color(0.3093, 0.2775, 0.2328, 1)
+shader_parameter/ceil_albedo = ExtResource("tex_stone_wall_05_diff")
+shader_parameter/ceil_normal = ExtResource("tex_stone_wall_05_nor_gl")
+shader_parameter/ceil_rough = ExtResource("tex_stone_wall_05_rough")
+shader_parameter/ceil_size = 2.055
+shader_parameter/ceil_color = Color(0.6, 0.49, 0.49, 1)
+shader_parameter/ceil_mean = Color(0.3093, 0.2775, 0.2328, 1)
 [sub_resource type="ShaderMaterial" id="Mat_tower"]
-shader = ExtResource("masonry")
-shader_parameter/stone = Color(0.57, 0.49, 0.53, 1)
-shader_parameter/mortar = Color(0.41, 0.33, 0.36, 1)
-shader_parameter/block_size = Vector2(1.25, 0.62)
-
-[sub_resource type="ShaderMaterial" id="Mat_wood"]
-render_priority = 0
-shader = ExtResource("15_placeholde")
-shader_parameter/base_color = Color(0.42, 0.29, 0.2, 1)
-shader_parameter/line_color = Color(0.5, 0.36, 0.26, 1)
-shader_parameter/cell_size = 1
-shader_parameter/line_width = 0.03
-
+shader = ExtResource("surface_shader")
+shader_parameter/floor_albedo = ExtResource("tex_stone_brick_wall_001_diff")
+shader_parameter/floor_normal = ExtResource("tex_stone_brick_wall_001_nor_gl")
+shader_parameter/floor_rough = ExtResource("tex_stone_brick_wall_001_rough")
+shader_parameter/floor_size = 2.5
+shader_parameter/floor_color = Color(0.57, 0.49, 0.53, 1)
+shader_parameter/floor_mean = Color(0.3037, 0.2587, 0.1897, 1)
+shader_parameter/wall_albedo = ExtResource("tex_stone_brick_wall_001_diff")
+shader_parameter/wall_normal = ExtResource("tex_stone_brick_wall_001_nor_gl")
+shader_parameter/wall_rough = ExtResource("tex_stone_brick_wall_001_rough")
+shader_parameter/wall_size = 2.5
+shader_parameter/wall_color = Color(0.57, 0.49, 0.53, 1)
+shader_parameter/wall_mean = Color(0.3037, 0.2587, 0.1897, 1)
+shader_parameter/ceil_albedo = ExtResource("tex_stone_brick_wall_001_diff")
+shader_parameter/ceil_normal = ExtResource("tex_stone_brick_wall_001_nor_gl")
+shader_parameter/ceil_rough = ExtResource("tex_stone_brick_wall_001_rough")
+shader_parameter/ceil_size = 2.5
+shader_parameter/ceil_color = Color(0.57, 0.49, 0.53, 1)
+shader_parameter/ceil_mean = Color(0.3037, 0.2587, 0.1897, 1)
 [sub_resource type="BoxShape3D" id="BenchSeat"]
 size = Vector3(2.2, 0.10, 0.55)
 
@@ -78,6 +120,25 @@ emission_energy_multiplier = 2
 ;   into stairs. From the shed roof, hop onto the wall and drop into the alley
 ;   behind it, where the exit to 1-2 is.
 ; Everything else is enclosed by houses and 4.5 m walls.
+[sub_resource type="StandardMaterial3D" id="Mat_inlay_brass"]
+albedo_color = Color(0.56, 0.32, 0.12, 1)
+metallic = 0.8
+roughness = 0.35
+
+[sub_resource type="TorusMesh" id="Mesh_inlay_inner"]
+material = SubResource("Mat_inlay_brass")
+inner_radius = 2.62
+outer_radius = 2.66
+rings = 96
+ring_segments = 4
+
+[sub_resource type="TorusMesh" id="Mesh_inlay_outer"]
+material = SubResource("Mat_inlay_brass")
+inner_radius = 3.13
+outer_radius = 3.17
+rings = 96
+ring_segments = 4
+
 [node name="Area_1_1" type="Node3D"]
 script = ExtResource("1_area_1_1")
 
@@ -155,7 +216,7 @@ material = SubResource("Mat_tower")
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -8.6, 1.75, -10)
 radius = 0.08
 height = 3.5
-material = SubResource("Mat_wood")
+material = ExtResource("surface_timber")
 
 [node name="SquareBench" type="StaticBody3D" parent="."]
 position = Vector3(-10.675, 0, 8)
@@ -369,3 +430,16 @@ transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, -10, 0, 8)
 [editable path="ScrambleSign"]
 [editable path="CrateStairs"]
 [editable path="CrateStairs/Targets"]
+
+[node name="FountainInlay" type="Node3D" parent="Level"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.005, 2)
+
+[node name="InnerRing" type="MeshInstance3D" parent="Level/FountainInlay"]
+transform = Transform3D(1, 0, 0, 0, 0.05, 0, 0, 0, 1, 0, 0, 0)
+cast_shadow = 0
+mesh = SubResource("Mesh_inlay_inner")
+
+[node name="OuterRing" type="MeshInstance3D" parent="Level/FountainInlay"]
+transform = Transform3D(1, 0, 0, 0, 0.05, 0, 0, 0, 1, 0, 0, 0)
+cast_shadow = 0
+mesh = SubResource("Mesh_inlay_outer")

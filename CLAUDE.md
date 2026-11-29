@@ -31,6 +31,10 @@ give me exact click-by-click steps.
   choice; Anchor 4 (the heartbeat); and `4-end` with the Normal and True Endings and the
   post-credits paper fox).
 - **Next (after approval):** Phase 6 (wrap-up).
+- **In progress: photo-real surfaces** (asked for on 2026-11-29; design
+  `docs/superpowers/specs/2026-11-29-photoreal-surfaces-design.md`, one plan per chapter in
+  `docs/superpowers/plans/`). Chapter 1 (areas 1-1 to 1-boss and the town houses) is done and
+  approved (2026-11-29); Chapters 2, 3, 4 and the ending follow, one at a time.
 - **Phase 5b adaptations to confirm:**
   - (Asked for on 2026-11-27) The Somnarch keeps the porcelain mask on through Phase 1 (the Bible
     unmasks it in the pre-fight talk). It takes the mask off when Phase 2 begins, with NEW lines
@@ -76,8 +80,8 @@ give me exact click-by-click steps.
   `tests/phase3b_test.gd` (the Examiner, closing, Anchor 2 and Echo Call) and `tests/phase4a_test.gd`
   (areas 3-1 to 3-3; add `-- 3-1`, `-- 3-2` or `-- 3-3` for one area) and `tests/phase4b_test.gd`
   (the Tide Keeper, closing, Anchor 3 and Unlock) and `tests/phase5a_test.gd` (areas 4-1 and 4-2;
-  add `-- 4-1` or `-- 4-2` for one area) must pass
-  before each commit (`phase3a_test` can run one area: add `-- 2-1`, `-- 2-2` or `-- 2-3`). The level
+  add `-- 4-1` or `-- 4-2` for one area) and `tests/surfaces_test.gd` (the photo-real surfaces)
+  must pass before each commit (`phase3a_test` can run one area: add `-- 2-1`, `-- 2-2` or `-- 2-3`). The level
   `.tscn` files are the source of truth: edit them directly (the scripts that first generated
   them no longer exist). After adding a new `class_name`, run Godot once with `--import` so the
   class cache knows it.
@@ -314,6 +318,31 @@ res://
   model/rig/animation work still needed (for hand-made animation later).
 - **Examiner:** starts the intro as a heap and `rise()`s; `collapse(s, with_paper)`,
   `boom()` (nods its question), `collapsed`.
+
+## Code conventions (photo-real surfaces, added 2026-11-29)
+- **`surface.gdshader`** (`scenes/props/materials/`): CC0 photo textures projected in world
+  space (level boxes need no UVs). Three slots, picked by face direction: `floor` (up), `ceil`
+  (down), `wall` (the rest). Each slot has `_albedo`, `_normal`, `_rough`, `_size` (metres per
+  repeat), `_color` (the colour the surface has ON AVERAGE: levels keep their old flat colour
+  here) and `_mean` (the albedo texture's real average, from `tools/texture_means.gd`). The
+  photo is scaled by color / mean, so a surface is never darker than its colour asks for.
+  Set `_color` = `_mean` for the photo's own look.
+- **Shared materials:** `scenes/props/materials/surfaces/*.tres` (cobble_ground, stone_wall,
+  stone_brick, wood_floor, plaster, roof_tiles, stone_tiles, timber). A level uses one directly
+  or a local copy with its own `_color`s; code duplicates them (`town_house.gd` `_surface()`).
+- **Textures:** `assets/textures/<polyhaven_id>/<id>_diff.jpg`, `_nor_gl.jpg`, `_rough.jpg`, from
+  Poly Haven via the Blender MCP, 1k (2k for big ground). Their `.import` files need
+  `compress/mode=2`, `mipmaps/generate=true` and, for normals, `compress/normal_map=1` (a
+  headless `--import` makes them 2D textures otherwise). Credit each set in `ASSETS.md`.
+- **CSG cut-outs** (`operation = 2`) give their material to the faces they cut: give them the
+  wall's material, or those faces show Godot's plain default.
+- **Too dark?** `tools/brightness.gd -- <before> <after>` compares screenshot folders and flags
+  any shot more than 15% darker. Fix areas that are meant to be lit with decoration lights
+  (torches, lanterns, sconces: an emissive mesh plus an `OmniLight3D`, shadows off), never with
+  a `LightZone` or `dawnbreak_target`, and never where darkness is the gameplay.
+- **Test:** `tests/surfaces_test.gd` (headless): textures credited and imported right, every
+  surface material complete with correct means, textured areas (`TEXTURED_AREAS`) have no old
+  placeholder shaders or untextured boxes, town houses textured.
 
 ## Assets
 - All assets live in `assets/` and are listed in `assets/ASSETS.md` with their license.

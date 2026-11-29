@@ -1,0 +1,30 @@
+[gd_resource type="ShaderMaterial" format=3]
+
+[ext_resource type="Shader" path="res://scenes/props/materials/surface.gdshader" id="surface_shader"]
+[ext_resource type="Texture2D" path="res://assets/textures/floor_tiles_04/floor_tiles_04_diff.jpg" id="tex_floor_tiles_04_diff"]
+[ext_resource type="Texture2D" path="res://assets/textures/floor_tiles_04/floor_tiles_04_nor_gl.jpg" id="tex_floor_tiles_04_nor_gl"]
+[ext_resource type="Texture2D" path="res://assets/textures/floor_tiles_04/floor_tiles_04_rough.jpg" id="tex_floor_tiles_04_rough"]
+[ext_resource type="Texture2D" path="res://assets/textures/stone_brick_wall_001/stone_brick_wall_001_diff.jpg" id="tex_stone_brick_wall_001_diff"]
+[ext_resource type="Texture2D" path="res://assets/textures/stone_brick_wall_001/stone_brick_wall_001_nor_gl.jpg" id="tex_stone_brick_wall_001_nor_gl"]
+[ext_resource type="Texture2D" path="res://assets/textures/stone_brick_wall_001/stone_brick_wall_001_rough.jpg" id="tex_stone_brick_wall_001_rough"]
+
+[resource]
+shader = ExtResource("surface_shader")
+shader_parameter/floor_albedo = ExtResource("tex_floor_tiles_04_diff")
+shader_parameter/floor_normal = ExtResource("tex_floor_tiles_04_nor_gl")
+shader_parameter/floor_rough = ExtResource("tex_floor_tiles_04_rough")
+shader_parameter/floor_size = 4.0
+shader_parameter/floor_color = Color(0.7807, 0.6512, 0.4751, 1)
+shader_parameter/floor_mean = Color(0.7807, 0.6512, 0.4751, 1)
+shader_parameter/wall_albedo = ExtResource("tex_stone_brick_wall_001_diff")
+shader_parameter/wall_normal = ExtResource("tex_stone_brick_wall_001_nor_gl")
+shader_parameter/wall_rough = ExtResource("tex_stone_brick_wall_001_rough")
+shader_parameter/wall_size = 2.5
+shader_parameter/wall_color = Color(0.3037, 0.2587, 0.1897, 1)
+shader_parameter/wall_mean = Color(0.3037, 0.2587, 0.1897, 1)
+shader_parameter/ceil_albedo = ExtResource("tex_stone_brick_wall_001_diff")
+shader_parameter/ceil_normal = ExtResource("tex_stone_brick_wall_001_nor_gl")
+shader_parameter/ceil_rough = ExtResource("tex_stone_brick_wall_001_rough")
+shader_parameter/ceil_size = 2.5
+shader_parameter/ceil_color = Color(0.3037, 0.2587, 0.1897, 1)
+shader_parameter/ceil_mean = Color(0.3037, 0.2587, 0.1897, 1)
