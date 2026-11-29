@@ -2,7 +2,7 @@
 
 Date: 2026-11-29. Status: approved by the user on 2026-11-29 (with the lighting rule below).
 Chapter 1 done and approved on 2026-11-29 (plan `docs/superpowers/plans/2026-11-29-photoreal-surfaces-ch1.md`).
-Chapter 2 built (plan `docs/superpowers/plans/2026-11-29-photoreal-surfaces-ch2.md`), waiting for approval.
+Chapter 2 done and approved on 2026-11-29 (plan `docs/superpowers/plans/2026-11-29-photoreal-surfaces-ch2.md`).
 
 > **Changes during the build (Chapter 2):** Poly Haven has no ceiling-tile set, so the school
 > ceilings use `painted_plaster_wall`. The shader gained a round-wall mode: a flat projection

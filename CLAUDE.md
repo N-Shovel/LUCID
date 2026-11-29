@@ -35,7 +35,7 @@ give me exact click-by-click steps.
   `docs/superpowers/specs/2026-11-29-photoreal-surfaces-design.md`, one plan per chapter in
   `docs/superpowers/plans/`). Chapter 1 (areas 1-1 to 1-boss and the town houses) is done and
   approved (2026-11-29). Chapter 2 (areas 2-1 to 2-boss, the hallway slices, and the round-wall
-  fix for the 1-boss parapet) is built and waiting for approval; Chapters 3, 4 and the ending
+  fix for the 1-boss parapet) is done and approved (2026-11-29); Chapters 3, 4 and the ending
   follow, one at a time.
 - **Phase 5b adaptations to confirm:**
   - (Asked for on 2026-11-27) The Somnarch keeps the porcelain mask on through Phase 1 (the Bible
