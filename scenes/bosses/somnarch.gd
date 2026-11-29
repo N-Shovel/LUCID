@@ -10,7 +10,7 @@ extends Node3D
 ## ripple; a fake answers flat and grey). The Dream Lens can't tell them apart.
 ##
 ## PLACEHOLDER look: the cloaked figure model with a porcelain mask (masked), or
-## the Ren model scaled up inside a blanket robe (unmasked). See assets/NEEDED.md.
+## the Ren model scaled up (unmasked). See assets/NEEDED.md.
 ## Faces -Z. 2.4 m tall.
 ##
 ## Body language (masked in Phase 1, unmasked from Phase 2 on): the Ren model's bones are
@@ -32,6 +32,8 @@ signal echo_called
 @export var is_real := true
 
 const EYE_HEIGHT := 2.18
+## Unmasked: where Ren's own eyes are (the face point for sounds and cutscene looks).
+const UNMASKED_EYES := Vector3(0.0, 2.29, -0.2)
 const STUN_COLOR := Color(1.0, 0.85, 0.5)
 const EYE_COLOR := Color(0.75, 0.8, 1.0)
 
@@ -101,13 +103,10 @@ var _masked_eye_offset := Transform3D.IDENTITY
 var _mask_offset := Transform3D.IDENTITY
 ## The mask is in Ren's hand (unmask): it stops following the head.
 var _unmasking := false
-## The blankets over its shoulders, and where they sit relative to the upper spine.
-var _cape: Node3D
-var _spine_bone := -1
-var _cape_offset := Transform3D.IDENTITY
+## The two glowing eye spheres (only shown while the mask is on).
+var _eye_meshes: Array[MeshInstance3D] = []
 var _eye_material := StandardMaterial3D.new()
 var _mask_material := StandardMaterial3D.new()
-var _robe_material := StandardMaterial3D.new()
 
 @onready var masked_model: Node3D = $Masked
 @onready var unmasked_model: Node3D = $Unmasked
@@ -131,9 +130,7 @@ func _ready() -> void:
 			"LeftUpLeg", "LeftLeg", "RightUpLeg", "RightLeg"]))
 	poser.pose_to(SLUMP, 0.0)
 	_head_bone = _skeleton.find_bone("mixamorig_Head")
-	_eye_offset = _head_transform().affine_inverse() * eyes.transform
-	_spine_bone = _skeleton.find_bone("mixamorig_Spine2")
-	_cape_offset = _bone_transform(_skeleton, _spine_bone).affine_inverse() * _cape.transform
+	_eye_offset = _head_transform().affine_inverse() * Transform3D(Basis.IDENTITY, UNMASKED_EYES)
 	# The cloak shares the pose dictionary, so every pose_to moves both looks.
 	_masked_skeleton = masked_model.find_children("*", "Skeleton3D", true, false)[0]
 	_masked_poser.name = "MaskedPoser"
@@ -177,9 +174,6 @@ func _process(delta: float) -> void:
 		unmasked_model.position.y -= absf(swing) * 0.06 * _walk_amount
 		masked_model.position.y -= absf(swing) * 0.06 * _walk_amount
 	_masked_poser.cycle = poser.cycle.duplicate()
-	if _spine_bone >= 0:
-		# _cape sits under unmasked_model, which bobs and turns: undo that.
-		_cape.transform = unmasked_model.transform.affine_inverse() * _bone_transform(_skeleton, _spine_bone) * _cape_offset
 	# The glowing eyes (and the mask, while it's on) stay on the face as the head turns.
 	if not masked and _head_bone >= 0:
 		eyes.transform = _head_transform() * _eye_offset
@@ -225,26 +219,7 @@ func _build() -> void:
 		eye.position = Vector3(x, 0.0, 0.0)
 		eye.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 		eyes.add_child(eye)
-	# Blankets around the unmasked Ren model: two quilts over the shoulders,
-	# hanging down the back like a cape (not a robe: Ren's own legs show). They
-	# follow the upper spine (see _process), so they lean and curl with the body.
-	_robe_material.albedo_color = Color(0.32, 0.3, 0.46)
-	_robe_material.roughness = 0.9
-	_cape = Node3D.new()
-	_cape.name = "Blankets"
-	unmasked_model.add_child(_cape)
-	var lighter := _robe_material.duplicate()
-	lighter.albedo_color = Color(0.45, 0.4, 0.58)
-	for piece in [[Vector3(0.6, 1.15, 0.06), Vector3(0, 1.4, 0.2), _robe_material],
-			[Vector3(0.5, 0.85, 0.05), Vector3(0, 1.55, 0.25), lighter],
-			[Vector3(0.62, 0.09, 0.4), Vector3(0, 1.98, 0.03), _robe_material]]:
-		var quilt := MeshInstance3D.new()
-		var box := BoxMesh.new()
-		box.size = piece[0]
-		quilt.mesh = box
-		quilt.position = piece[1]
-		quilt.material_override = piece[2]
-		_cape.add_child(quilt)
+		_eye_meshes.append(eye)
 
 
 ## Masked (the porcelain face) or unmasked (Ren's own tired face), instantly.
@@ -256,6 +231,13 @@ func set_unmasked(on: bool) -> void:
 	_mask_material.albedo_color.a = 1.0
 	_unmasking = false
 	mask.position = Vector3(0.0, EYE_HEIGHT, -0.2)
+	_show_eye_glow(not on)
+
+
+## The glowing eyes belong to the mask: Ren's own face has real eyes.
+func _show_eye_glow(on: bool) -> void:
+	for eye in _eye_meshes:
+		eye.visible = on
 
 
 ## The start of Phase 2: it lifts the mask away. Ren sees their own face.
@@ -274,7 +256,8 @@ func unmask(seconds: float = 2.0) -> void:
 	tween.tween_callback(func():
 		masked_model.visible = false
 		unmasked_model.visible = _body_shown()
-		masked = false)
+		masked = false
+		_show_eye_glow(false))
 	tween.tween_property(mask, "position", Vector3(0.55, 0.15, -0.3), seconds * 0.5).set_ease(Tween.EASE_IN)
 	tween.parallel().tween_property(_mask_material, "albedo_color:a", 0.0, seconds * 0.5)
 	await tween.finished

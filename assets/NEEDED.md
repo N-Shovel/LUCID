@@ -149,8 +149,8 @@ Status key: **[placeholder]** = something in the game stands in for it now.
 - [upcoming] Ambience: a void room tone (a low, wide hum with faint chimes).
 
 ## Phase 5b (the Somnarch, `4-boss`, and the endings, `4-end`)
-- [placeholder] The Somnarch: a tall figure robed in layered blankets with a smooth white porcelain mask that comes off to show Ren's own exhausted face (dark circles). One model with a removable mask would be ideal. (Now: `scenes/bosses/somnarch.tscn`: the cloaked figure with a squashed-sphere mask; unmasked = the Ren model scaled to 2.4 m inside blanket cylinders.)
-- [placeholder] The throne: stacked pillows, blankets and stars on a round floating platform (Now: CSG in `area_4_boss.tscn`.)
+- [placeholder] The Somnarch: a tall figure robed in layered blankets with a smooth white porcelain mask that comes off to show Ren's own exhausted face (dark circles). One model with a removable mask would be ideal. (Now: `scenes/bosses/somnarch.tscn`: the cloaked figure with a squashed-sphere mask; unmasked = the Ren model scaled to 2.4 m (no robe).)
+- [done] The throne: stacked pillows, blankets and stars (`assets/throne/pillow_throne.glb`, Tripo, in `scenes/props/pillow_throne.tscn`; hidden CSG boxes in `area_4_boss.tscn` are its collision).
 - [placeholder] Moon lanterns: big pale moon-shaped lanterns (Now: the Lamplighter's `boss_lantern.tscn`.)
 - [placeholder] Dusk orbs: dark swirling balls with a violet glow (Now: `scenes/bosses/dusk_orb.tscn`, two spheres.)
 - [placeholder] A lecture hall: tiered desks and chalkboards (Now: see-through boxes and boards with chalk text.)

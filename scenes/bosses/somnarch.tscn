@@ -6,9 +6,9 @@
 
 ; The Somnarch (Ch. 4 final boss). PLACEHOLDER look (see assets/NEEDED.md):
 ;   Masked    the cloaked figure model (2.4 m) with a white porcelain mask (built in code).
-;   Unmasked  the Ren model scaled to 2.4 m (1.37x) inside a blanket robe (built in code):
-;             Ren's own tired face. Shown after the mask comes off.
-; Faces -Z. The glowing eyes sit at EYE_HEIGHT (2.18 m) in front of the face.
+;   Unmasked  the Ren model scaled to 2.4 m (1.37x): Ren's own tired face. Shown after the
+;             mask comes off.
+; Faces -Z. The glowing eyes sit at EYE_HEIGHT (2.18 m) in front of the mask (masked only).
 [node name="Somnarch" type="Node3D"]
 script = ExtResource("1_somnarch")
 

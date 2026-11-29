@@ -9,6 +9,7 @@
 [ext_resource type="PackedScene" path="res://scenes/props/water_volume.tscn" id="7_water"]
 [ext_resource type="PackedScene" path="res://scenes/props/answer_panel.tscn" id="8_panel"]
 [ext_resource type="PackedScene" path="res://scenes/props/checkpoint.tscn" id="9_checkpoint"]
+[ext_resource type="PackedScene" path="res://scenes/props/pillow_throne.tscn" id="10_throne"]
 [ext_resource type="Shader" path="res://scenes/props/materials/surface.gdshader" id="surface_shader"]
 [ext_resource type="Texture2D" path="res://assets/textures/floor_tiles_02/floor_tiles_02_diff.jpg" id="tex_floor_tiles_02_diff"]
 [ext_resource type="Texture2D" path="res://assets/textures/floor_tiles_02/floor_tiles_02_nor_gl.jpg" id="tex_floor_tiles_02_nor_gl"]
@@ -106,7 +107,8 @@ size = Vector3(70, 1, 70)
 
 ; Area 4-boss: the Throne Room (Chapter 4). See area_4_boss.gd for the story flow.
 ; Layout (meters, -Z is north): a round platform (radius 16, top at y 0) floating in space.
-;   Throne     stacked pillows and blankets in the middle (top at y 1.4), a backrest to the north.
+;   Throne     the pillow throne model (pillow_throne.tscn) in the middle: seat at y 1.4, the
+;              backrest to the north. ThroneCollision (hidden boxes) is its solid shape.
 ;              The Somnarch stands on it, facing south. Phase 3: it floats above it at y 9.5.
 ;   Ren        enters at the south edge (0, 12), facing the throne.
 ;   Moons      four moon lanterns on the diagonals (Phase 1, hidden until then).
@@ -140,29 +142,32 @@ height = 1.5
 sides = 64
 material = SubResource("Mat_platform")
 
-[node name="PillowsLow" type="CSGCylinder3D" parent="NavigationRegion3D/Level"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.35, 0)
-radius = 2.4
+; The throne's solid shape (hidden: the pillow throne model below is what you see).
+; It still blocks Ren and the Drowsers, and NavBaker reads it.
+[node name="ThroneCollision" type="CSGCombiner3D" parent="NavigationRegion3D"]
+visible = false
+use_collision = true
+
+[node name="PillowsLow" type="CSGCylinder3D" parent="NavigationRegion3D/ThroneCollision"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.35, -0.35)
+radius = 1.6
 height = 0.7
 sides = 24
 material = SubResource("Mat_pillow")
 
-[node name="PillowsHigh" type="CSGCylinder3D" parent="NavigationRegion3D/Level"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.05, 0)
-radius = 2.0
+[node name="PillowsHigh" type="CSGCylinder3D" parent="NavigationRegion3D/ThroneCollision"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.05, -0.35)
+radius = 1.25
 height = 0.7
 sides = 24
 material = SubResource("Mat_blanket")
 
-[node name="Backrest" type="CSGBox3D" parent="NavigationRegion3D/Level"]
-transform = Transform3D(1, 0, 0, 0, 0.966, 0.259, 0, -0.259, 0.966, 0, 2.6, -1.7)
-size = Vector3(3.8, 2.8, 0.8)
+[node name="Backrest" type="CSGBox3D" parent="NavigationRegion3D/ThroneCollision"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.6, -1.3)
+size = Vector3(2.8, 2.4, 1.2)
 material = SubResource("Mat_pillow")
 
-[node name="BlanketDrape" type="CSGBox3D" parent="NavigationRegion3D/Level"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.5, -1.3)
-size = Vector3(4.2, 0.3, 1.2)
-material = SubResource("Mat_blanket")
+[node name="Throne" parent="." instance=ExtResource("10_throne")]
 
 [node name="Rim" type="MeshInstance3D" parent="."]
 transform = Transform3D(1, 0, 0, 0, 0.3, 0, 0, 0, 1, 0, 0.02, 0)
@@ -172,13 +177,13 @@ mesh = SubResource("Mesh_rim")
 [node name="ThroneStars" type="Node3D" parent="."]
 
 [node name="Star1" type="OmniLight3D" parent="ThroneStars"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.6, 4.3, -1.8)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.1, 3.4, -1.0)
 light_color = Color(1, 0.95, 0.75, 1)
 light_energy = 0.8
 omni_range = 3.0
 
 [node name="Star2" type="OmniLight3D" parent="ThroneStars"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.6, 4.3, -1.8)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.1, 3.4, -1.0)
 light_color = Color(1, 0.95, 0.75, 1)
 light_energy = 0.8
 omni_range = 3.0
