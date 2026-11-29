@@ -60,3 +60,6 @@ screen is generated from this table.
 | textures/brown_planks_05/* | Painted horizontal wooden planks (colour, normal and roughness maps, 1k): the Ch. 3 house siding and porch walls | Rob Tuytel | https://polyhaven.com/a/brown_planks_05 | CC0 |
 | textures/castle_brick_02_red/* | Old red bricks (colour, normal and roughness maps, 1k): the Ch. 3 fireplace and chimney | Rob Tuytel | https://polyhaven.com/a/castle_brick_02_red | CC0 |
 | textures/decrepit_wallpaper/* | Worn, peeling wallpaper (colour, normal and roughness maps, 1k): the Ch. 3 living room and hallway | Rob Tuytel | https://polyhaven.com/a/decrepit_wallpaper | CC0 |
+| textures/floor_tiles_02/* | Pale marble floor tiles (colour, normal and roughness maps, 2k): the Hall of Masks floor and the throne platform | Rob Tuytel | https://polyhaven.com/a/floor_tiles_02 | CC0 |
+| textures/stone_tile_wall/* | Rough-hewn stone blocks (colour, normal and roughness maps, 1k): the Hall of Masks walls and columns | Charlotte Baglioni | https://polyhaven.com/a/stone_tile_wall | CC0 |
+| textures/asphalt_04/* | Weathered asphalt (colour, normal and roughness maps, 1k): the ending's city street | Jenelle van Heerden, Sergej Majboroda | https://polyhaven.com/a/asphalt_04 | CC0 |

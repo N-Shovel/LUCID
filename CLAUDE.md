@@ -31,12 +31,13 @@ give me exact click-by-click steps.
   choice; Anchor 4 (the heartbeat); and `4-end` with the Normal and True Endings and the
   post-credits paper fox).
 - **Next (after approval):** Phase 6 (wrap-up).
-- **In progress: photo-real surfaces** (asked for on 2026-11-29; design
+- **Done: photo-real surfaces** (asked for on 2026-11-29; design
   `docs/superpowers/specs/2026-11-29-photoreal-surfaces-design.md`, one plan per chapter in
   `docs/superpowers/plans/`). Chapter 1 (areas 1-1 to 1-boss and the town houses) is done and
   approved (2026-11-29). Chapter 2 (areas 2-1 to 2-boss, the hallway slices, and the round-wall
   fix for the 1-boss parapet) is done and approved (2026-11-29). Chapter 3 (areas 3-1 to
-  3-boss) is done and approved (2026-11-29); Chapter 4 and the ending follow, one at a time.
+  3-boss) is done and approved (2026-11-29). Chapter 4 and the ending (areas 4-1 to 4-end) are
+  done and approved (2026-11-29): every area now has photo-real surfaces.
 - **Phase 5b adaptations to confirm:**
   - (Asked for on 2026-11-27) The Somnarch keeps the porcelain mask on through Phase 1 (the Bible
     unmasks it in the pre-fight talk). It takes the mask off when Phase 2 begins, with NEW lines
@@ -341,7 +342,8 @@ res://
   when the loop moves Ren back.
 - **Shared materials:** `scenes/props/materials/surfaces/*.tres` (cobble_ground, stone_wall,
   stone_brick, wood_floor, plaster, roof_tiles, stone_tiles, timber, school, school_checker,
-  lake_bed, house_siding, wallpaper_room, plaster_room, brick). A level uses one directly or a
+  lake_bed, house_siding, wallpaper_room, plaster_room, brick, marble_hall, hall_stone, city). A
+  level uses one directly or a
   local copy with its own `_color`s; code duplicates them (`town_house.gd` and
   `hallway_module.gd` `_surface()`).
 - **Nothing textured may move:** the textures are laid in world space, so they would slide across
@@ -358,6 +360,11 @@ res://
   any shot more than 15% darker. Fix areas that are meant to be lit with decoration lights
   (torches, lanterns, sconces: an emissive mesh plus an `OmniLight3D`, shadows off), never with
   a `LightZone` or `dawnbreak_target`, and never where darkness is the gameplay.
+- **Screenshots of a scene with no player** (the ending): a `SHOTS` entry whose 6th value is
+  `true` is a still shot (`_still_shot` in `tests/screenshots_shots.gd`). Its first value is
+  the scene's path; the scene's root script is taken off (it would play the ending and leave
+  for the menu), its CanvasLayers are hidden, and a camera of its own takes the picture. Still
+  shots run last.
 - **Test:** `tests/surfaces_test.gd` (headless): textures credited and imported right, every
   surface material complete with correct means, textured areas (`TEXTURED_AREAS`) have no old
   placeholder shaders or untextured boxes, each uses surface materials, round pieces use

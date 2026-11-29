@@ -53,6 +53,17 @@ const SHOTS := [
 	["3-3", "3-3_landing", Vector3(0, 6, -10), Vector3(0, 7.5, -14)],
 	["3-boss", "3-boss_attic_from_hatch", Vector3(0, 0.5, 7), Vector3(0, 4, -8)],
 	["3-boss", "3-boss_attic_roof", Vector3(-6, 1, 6), Vector3(-9.5, 5, -3)],
+	["4-1", "4-1_top_floor", Vector3(0, 0, -5), Vector3(0, -1, 3)],
+	["4-1", "4-1_dusk_street", Vector3(100, 0, 2), Vector3(100, 1.5, -30)],
+	["4-1", "4-1_water_chamber", Vector3(300, 0, 3), Vector3(300, -2, -12)],
+	["4-2", "4-2_hall_from_start", Vector3(0, 0, 2), Vector3(0, 3, -40)],
+	["4-2", "4-2_wall_close", Vector3(-2, 0, -10), Vector3(-5, 2, -14)],
+	["4-boss", "4-boss_platform", Vector3(0, 0, 12), Vector3(0, 1, 0)],
+	# STILL shots (6th entry true): a scene with no player, shown through a camera of our own
+	# (see _still_shot). The first entry is the scene's path. They run last.
+	["res://scenes/chapters/ch4/ending.tscn", "4-end_bedroom", Vector3(2, 1.6, 2.5), Vector3(-1.5, 1, -2.5), false, true],
+	["res://scenes/chapters/ch4/ending.tscn", "4-end_city", Vector3(0, 6, 16), Vector3(0, 4, 45), false, true],
+	["res://scenes/chapters/ch4/ending.tscn", "4-end_interview", Vector3(80, 1.7, 12), Vector3(80, 5, -5), false, true],
 ]
 
 
@@ -62,6 +73,8 @@ func _ready() -> void:
 	GameState.debug_skip_cutscenes = true
 	get_window().size = Vector2i(1280, 720)
 	for shot in SHOTS:
+		if _is_still(shot):
+			continue
 		if GameState.current_area != shot[0]:
 			GameState.go_to_area(shot[0])
 			if LoadingScreen.is_busy():
@@ -86,7 +99,38 @@ func _ready() -> void:
 	await _frames(10)
 	get_viewport().get_texture().get_image().save_png(folder.path_join("journal_log.png"))
 	print("saved journal_log")
+	# Still shots last: they swap the area (and its player) out.
+	for shot in SHOTS:
+		if _is_still(shot):
+			await _still_shot(shot, folder)
 	get_tree().quit()
+
+
+func _is_still(shot: Array) -> bool:
+	return shot.size() > 5 and shot[5]
+
+
+## A scene without a player (the ending), shown as it is through a camera of our own. Its root
+## script is taken off first: it would play the ending and then leave for the main menu.
+func _still_shot(shot: Array, folder: String) -> void:
+	DialogueManager.stop()
+	var scene: Node = load(shot[0]).instantiate()
+	scene.set_script(null)
+	# Its screen overlays (the ending's fade, white light and "THE END" card) would cover the
+	# view: the script that animates them is off.
+	for layer: CanvasLayer in scene.find_children("*", "CanvasLayer", true, false):
+		layer.visible = false
+	get_tree().change_scene_to_node(scene)
+	# The area that was loaded is gone, so a later area shot must load its area again.
+	GameState.current_area = ""
+	await _frames(5)
+	var camera := Camera3D.new()
+	scene.add_child(camera)
+	camera.look_at_from_position(shot[2], shot[3])
+	camera.make_current()
+	await _frames(30)
+	get_viewport().get_texture().get_image().save_png(folder.path_join(shot[1] + ".png"))
+	print("saved ", shot[1])
 
 
 func _frames(count: int) -> void:

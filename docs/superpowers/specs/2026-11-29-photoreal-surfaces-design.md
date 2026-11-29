@@ -4,6 +4,13 @@ Date: 2026-11-29. Status: approved by the user on 2026-11-29 (with the lighting 
 Chapter 1 done and approved on 2026-11-29 (plan `docs/superpowers/plans/2026-11-29-photoreal-surfaces-ch1.md`).
 Chapter 2 done and approved on 2026-11-29 (plan `docs/superpowers/plans/2026-11-29-photoreal-surfaces-ch2.md`).
 Chapter 3 done and approved on 2026-11-29 (plan `docs/superpowers/plans/2026-11-29-photoreal-surfaces-ch3.md`).
+Chapter 4 and the ending done and approved on 2026-11-29 (plan `docs/superpowers/plans/2026-11-29-photoreal-surfaces-ch4.md`). All parts are done.
+
+> **Changes during the build (Chapter 4 and the ending):** the Hall of Masks floor and the throne
+> platform use `floor_tiles_02` (pale marble tiles, 2k), the hall's walls and columns
+> `stone_tile_wall`, the city street `asphalt_04`, and the city's building fronts reuse the
+> school's `concrete_wall_004`. The remix floors kept their old dark colours. The ending is
+> screenshotted in a still mode (no player, its script off).
 
 > **Changes during the build (Chapter 3):** the wallpapered rooms use `decrepit_wallpaper` (a real
 > wallpaper texture; the painted rooms keep `painted_plaster_wall`), and the attic reuses

@@ -10,7 +10,7 @@ const SURFACES_DIR := "res://scenes/props/materials/surfaces"
 const TEXTURES_DIR := "res://assets/textures"
 const SLOTS := ["floor", "wall", "ceil"]
 ## Areas whose walls, floors and ground are photo-real already (grows chapter by chapter).
-const TEXTURED_AREAS := ["1-1", "1-2", "1-3", "1-boss", "2-1", "2-2", "2-3", "2-boss", "3-1", "3-2", "3-3", "3-boss"]
+const TEXTURED_AREAS := ["1-1", "1-2", "1-3", "1-boss", "2-1", "2-2", "2-3", "2-boss", "3-1", "3-2", "3-3", "3-boss", "4-1", "4-2", "4-boss", "4-end"]
 ## The old placeholder looks that a textured area must no longer use on its level boxes.
 const OLD_SHADERS := ["town_masonry.gdshader", "placeholder_grid.gdshader", "checker.gdshader"]
 
@@ -77,7 +77,7 @@ func check_normal_maps() -> void:
 ## Every shared surface material uses the surface shader and is complete.
 func check_surface_materials() -> void:
 	var materials := _files(SURFACES_DIR).filter(func(p: String): return p.ends_with(".tres"))
-	_expect(materials.size() >= 15, "at least 15 surface materials (found %d)" % materials.size())
+	_expect(materials.size() >= 18, "at least 18 surface materials (found %d)" % materials.size())
 	for path: String in materials:
 		var material := load(path) as ShaderMaterial
 		_expect(material != null, path + " is a ShaderMaterial")

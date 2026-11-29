@@ -13,6 +13,25 @@
 [ext_resource type="PackedScene" path="res://scenes/props/memory_bubble.tscn" id="11_bubble"]
 [ext_resource type="PackedScene" path="res://scenes/props/memory_fragment.tscn" id="12_fragment"]
 [ext_resource type="PackedScene" path="res://scenes/props/area_exit.tscn" id="13_exit"]
+[ext_resource type="Shader" path="res://scenes/props/materials/surface.gdshader" id="surface_shader"]
+[ext_resource type="Texture2D" path="res://assets/textures/stone_brick_wall_001/stone_brick_wall_001_diff.jpg" id="tex_stone_brick_wall_001_diff"]
+[ext_resource type="Texture2D" path="res://assets/textures/stone_brick_wall_001/stone_brick_wall_001_nor_gl.jpg" id="tex_stone_brick_wall_001_nor_gl"]
+[ext_resource type="Texture2D" path="res://assets/textures/stone_brick_wall_001/stone_brick_wall_001_rough.jpg" id="tex_stone_brick_wall_001_rough"]
+[ext_resource type="Texture2D" path="res://assets/textures/cobblestone_floor_08/cobblestone_floor_08_diff.jpg" id="tex_cobblestone_floor_08_diff"]
+[ext_resource type="Texture2D" path="res://assets/textures/cobblestone_floor_08/cobblestone_floor_08_nor_gl.jpg" id="tex_cobblestone_floor_08_nor_gl"]
+[ext_resource type="Texture2D" path="res://assets/textures/cobblestone_floor_08/cobblestone_floor_08_rough.jpg" id="tex_cobblestone_floor_08_rough"]
+[ext_resource type="Texture2D" path="res://assets/textures/stone_wall_05/stone_wall_05_diff.jpg" id="tex_stone_wall_05_diff"]
+[ext_resource type="Texture2D" path="res://assets/textures/stone_wall_05/stone_wall_05_nor_gl.jpg" id="tex_stone_wall_05_nor_gl"]
+[ext_resource type="Texture2D" path="res://assets/textures/stone_wall_05/stone_wall_05_rough.jpg" id="tex_stone_wall_05_rough"]
+[ext_resource type="Texture2D" path="res://assets/textures/wood_planks/wood_planks_diff.jpg" id="tex_wood_planks_diff"]
+[ext_resource type="Texture2D" path="res://assets/textures/wood_planks/wood_planks_nor_gl.jpg" id="tex_wood_planks_nor_gl"]
+[ext_resource type="Texture2D" path="res://assets/textures/wood_planks/wood_planks_rough.jpg" id="tex_wood_planks_rough"]
+[ext_resource type="Texture2D" path="res://assets/textures/decrepit_wallpaper/decrepit_wallpaper_diff.jpg" id="tex_decrepit_wallpaper_diff"]
+[ext_resource type="Texture2D" path="res://assets/textures/decrepit_wallpaper/decrepit_wallpaper_nor_gl.jpg" id="tex_decrepit_wallpaper_nor_gl"]
+[ext_resource type="Texture2D" path="res://assets/textures/decrepit_wallpaper/decrepit_wallpaper_rough.jpg" id="tex_decrepit_wallpaper_rough"]
+[ext_resource type="Texture2D" path="res://assets/textures/painted_plaster_wall/painted_plaster_wall_diff.jpg" id="tex_painted_plaster_wall_diff"]
+[ext_resource type="Texture2D" path="res://assets/textures/painted_plaster_wall/painted_plaster_wall_nor_gl.jpg" id="tex_painted_plaster_wall_nor_gl"]
+[ext_resource type="Texture2D" path="res://assets/textures/painted_plaster_wall/painted_plaster_wall_rough.jpg" id="tex_painted_plaster_wall_rough"]
 
 [sub_resource type="Environment" id="Env_void"]
 background_mode = 1
@@ -38,21 +57,114 @@ agent_height = 1.5
 agent_radius = 0.5
 agent_max_climb = 0.25
 
-[sub_resource type="StandardMaterial3D" id="Mat_stone"]
-albedo_color = Color(0.3, 0.29, 0.36, 1)
-roughness = 0.95
+[sub_resource type="ShaderMaterial" id="Mat_stone"]
+shader = ExtResource("surface_shader")
+shader_parameter/floor_albedo = ExtResource("tex_stone_brick_wall_001_diff")
+shader_parameter/floor_normal = ExtResource("tex_stone_brick_wall_001_nor_gl")
+shader_parameter/floor_rough = ExtResource("tex_stone_brick_wall_001_rough")
+shader_parameter/floor_size = 2.5
+shader_parameter/floor_color = Color(0.3, 0.29, 0.36, 1)
+shader_parameter/floor_mean = Color(0.3037, 0.2587, 0.1897, 1)
+shader_parameter/wall_albedo = ExtResource("tex_stone_brick_wall_001_diff")
+shader_parameter/wall_normal = ExtResource("tex_stone_brick_wall_001_nor_gl")
+shader_parameter/wall_rough = ExtResource("tex_stone_brick_wall_001_rough")
+shader_parameter/wall_size = 2.5
+shader_parameter/wall_color = Color(0.3, 0.29, 0.36, 1)
+shader_parameter/wall_mean = Color(0.3037, 0.2587, 0.1897, 1)
+shader_parameter/ceil_albedo = ExtResource("tex_stone_brick_wall_001_diff")
+shader_parameter/ceil_normal = ExtResource("tex_stone_brick_wall_001_nor_gl")
+shader_parameter/ceil_rough = ExtResource("tex_stone_brick_wall_001_rough")
+shader_parameter/ceil_size = 2.5
+shader_parameter/ceil_color = Color(0.3, 0.29, 0.36, 1)
+shader_parameter/ceil_mean = Color(0.3037, 0.2587, 0.1897, 1)
 
-[sub_resource type="StandardMaterial3D" id="Mat_dark_stone"]
-albedo_color = Color(0.16, 0.15, 0.2, 1)
-roughness = 0.95
+[sub_resource type="ShaderMaterial" id="Mat_stone_round"]
+shader = ExtResource("surface_shader")
+shader_parameter/floor_albedo = ExtResource("tex_stone_brick_wall_001_diff")
+shader_parameter/floor_normal = ExtResource("tex_stone_brick_wall_001_nor_gl")
+shader_parameter/floor_rough = ExtResource("tex_stone_brick_wall_001_rough")
+shader_parameter/floor_size = 2.5
+shader_parameter/floor_color = Color(0.3, 0.29, 0.36, 1)
+shader_parameter/floor_mean = Color(0.3037, 0.2587, 0.1897, 1)
+shader_parameter/wall_albedo = ExtResource("tex_stone_brick_wall_001_diff")
+shader_parameter/wall_normal = ExtResource("tex_stone_brick_wall_001_nor_gl")
+shader_parameter/wall_rough = ExtResource("tex_stone_brick_wall_001_rough")
+shader_parameter/wall_size = 2.5
+shader_parameter/wall_color = Color(0.3, 0.29, 0.36, 1)
+shader_parameter/wall_mean = Color(0.3037, 0.2587, 0.1897, 1)
+shader_parameter/ceil_albedo = ExtResource("tex_stone_brick_wall_001_diff")
+shader_parameter/ceil_normal = ExtResource("tex_stone_brick_wall_001_nor_gl")
+shader_parameter/ceil_rough = ExtResource("tex_stone_brick_wall_001_rough")
+shader_parameter/ceil_size = 2.5
+shader_parameter/ceil_color = Color(0.3, 0.29, 0.36, 1)
+shader_parameter/ceil_mean = Color(0.3037, 0.2587, 0.1897, 1)
+shader_parameter/wall_round = true
+shader_parameter/round_center = Vector2(0, 0)
 
-[sub_resource type="StandardMaterial3D" id="Mat_cobble"]
-albedo_color = Color(0.2, 0.19, 0.24, 1)
-roughness = 0.95
+[sub_resource type="ShaderMaterial" id="Mat_dark_stone"]
+shader = ExtResource("surface_shader")
+shader_parameter/floor_albedo = ExtResource("tex_stone_brick_wall_001_diff")
+shader_parameter/floor_normal = ExtResource("tex_stone_brick_wall_001_nor_gl")
+shader_parameter/floor_rough = ExtResource("tex_stone_brick_wall_001_rough")
+shader_parameter/floor_size = 2.5
+shader_parameter/floor_color = Color(0.16, 0.15, 0.2, 1)
+shader_parameter/floor_mean = Color(0.3037, 0.2587, 0.1897, 1)
+shader_parameter/wall_albedo = ExtResource("tex_stone_brick_wall_001_diff")
+shader_parameter/wall_normal = ExtResource("tex_stone_brick_wall_001_nor_gl")
+shader_parameter/wall_rough = ExtResource("tex_stone_brick_wall_001_rough")
+shader_parameter/wall_size = 2.5
+shader_parameter/wall_color = Color(0.16, 0.15, 0.2, 1)
+shader_parameter/wall_mean = Color(0.3037, 0.2587, 0.1897, 1)
+shader_parameter/ceil_albedo = ExtResource("tex_stone_brick_wall_001_diff")
+shader_parameter/ceil_normal = ExtResource("tex_stone_brick_wall_001_nor_gl")
+shader_parameter/ceil_rough = ExtResource("tex_stone_brick_wall_001_rough")
+shader_parameter/ceil_size = 2.5
+shader_parameter/ceil_color = Color(0.16, 0.15, 0.2, 1)
+shader_parameter/ceil_mean = Color(0.3037, 0.2587, 0.1897, 1)
+shader_parameter/wall_round = true
+shader_parameter/round_center = Vector2(0, 0)
 
-[sub_resource type="StandardMaterial3D" id="Mat_house"]
-albedo_color = Color(0.17, 0.14, 0.2, 1)
-roughness = 0.9
+[sub_resource type="ShaderMaterial" id="Mat_cobble"]
+shader = ExtResource("surface_shader")
+shader_parameter/floor_albedo = ExtResource("tex_cobblestone_floor_08_diff")
+shader_parameter/floor_normal = ExtResource("tex_cobblestone_floor_08_nor_gl")
+shader_parameter/floor_rough = ExtResource("tex_cobblestone_floor_08_rough")
+shader_parameter/floor_size = 2.0
+shader_parameter/floor_color = Color(0.2, 0.19, 0.24, 1)
+shader_parameter/floor_mean = Color(0.5805, 0.556, 0.5124, 1)
+shader_parameter/wall_albedo = ExtResource("tex_stone_wall_05_diff")
+shader_parameter/wall_normal = ExtResource("tex_stone_wall_05_nor_gl")
+shader_parameter/wall_rough = ExtResource("tex_stone_wall_05_rough")
+shader_parameter/wall_size = 2.055
+shader_parameter/wall_color = Color(0.2, 0.19, 0.24, 1)
+shader_parameter/wall_mean = Color(0.3093, 0.2775, 0.2328, 1)
+shader_parameter/ceil_albedo = ExtResource("tex_stone_wall_05_diff")
+shader_parameter/ceil_normal = ExtResource("tex_stone_wall_05_nor_gl")
+shader_parameter/ceil_rough = ExtResource("tex_stone_wall_05_rough")
+shader_parameter/ceil_size = 2.055
+shader_parameter/ceil_color = Color(0.2, 0.19, 0.24, 1)
+shader_parameter/ceil_mean = Color(0.3093, 0.2775, 0.2328, 1)
+
+[sub_resource type="ShaderMaterial" id="Mat_house"]
+shader = ExtResource("surface_shader")
+shader_parameter/floor_albedo = ExtResource("tex_stone_wall_05_diff")
+shader_parameter/floor_normal = ExtResource("tex_stone_wall_05_nor_gl")
+shader_parameter/floor_rough = ExtResource("tex_stone_wall_05_rough")
+shader_parameter/floor_size = 2.055
+shader_parameter/floor_color = Color(0.17, 0.14, 0.2, 1)
+shader_parameter/floor_mean = Color(0.3093, 0.2775, 0.2328, 1)
+shader_parameter/wall_albedo = ExtResource("tex_stone_wall_05_diff")
+shader_parameter/wall_normal = ExtResource("tex_stone_wall_05_nor_gl")
+shader_parameter/wall_rough = ExtResource("tex_stone_wall_05_rough")
+shader_parameter/wall_size = 2.055
+shader_parameter/wall_color = Color(0.17, 0.14, 0.2, 1)
+shader_parameter/wall_mean = Color(0.3093, 0.2775, 0.2328, 1)
+shader_parameter/ceil_albedo = ExtResource("tex_stone_wall_05_diff")
+shader_parameter/ceil_normal = ExtResource("tex_stone_wall_05_nor_gl")
+shader_parameter/ceil_rough = ExtResource("tex_stone_wall_05_rough")
+shader_parameter/ceil_size = 2.055
+shader_parameter/ceil_color = Color(0.17, 0.14, 0.2, 1)
+shader_parameter/ceil_mean = Color(0.3093, 0.2775, 0.2328, 1)
 
 [sub_resource type="StandardMaterial3D" id="Mat_crack"]
 albedo_color = Color(1, 0.85, 0.6, 1)
@@ -66,9 +178,26 @@ albedo_color = Color(0, 0, 0, 1)
 roughness = 1
 shading_mode = 0
 
-[sub_resource type="StandardMaterial3D" id="Mat_water_wall"]
-albedo_color = Color(0.28, 0.32, 0.4, 1)
-roughness = 0.9
+[sub_resource type="ShaderMaterial" id="Mat_water_wall"]
+shader = ExtResource("surface_shader")
+shader_parameter/floor_albedo = ExtResource("tex_wood_planks_diff")
+shader_parameter/floor_normal = ExtResource("tex_wood_planks_nor_gl")
+shader_parameter/floor_rough = ExtResource("tex_wood_planks_rough")
+shader_parameter/floor_size = 1.5
+shader_parameter/floor_color = Color(0.28, 0.32, 0.4, 1)
+shader_parameter/floor_mean = Color(0.4743, 0.3477, 0.2244, 1)
+shader_parameter/wall_albedo = ExtResource("tex_decrepit_wallpaper_diff")
+shader_parameter/wall_normal = ExtResource("tex_decrepit_wallpaper_nor_gl")
+shader_parameter/wall_rough = ExtResource("tex_decrepit_wallpaper_rough")
+shader_parameter/wall_size = 2.5
+shader_parameter/wall_color = Color(0.28, 0.32, 0.4, 1)
+shader_parameter/wall_mean = Color(0.4665, 0.4192, 0.3683, 1)
+shader_parameter/ceil_albedo = ExtResource("tex_painted_plaster_wall_diff")
+shader_parameter/ceil_normal = ExtResource("tex_painted_plaster_wall_nor_gl")
+shader_parameter/ceil_rough = ExtResource("tex_painted_plaster_wall_rough")
+shader_parameter/ceil_size = 2.0
+shader_parameter/ceil_color = Color(0.28, 0.32, 0.4, 1)
+shader_parameter/ceil_mean = Color(0.6702, 0.6386, 0.6266, 1)
 
 [sub_resource type="StandardMaterial3D" id="Mat_throne"]
 albedo_color = Color(1, 0.95, 0.85, 1)
@@ -121,14 +250,14 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.5, 0)
 radius = 7.0
 height = 1.0
 sides = 24
-material = SubResource("Mat_stone")
+material = SubResource("Mat_stone_round")
 
 [node name="Hole" type="CSGCylinder3D" parent="Top/Floor"]
 radius = 1.8
 height = 1.2
 sides = 12
 operation = 2
-material = SubResource("Mat_stone")
+material = SubResource("Mat_stone_round")
 
 [node name="Tower" type="CSGCylinder3D" parent="Top"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -9, 0)
