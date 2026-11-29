@@ -10,7 +10,7 @@ const SURFACES_DIR := "res://scenes/props/materials/surfaces"
 const TEXTURES_DIR := "res://assets/textures"
 const SLOTS := ["floor", "wall", "ceil"]
 ## Areas whose walls, floors and ground are photo-real already (grows chapter by chapter).
-const TEXTURED_AREAS := ["1-1", "1-2", "1-3", "1-boss", "2-1", "2-2", "2-3", "2-boss"]
+const TEXTURED_AREAS := ["1-1", "1-2", "1-3", "1-boss", "2-1", "2-2", "2-3", "2-boss", "3-1", "3-2", "3-3", "3-boss"]
 ## The old placeholder looks that a textured area must no longer use on its level boxes.
 const OLD_SHADERS := ["town_masonry.gdshader", "placeholder_grid.gdshader", "checker.gdshader"]
 
@@ -32,6 +32,8 @@ func _run() -> void:
 	check_round_walls(TEXTURED_AREAS)
 	check_town_house()
 	check_hallway_module()
+	check_moving_detector()
+	check_static_surfaces(TEXTURED_AREAS)
 	print("surfaces_test: %d checks, %d failures" % [_checks, _failures])
 	quit(1 if _failures > 0 else 0)
 
@@ -75,7 +77,7 @@ func check_normal_maps() -> void:
 ## Every shared surface material uses the surface shader and is complete.
 func check_surface_materials() -> void:
 	var materials := _files(SURFACES_DIR).filter(func(p: String): return p.ends_with(".tres"))
-	_expect(materials.size() >= 8, "at least 8 surface materials (found %d)" % materials.size())
+	_expect(materials.size() >= 15, "at least 15 surface materials (found %d)" % materials.size())
 	for path: String in materials:
 		var material := load(path) as ShaderMaterial
 		_expect(material != null, path + " is a ShaderMaterial")
@@ -122,8 +124,10 @@ func check_level_surfaces(areas: Array) -> void:
 			continue
 		var level: Node = load(scenes[area]).instantiate()
 		var old_boxes: Array[String] = []
+		var surfaces := 0
 		for box: CSGPrimitive3D in level.find_children("*", "CSGPrimitive3D", true, false):
 			var material := box.material as ShaderMaterial
+			surfaces += int(_is_surface(material, Color()))
 			if material and material.shader and material.shader.resource_path.get_file() in OLD_SHADERS:
 				old_boxes.append(str(level.get_path_to(box)))
 			elif material and material.shader and material.shader.resource_path == SURFACE_SHADER:
@@ -132,6 +136,7 @@ func check_level_surfaces(areas: Array) -> void:
 				# A cut-out (or any shape) without a material shows Godot's plain default grey.
 				old_boxes.append(str(level.get_path_to(box)) + " (no material)")
 		_expect(old_boxes.is_empty(), "%s has no untextured boxes: %s" % [area, ", ".join(old_boxes)])
+		_expect(surfaces > 0, area + " uses surface materials")
 		level.free()
 
 
@@ -249,6 +254,81 @@ func check_hallway_module() -> void:
 func _checker_size(material: Material) -> float:
 	var size = material.get_shader_parameter("checker_size") if material is ShaderMaterial else null
 	return float(size) if size != null else 0.0
+
+
+## Nothing with a photo surface may move: the textures are laid in world space, so on a drifting
+## book, a swinging door or furniture that a Bend moves, the texture would slide across it.
+func check_static_surfaces(areas: Array) -> void:
+	var scenes := _area_scenes()
+	for area: String in areas:
+		if not scenes.has(area):
+			continue
+		var level: Node = load(scenes[area]).instantiate()
+		var moving := _moving_surfaces(level)
+		_expect(moving.is_empty(), "%s has no moving surfaces: %s" % [area, ", ".join(moving)])
+		level.free()
+
+
+## Paths (from `level`) of the nodes that have a surface material and move: they, or a node
+## above them inside `level`, run drift.gd or swing_door.gd, or have a Bendable child.
+func _moving_surfaces(level: Node) -> Array[String]:
+	var found: Array[String] = []
+	for shape: GeometryInstance3D in level.find_children("*", "GeometryInstance3D", true, false):
+		var materials: Array = [shape.material_override]
+		if shape is CSGPrimitive3D:
+			materials.append(shape.material)
+		if shape is MeshInstance3D and shape.mesh:
+			for i in shape.mesh.get_surface_count():
+				materials.append(shape.mesh.surface_get_material(i))
+				materials.append(shape.get_surface_override_material(i))
+		if not materials.any(func(m): return _is_surface(m, Color())):
+			continue
+		var node: Node = shape
+		while node != null and node != level:
+			if _moves(node):
+				found.append(str(level.get_path_to(shape)))
+				break
+			node = node.get_parent()
+	return found
+
+
+## A node that moves on its own: drifting decor, a swinging door, or a prop with a Bend.
+func _moves(node: Node) -> bool:
+	var script: Script = node.get_script()
+	if script and (script.resource_path.ends_with("drift.gd") or script.resource_path.ends_with("swing_door.gd")):
+		return true
+	# A Bend component is a child whose script is bendable.gd or extends it. (Checked by file,
+	# not `is Bendable`: naming the class here compiles it before the autoloads exist.)
+	for child in node.get_children():
+		var base: Script = child.get_script()
+		while base:
+			if base.resource_path.ends_with("bendable.gd"):
+				return true
+			base = base.get_base_script()
+	return false
+
+
+## The moving-object detector itself: a mesh under a drifting node is caught, a still one isn't.
+func check_moving_detector() -> void:
+	var level := Node3D.new()
+	var drifting := Node3D.new()
+	drifting.name = "Drifting"
+	drifting.set_script(load("res://scenes/props/drift.gd"))
+	level.add_child(drifting)
+	var moving := MeshInstance3D.new()
+	moving.name = "Moving"
+	moving.mesh = BoxMesh.new()
+	moving.material_override = load(SURFACES_DIR.path_join("school.tres"))
+	drifting.add_child(moving)
+	var still := MeshInstance3D.new()
+	still.name = "Still"
+	still.mesh = BoxMesh.new()
+	still.material_override = moving.material_override
+	level.add_child(still)
+	var found := _moving_surfaces(level)
+	_expect(found.size() == 1 and found[0] == "Drifting/Moving",
+			"the moving-surface detector finds only Drifting/Moving (got %s)" % [found])
+	level.free()
 
 
 ## A surface material; when `color` isn't black, all three slots have that colour.

@@ -56,3 +56,7 @@ screen is generated from this table.
 | textures/floor_tiles_04/* | Pale marble floor tiles (colour, normal and roughness maps, 1k): the tower-top floor | Rob Tuytel | https://polyhaven.com/a/floor_tiles_04 | CC0 |
 | textures/concrete_wall_004/* | Worn painted concrete wall (colour, normal and roughness maps, 1k): school walls | Charlotte Baglioni, Dario Barresi | https://polyhaven.com/a/concrete_wall_004 | CC0 |
 | textures/floor_tiles_08/* | Beige square ceramic floor tiles (colour, normal and roughness maps, 1k): school floors | Rob Tuytel | https://polyhaven.com/a/floor_tiles_08 | CC0 |
+| textures/sand_03/* | Compacted sand with soft ripples (colour, normal and roughness maps, 1k): the Ch. 3 lake bed | Charlotte Baglioni | https://polyhaven.com/a/sand_03 | CC0 |
+| textures/brown_planks_05/* | Painted horizontal wooden planks (colour, normal and roughness maps, 1k): the Ch. 3 house siding and porch walls | Rob Tuytel | https://polyhaven.com/a/brown_planks_05 | CC0 |
+| textures/castle_brick_02_red/* | Old red bricks (colour, normal and roughness maps, 1k): the Ch. 3 fireplace and chimney | Rob Tuytel | https://polyhaven.com/a/castle_brick_02_red | CC0 |
+| textures/decrepit_wallpaper/* | Worn, peeling wallpaper (colour, normal and roughness maps, 1k): the Ch. 3 living room and hallway | Rob Tuytel | https://polyhaven.com/a/decrepit_wallpaper | CC0 |

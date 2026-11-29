@@ -19,6 +19,10 @@
 [ext_resource type="Shader" path="res://scenes/props/materials/vortex.gdshader" id="19_vortex"]
 [ext_resource type="PackedScene" path="res://assets/house/cozy_armchair.glb" id="20_armchair"]
 [ext_resource type="PackedScene" path="res://assets/house/quilt_nest.glb" id="21_nest"]
+[ext_resource type="Shader" path="res://scenes/props/materials/surface.gdshader" id="surface_shader"]
+[ext_resource type="Texture2D" path="res://assets/textures/wood_planks/wood_planks_diff.jpg" id="tex_wood_planks_diff"]
+[ext_resource type="Texture2D" path="res://assets/textures/wood_planks/wood_planks_nor_gl.jpg" id="tex_wood_planks_nor_gl"]
+[ext_resource type="Texture2D" path="res://assets/textures/wood_planks/wood_planks_rough.jpg" id="tex_wood_planks_rough"]
 
 [sub_resource type="Environment" id="Env_attic"]
 background_mode = 1
@@ -35,17 +39,68 @@ fog_density = 0.6
 fog_depth_begin = 6
 fog_depth_end = 40
 
-[sub_resource type="StandardMaterial3D" id="Mat_boards"]
-albedo_color = Color(0.42, 0.32, 0.22, 1)
-roughness = 0.85
+[sub_resource type="ShaderMaterial" id="Mat_boards"]
+shader = ExtResource("surface_shader")
+shader_parameter/floor_albedo = ExtResource("tex_wood_planks_diff")
+shader_parameter/floor_normal = ExtResource("tex_wood_planks_nor_gl")
+shader_parameter/floor_rough = ExtResource("tex_wood_planks_rough")
+shader_parameter/floor_size = 1.5
+shader_parameter/floor_color = Color(0.42, 0.32, 0.22, 1)
+shader_parameter/floor_mean = Color(0.4743, 0.3477, 0.2244, 1)
+shader_parameter/wall_albedo = ExtResource("tex_wood_planks_diff")
+shader_parameter/wall_normal = ExtResource("tex_wood_planks_nor_gl")
+shader_parameter/wall_rough = ExtResource("tex_wood_planks_rough")
+shader_parameter/wall_size = 1.5
+shader_parameter/wall_color = Color(0.42, 0.32, 0.22, 1)
+shader_parameter/wall_mean = Color(0.4743, 0.3477, 0.2244, 1)
+shader_parameter/ceil_albedo = ExtResource("tex_wood_planks_diff")
+shader_parameter/ceil_normal = ExtResource("tex_wood_planks_nor_gl")
+shader_parameter/ceil_rough = ExtResource("tex_wood_planks_rough")
+shader_parameter/ceil_size = 1.5
+shader_parameter/ceil_color = Color(0.42, 0.32, 0.22, 1)
+shader_parameter/ceil_mean = Color(0.4743, 0.3477, 0.2244, 1)
 
-[sub_resource type="StandardMaterial3D" id="Mat_beam"]
-albedo_color = Color(0.32, 0.22, 0.14, 1)
-roughness = 0.85
+[sub_resource type="ShaderMaterial" id="Mat_beam"]
+shader = ExtResource("surface_shader")
+shader_parameter/floor_albedo = ExtResource("tex_wood_planks_diff")
+shader_parameter/floor_normal = ExtResource("tex_wood_planks_nor_gl")
+shader_parameter/floor_rough = ExtResource("tex_wood_planks_rough")
+shader_parameter/floor_size = 1.5
+shader_parameter/floor_color = Color(0.32, 0.22, 0.14, 1)
+shader_parameter/floor_mean = Color(0.4743, 0.3477, 0.2244, 1)
+shader_parameter/wall_albedo = ExtResource("tex_wood_planks_diff")
+shader_parameter/wall_normal = ExtResource("tex_wood_planks_nor_gl")
+shader_parameter/wall_rough = ExtResource("tex_wood_planks_rough")
+shader_parameter/wall_size = 1.5
+shader_parameter/wall_color = Color(0.32, 0.22, 0.14, 1)
+shader_parameter/wall_mean = Color(0.4743, 0.3477, 0.2244, 1)
+shader_parameter/ceil_albedo = ExtResource("tex_wood_planks_diff")
+shader_parameter/ceil_normal = ExtResource("tex_wood_planks_nor_gl")
+shader_parameter/ceil_rough = ExtResource("tex_wood_planks_rough")
+shader_parameter/ceil_size = 1.5
+shader_parameter/ceil_color = Color(0.32, 0.22, 0.14, 1)
+shader_parameter/ceil_mean = Color(0.4743, 0.3477, 0.2244, 1)
 
-[sub_resource type="StandardMaterial3D" id="Mat_wall"]
-albedo_color = Color(0.45, 0.38, 0.32, 1)
-roughness = 0.85
+[sub_resource type="ShaderMaterial" id="Mat_wall"]
+shader = ExtResource("surface_shader")
+shader_parameter/floor_albedo = ExtResource("tex_wood_planks_diff")
+shader_parameter/floor_normal = ExtResource("tex_wood_planks_nor_gl")
+shader_parameter/floor_rough = ExtResource("tex_wood_planks_rough")
+shader_parameter/floor_size = 1.5
+shader_parameter/floor_color = Color(0.45, 0.38, 0.32, 1)
+shader_parameter/floor_mean = Color(0.4743, 0.3477, 0.2244, 1)
+shader_parameter/wall_albedo = ExtResource("tex_wood_planks_diff")
+shader_parameter/wall_normal = ExtResource("tex_wood_planks_nor_gl")
+shader_parameter/wall_rough = ExtResource("tex_wood_planks_rough")
+shader_parameter/wall_size = 1.5
+shader_parameter/wall_color = Color(0.45, 0.38, 0.32, 1)
+shader_parameter/wall_mean = Color(0.4743, 0.3477, 0.2244, 1)
+shader_parameter/ceil_albedo = ExtResource("tex_wood_planks_diff")
+shader_parameter/ceil_normal = ExtResource("tex_wood_planks_nor_gl")
+shader_parameter/ceil_rough = ExtResource("tex_wood_planks_rough")
+shader_parameter/ceil_size = 1.5
+shader_parameter/ceil_color = Color(0.45, 0.38, 0.32, 1)
+shader_parameter/ceil_mean = Color(0.4743, 0.3477, 0.2244, 1)
 
 [sub_resource type="StandardMaterial3D" id="Mat_cloth"]
 albedo_color = Color(0.6, 0.55, 0.48, 1)

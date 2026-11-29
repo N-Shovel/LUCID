@@ -41,6 +41,18 @@ const SHOTS := [
 	["2-boss", "2-boss_tiers_close", Vector3(-9, 0, 4), Vector3(-14.5, 1.2, 6)],
 	["1-boss", "1-boss_parapet_close", Vector3(0, 0, 10), Vector3(5, 0.5, 12.8)],
 	["4-1", "4-1_loops_hallway", Vector3(200, 0, -2), Vector3(200, 1.5, -30)],
+	["3-1", "3-1_house_outside", Vector3(0, 11, 18), Vector3(0, 3, 0)],
+	["3-1", "3-1_living_room", Vector3(4, 0, 4), Vector3(-4, 1.5, -6)],
+	["3-1", "3-1_fireplace", Vector3(0, 0, -3), Vector3(0, 1.5, -9.5)],
+	["3-1", "3-1_lake_bed_close", Vector3(0, 4, 14), Vector3(3, 0, 10)],
+	["3-2", "3-2_hallway", Vector3(0, 0, 1), Vector3(0, 1.5, -20)],
+	["3-2", "3-2_mara_room", Vector3(-3, 0, -3.5), Vector3(-7, 1.2, -8)],
+	["3-2", "3-2_kitchen", Vector3(3, 0, -9.5), Vector3(7, 0.8, -14.5)],
+	["3-2", "3-2_porch", Vector3(-3, 0, -15.5), Vector3(-7, 1, -20.5)],
+	["3-3", "3-3_stairs_from_bottom", Vector3(0, 0, 1), Vector3(0, 4, -10)],
+	["3-3", "3-3_landing", Vector3(0, 6, -10), Vector3(0, 7.5, -14)],
+	["3-boss", "3-boss_attic_from_hatch", Vector3(0, 0.5, 7), Vector3(0, 4, -8)],
+	["3-boss", "3-boss_attic_roof", Vector3(-6, 1, 6), Vector3(-9.5, 5, -3)],
 ]
 
 

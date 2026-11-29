@@ -31,7 +31,7 @@ Status key: **[placeholder]** = something in the game stands in for it now.
 - [placeholder] Warm Memory bubble: can stay a glowing sphere, but a soft bubble texture or particle would help.
 - [placeholder] Old-fashioned street lantern on a pole, low-poly 3D. (Now: pole + glowing box.)
 - [placeholder] Wooden signpost, low-poly 3D. (Now: post + board.)
-- [placeholder] Floor/wall textures (cobblestone, plaster, wood). (Chapters 1 and 2 now use CC0 Poly Haven photo textures, `assets/textures/`; Chapters 3-4 follow. The test room keeps the grid.)
+- [placeholder] Floor/wall textures (cobblestone, plaster, wood). (Chapters 1-3 now use CC0 Poly Haven photo textures, `assets/textures/`; Chapter 4 and the ending follow. The test room keeps the grid.)
 - [upcoming] Footstep sounds (stone, wood, tile) and swimming/splash sounds.
 
 ## Phase 2: Chapter 1, The Drifting Town

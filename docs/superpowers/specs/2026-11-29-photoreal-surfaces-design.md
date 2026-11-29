@@ -3,6 +3,12 @@
 Date: 2026-11-29. Status: approved by the user on 2026-11-29 (with the lighting rule below).
 Chapter 1 done and approved on 2026-11-29 (plan `docs/superpowers/plans/2026-11-29-photoreal-surfaces-ch1.md`).
 Chapter 2 done and approved on 2026-11-29 (plan `docs/superpowers/plans/2026-11-29-photoreal-surfaces-ch2.md`).
+Chapter 3 done and approved on 2026-11-29 (plan `docs/superpowers/plans/2026-11-29-photoreal-surfaces-ch3.md`).
+
+> **Changes during the build (Chapter 3):** the wallpapered rooms use `decrepit_wallpaper` (a real
+> wallpaper texture; the painted rooms keep `painted_plaster_wall`), and the attic reuses
+> `wood_planks` in its dark colours instead of a separate dark wood set. Nothing that moves
+> (drifting decor, the stair jam, the front door) gets a photo surface: the texture would slide.
 
 > **Changes during the build (Chapter 2):** Poly Haven has no ceiling-tile set, so the school
 > ceilings use `painted_plaster_wall`. The shader gained a round-wall mode: a flat projection

@@ -35,8 +35,8 @@ give me exact click-by-click steps.
   `docs/superpowers/specs/2026-11-29-photoreal-surfaces-design.md`, one plan per chapter in
   `docs/superpowers/plans/`). Chapter 1 (areas 1-1 to 1-boss and the town houses) is done and
   approved (2026-11-29). Chapter 2 (areas 2-1 to 2-boss, the hallway slices, and the round-wall
-  fix for the 1-boss parapet) is done and approved (2026-11-29); Chapters 3, 4 and the ending
-  follow, one at a time.
+  fix for the 1-boss parapet) is done and approved (2026-11-29). Chapter 3 (areas 3-1 to
+  3-boss) is done and approved (2026-11-29); Chapter 4 and the ending follow, one at a time.
 - **Phase 5b adaptations to confirm:**
   - (Asked for on 2026-11-27) The Somnarch keeps the porcelain mask on through Phase 1 (the Bible
     unmasks it in the pre-fight talk). It takes the mask off when Phase 2 begins, with NEW lines
@@ -340,9 +340,14 @@ res://
   `checker_size`) must divide `area_2_1.gd`'s `LOOP_LENGTH` (48 m), or the floor and walls jump
   when the loop moves Ren back.
 - **Shared materials:** `scenes/props/materials/surfaces/*.tres` (cobble_ground, stone_wall,
-  stone_brick, wood_floor, plaster, roof_tiles, stone_tiles, timber, school, school_checker). A
-  level uses one directly or a local copy with its own `_color`s; code duplicates them
-  (`town_house.gd` and `hallway_module.gd` `_surface()`).
+  stone_brick, wood_floor, plaster, roof_tiles, stone_tiles, timber, school, school_checker,
+  lake_bed, house_siding, wallpaper_room, plaster_room, brick). A level uses one directly or a
+  local copy with its own `_color`s; code duplicates them (`town_house.gd` and
+  `hallway_module.gd` `_surface()`).
+- **Nothing textured may move:** the textures are laid in world space, so they would slide across
+  a moving object. Keep surface materials off anything that runs `drift.gd` or `swing_door.gd`,
+  has a Bend (a `Bendable` child), or sits under such a node; furniture and decor keep their
+  own materials (a material shared with a moving prop stays as it is, like 3-1's `Mat_wood`).
 - **Textures:** `assets/textures/<polyhaven_id>/<id>_diff.jpg`, `_nor_gl.jpg`, `_rough.jpg`, from
   Poly Haven via the Blender MCP, 1k (2k for big ground). Their `.import` files need
   `compress/mode=2`, `mipmaps/generate=true` and, for normals, `compress/normal_map=1` (a
@@ -355,8 +360,9 @@ res://
   a `LightZone` or `dawnbreak_target`, and never where darkness is the gameplay.
 - **Test:** `tests/surfaces_test.gd` (headless): textures credited and imported right, every
   surface material complete with correct means, textured areas (`TEXTURED_AREAS`) have no old
-  placeholder shaders or untextured boxes, round pieces use round walls, town houses and
-  hallway slices textured (with the Loop rule).
+  placeholder shaders or untextured boxes, each uses surface materials, round pieces use
+  round walls, nothing textured moves (`check_static_surfaces`), town houses and hallway slices
+  textured (with the Loop rule).
 
 ## Assets
 - All assets live in `assets/` and are listed in `assets/ASSETS.md` with their license.
