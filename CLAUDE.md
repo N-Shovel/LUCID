@@ -84,7 +84,7 @@ give me exact click-by-click steps.
   (areas 3-1 to 3-3; add `-- 3-1`, `-- 3-2` or `-- 3-3` for one area) and `tests/phase4b_test.gd`
   (the Tide Keeper, closing, Anchor 3 and Unlock) and `tests/phase5a_test.gd` (areas 4-1 and 4-2;
   add `-- 4-1` or `-- 4-2` for one area) and `tests/surfaces_test.gd` (the photo-real surfaces)
-  must pass before each commit (`phase3a_test` can run one area: add `-- 2-1`, `-- 2-2` or `-- 2-3`). The level
+  and `tests/freefly_test.gd` (debug free-fly) must pass before each commit (`phase3a_test` can run one area: add `-- 2-1`, `-- 2-2` or `-- 2-3`). The level
   `.tscn` files are the source of truth: edit them directly (the scripts that first generated
   them no longer exist). After adding a new `class_name`, run Godot once with `--import` so the
   class cache knows it.
@@ -161,6 +161,10 @@ res://
   Reusable pieces: `story_trigger.tscn` (fires `triggered` once), `area_exit.tscn` (next area).
 - **Enemy navigation:** put the level's solid boxes under a `NavigationRegion3D` and call
   `NavBaker.bake(region)` when the area loads (no manual baking).
+- **NPC animations** (added 2026-11-30): `npc_placeholder.tscn` has an AnimationPlayer with
+  keyframed `idle` (breathing, sway) and `walk` (step bob, waddle) clips that move its `Rig`
+  node (the capsule or model). The script plays `walk` while walking (sped up to match
+  `walk_speed`) and `idle` otherwise (talking, standing, `walk_radius = 0`).
 - **Tests (headless):** `tests/load_all.gd` (every script/scene loads) and one play-through test per
   phase, e.g. `--headless --fixed-fps 60 --path . -s res://tests/phase2a_test.gd`.
   `tests/screenshots.gd` (needs a window) renders views of the Chapter 1 areas.
@@ -371,6 +375,13 @@ res://
   round walls, nothing textured moves (`check_static_surfaces`), town houses and hallway slices
   textured (with the Loop rule).
 
+## Code conventions (debug free-fly, added 2026-11-29)
+- **Free-fly** (debug builds only): `player.set_freefly(on)` / `player.freefly` (N or the F1 box):
+  no gravity, `collision_mask = 0` (the layer stays, so triggers still fire), WASD flies where the
+  camera looks, Space/Ctrl up/down, Shift faster. `player.is_protected()` (= movement locked or
+  free-fly) is what Drowsiness, Air and knockback check; `fall_asleep()` is ignored, even forced.
+  Test: `tests/freefly_test.gd`.
+
 ## Assets
 - All assets live in `assets/` and are listed in `assets/ASSETS.md` with their license.
 - Read `assets/ASSETS.md` before using anything, and pick assets by file name.
@@ -424,7 +435,7 @@ res://
 ## Controls
 WASD move · Mouse look · Space jump/swim up · Ctrl crouch/swim down · Shift sprint ·
 E interact/Bend · Left Click Pulse · Right Click (hold) Dream Lens · Q Dawnbreak · F Echo Call · Tab journal (fragments) ·
-L journal (dialogue log) · Esc pause
+L journal (dialogue log) · Esc pause · Debug builds only: F1 debug menu · N free-fly
 
 ## Build phases
 Work **one phase at a time**. At the end of each phase:
@@ -461,6 +472,7 @@ Work **one phase at a time**. At the end of each phase:
   (`OS.is_debug_build()`), so it deletes itself in release exports.
 - Lets me jump to any chapter/area and toggle abilities on/off, so I can test later chapters
   without replaying. Jumping can auto-set abilities to what the player has at that chapter.
+- "Free-fly (N)" box: fly through walls with no gravity and no harm (same as pressing N).
 - The area list is read from `data/areas.json`. **Every phase:** when an area is built, set its
   `"scene"` path there (empty = placeholder scene). If a phase adds something worth jumping to or
   toggling (a boss phase, a checkpoint, fragments collected, all masks broken, an ending),

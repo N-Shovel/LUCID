@@ -40,6 +40,7 @@ func _process(delta: float) -> void:
 		value = maxf(value - recovery_rate * delta, minimum())
 
 
+## Movement locked or debug free-fly (see player.is_protected()).
 func _owner_locked() -> bool:
 	var player := get_parent()
-	return player != null and player.has_method("is_movement_locked") and player.is_movement_locked()
+	return player != null and player.has_method("is_protected") and player.is_protected()

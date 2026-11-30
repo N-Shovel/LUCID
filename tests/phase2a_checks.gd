@@ -128,6 +128,7 @@ func _test_opening_cutscene() -> void:
 	_check(not clock_label.visible, "and hides them again")
 	var baker: Node = area.baker
 	_check(baker.get_node("Label3D").visible and not baker.has_node("Bubble"), "NPCs show a name tag and no speech bubble")
+	_check(baker.anim.current_animation == "walk", "a walking NPC plays its walk animation")
 
 
 func _test_area_1_1() -> void:

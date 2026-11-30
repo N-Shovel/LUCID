@@ -53,6 +53,18 @@ signal cutscene_changed(active: bool)
 ## Movement speed multiplier when Drowsiness is full.
 @export var drowsy_speed_multiplier := 0.5
 
+@export_group("Free-fly (debug)")
+## Flying speed in free-fly mode (N, debug builds only).
+@export var fly_speed := 8.0
+## Flying speed while Shift is held.
+@export var fly_fast_speed := 20.0
+
+## Debug free-fly (noclip): no gravity, Ren flies through walls and nothing can
+## hurt them. Toggle with N or the F1 menu; see set_freefly().
+var freefly := false
+## The collision mask Ren walks with, put back when free-fly ends.
+var _walk_collision_mask := 0
+
 ## Extra slow-down other systems can set (e.g. the heavy pull near the Tide Keeper).
 var speed_multiplier := 1.0
 ## Added to the normal eye height. Cutscenes lower it to sit or kneel.
@@ -131,11 +143,21 @@ func is_movement_locked() -> bool:
 	return _in_cutscene or DialogueManager.is_blocking()
 
 
+## True while nothing may hurt Ren: movement is locked, or debug free-fly is on.
+## Drowsiness and Air read this.
+func is_protected() -> bool:
+	return is_movement_locked() or freefly
+
+
 ## Safe to lock movement here? Standing on solid ground that isn't moving (not
 ## riding a gear), not swimming or being knocked back, and no enemy is chasing
 ## within `danger_radius` meters. Blocking dialogue and cutscenes wait for this
 ## first (Cutscene.wait_until_safe).
 func is_on_safe_ground(danger_radius: float = 10.0) -> bool:
+	if freefly and not _asleep:
+		# Nothing can hurt a free-flying Ren, so a cutscene may start mid-air
+		# (Ren just hovers there until it ends).
+		return true
 	if _asleep or _knockback_left > 0.0:
 		return false
 	if is_swimming and calm_water and _flows.is_empty():
@@ -172,7 +194,7 @@ func is_in_cutscene() -> bool:
 ## Pendulums and other hazards shove the player. Movement keys are ignored briefly
 ## so the hit actually carries you (off the platform, usually).
 func apply_knockback(impulse: Vector3) -> void:
-	if is_movement_locked():
+	if is_protected():
 		return
 	velocity = impulse
 	_knockback_left = 0.35
@@ -188,6 +210,8 @@ func _unhandled_input(event: InputEvent) -> void:
 	elif event is InputEventMouseButton and event.pressed and Input.mouse_mode != Input.MOUSE_MODE_CAPTURED:
 		Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
 		get_viewport().set_input_as_handled()
+	elif event.is_action_pressed("freefly") and OS.is_debug_build() and can_act():
+		set_freefly(not freefly)
 	elif event.is_action_pressed("pulse") and can_act() and not lens.is_in_use():
 		if pulse.try_pulse():
 			_fov_kick()
@@ -195,17 +219,21 @@ func _unhandled_input(event: InputEvent) -> void:
 
 func _physics_process(delta: float) -> void:
 	_update_water_state()
-	if is_swimming:
+	if freefly:
+		_fly()
+	elif is_swimming:
 		_swim(delta)
 	else:
 		_walk(delta)
 	move_and_slide()
-	_update_crouch(delta)
+	if not freefly:
+		# Ctrl means "fly down" while free-flying, not crouch.
+		_update_crouch(delta)
 	_check_fall()
 
 
 func _check_fall() -> void:
-	if _asleep:
+	if _asleep or freefly:
 		return
 	if is_on_floor() or is_swimming or is_movement_locked():
 		_fall_start_y = global_position.y
@@ -364,11 +392,44 @@ func refill_air(amount: float) -> void:
 	air.add(amount)
 
 
+# --- Free-fly (debug) ------------------------------------------------------------
+
+## Debug free-fly (noclip), like the Proto Controller's "can_freefly": no gravity,
+## no collision with the world, and nothing can hurt Ren. Turning it off drops Ren
+## back into normal walking right where they are. Only in debug builds.
+func set_freefly(on: bool) -> void:
+	if on == freefly or (on and not OS.is_debug_build()):
+		return
+	freefly = on
+	velocity = Vector3.ZERO
+	if on:
+		# Clearing the MASK means nothing blocks Ren's movement. The collision
+		# LAYER stays, so triggers, water, checkpoints and exits still notice Ren.
+		_walk_collision_mask = collision_mask
+		collision_mask = 0
+		_knockback_left = 0.0
+	else:
+		collision_mask = _walk_collision_mask
+		# A fall starts from here, not from wherever Ren last stood.
+		_fall_start_y = global_position.y
+
+
+## WASD flies where the camera looks, Space up, Ctrl down, Shift faster.
+func _fly() -> void:
+	var input := _move_input()
+	var direction := camera.global_basis * Vector3(input.x, 0.0, input.y)
+	if can_act():
+		direction += Vector3.UP * Input.get_axis("crouch", "jump")
+	var speed := fly_fast_speed if Input.is_action_pressed("sprint") else fly_speed
+	velocity = direction.limit_length(1.0) * speed
+
+
 # --- Falling asleep and respawning ---------------------------------------------
 
 ## `forced` = even while movement is locked (only for falling out of the world).
 func fall_asleep(forced: bool = false) -> void:
-	if _asleep or (is_movement_locked() and not forced):
+	# Free-fly ignores even `forced`: flying below the world doesn't count.
+	if _asleep or freefly or (is_movement_locked() and not forced):
 		return
 	_asleep = true
 	velocity = Vector3.ZERO

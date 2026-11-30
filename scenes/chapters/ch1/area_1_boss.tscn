@@ -167,9 +167,9 @@ script = ExtResource("1_area")
 environment = ExtResource("15_env")
 
 ; Sky mode "Light only" (1): the sky doesn't draw its own sun disc; the SunOnString
-; below is the sun you see.
+; below is the sun you see. The light shines FROM it: low in the west, toward the east.
 [node name="Sun" type="DirectionalLight3D" parent="."]
-transform = Transform3D(-0.2425, 0, 0.9701, 0.1122, 0.9933, 0.028, -0.9636, 0.1156, -0.2409, 0, 20, 0)
+transform = Transform3D(0.2425, 0, -0.9701, 0.1122, 0.9933, 0.028, 0.9636, -0.1156, 0.2409, 0, 20, 0)
 light_color = Color(1, 0.62, 0.42, 1)
 light_energy = 0.38
 shadow_enabled = true

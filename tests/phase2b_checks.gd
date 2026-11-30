@@ -568,6 +568,7 @@ func _test_anchor_and_fall() -> void:
 	_check(area.world_environment.environment.ambient_light_energy > 0.9, "morning light")
 	_check(not area.sun_prop.get_node("Rope").visible, "the sun rises without its rope")
 	_check(area.townsfolk[0].walk_radius == 0.0, "the townsfolk below stop walking in circles")
+	_check(area.townsfolk[0].anim.current_animation == "idle", "and switch to their idle animation")
 	GameState.set_drowsiness_floor(20.0)
 	_check(not GameState.has_ability("dawnbreak"), "no Dawnbreak yet")
 	await _place(player, Vector3(0, 0, 2), 0)

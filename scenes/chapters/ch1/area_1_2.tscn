@@ -25,6 +25,7 @@
 [ext_resource type="Texture2D" path="res://assets/textures/stone_wall_05/stone_wall_05_diff.jpg" id="tex_stone_wall_05_diff"]
 [ext_resource type="Texture2D" path="res://assets/textures/stone_wall_05/stone_wall_05_nor_gl.jpg" id="tex_stone_wall_05_nor_gl"]
 [ext_resource type="Texture2D" path="res://assets/textures/stone_wall_05/stone_wall_05_rough.jpg" id="tex_stone_wall_05_rough"]
+[ext_resource type="PackedScene" path="res://scenes/props/mist.tscn" id="mist"]
 
 [sub_resource type="ShaderMaterial" id="Mat_cobble"]
 shader = ExtResource("surface_shader")
@@ -497,3 +498,11 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 3)
 [editable path="WrongShadow"]
 [editable path="UpsideDownStairs"]
 [editable path="ScrambleSign"]
+
+; Mist wisps drifting along the Lantern Street (z 0 to -44), from the cobbles up past the
+; rooftops (y 0.2 to 9.2). More wisps per square metre than the default, since the box is tall.
+; The plaza and the dark alley stay clear.
+[node name="StreetMist" parent="." instance=ExtResource("mist")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 4.7, -21)
+size = Vector3(16, 9, 46)
+density = 40.0

@@ -67,6 +67,40 @@ The bar the others were brought up to (commit 8f18c2d).
   lantern (`reach`, `raise_arm`), the swing with both arms flung out
   (`swing`), panting after a swing, being knocked back (`stagger`), vanishing
   and appearing, frozen look, cracked glass from phase 2.
+- **Motion polish (2026-11-29):** the walk is locked to the ground he covers
+  (no sliding feet, reversed when he drifts backwards, shorter strides when
+  slow), a "weight" layer (leans into starts and back when braking, the torso
+  trails turns, breathing when still, heaving while panting, nothing while
+  frozen), overlapping gestures no longer fight (the newest `pose_to` owns its
+  bones), turns into a walk or leap instead of snapping, a reach with a dip
+  first, a swing wind-up (coil, crouch, arms drawn back) and follow-through,
+  a hit recoil, and a hunched pant. Timings are unchanged.
+- **Teleport effect:** `vanish` draws him in while his lantern flares, then
+  squashes him away; `appear` stretches him back with a flick of the arms.
+  Both leave `_spawn_dusk_puff` behind: dusk-purple smoke, lantern embers
+  (rising when he leaves, swirling in when he arrives) and a 0.6 s warm glow.
+- **Keyframed attacks:** the swing, the ember throw and the Drowser summon
+  are played "frame by frame" from key poses (`_play_keys`; the lists
+  `SWING_WINDUP_KEYS`, `SWING_KEYS`, `THROW_KEYS`, `SUMMON_KEYS` in
+  `lamplighter.gd`): wind-up (ready, coil, tense), drive, strike, follow,
+  recover; throw = draw an ember from his lantern, cock, fling, follow; summon =
+  raise, slam, hold. A glowing smear trails his hands across the swing. The
+  fight starts the throw 0.4 s and the summon 0.45 s before the wisp or Drowser
+  appears (`THROW_LEAD`, `SUMMON_LEAD`), so the release lines up and the
+  spawn times are unchanged. The swing's timing (1 s warning, 0.5 s swing,
+  hit at 0.2 s) is unchanged; his feet stay put during the wind-up so the
+  floor arc and the hit check match.
+- **Idle and facing:** standing about he breathes (shoulders lift), shifts
+  his weight from leg to leg, slouches, lets his arms swing loose and his
+  lantern head drift (`_add_idle`); every 5 to 9 s a fidget (`_play_fidget`):
+  a glance aside, a head tilt, a look down, or a hand up to check his lantern.
+  It fades out while he walks, attacks, pants or is frozen. He faces the way
+  he walks and turns smoothly (`turn_toward`, `TURN_SPEED`), stepping his feet
+  when he turns on the spot; in phase 1 he turns back to Ren when he stops,
+  throws or summons.
+- **Pose sheets:** `tools/pose_preview.gd -- lamplighter <folder>` (timed, with
+  effects), `-- lamplighter_keys <folder>` (every attack key pose) and
+  `-- lamplighter_idle <folder>` (the idle and each fidget).
 - **Phases:**
   1. *The Lanterns Burn:* shielded while four arena lanterns burn; drifts
      around throwing ember wisps and summoning Drowsers. Bend the lanterns out;
@@ -78,9 +112,8 @@ The bar the others were brought up to (commit 8f18c2d).
 - **Death:** reels back clutching his head, the lantern head bursts into
   sparks, he sways and sinks to his knees, says his last words, slumps forward
   and burns away into drifting embers.
-- **Would improve with hand-made animation:** a real walk and run cycle (the
-  code walk only swings the hips and knees), the swing as a full-body
-  wind-up and follow-through, a proper fall onto his hands in the death.
+- **Would improve with hand-made animation:** a real walk and run cycle (feet
+  that roll heel to toe), a proper fall onto his hands in the death.
 
 ## 2. The Examiner (Chapter 2, area `2-boss`)
 
