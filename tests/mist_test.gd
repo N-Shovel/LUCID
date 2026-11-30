@@ -27,7 +27,7 @@ func _run() -> void:
 			if x % consts["FRAME_W"] in [0, consts["FRAME_W"] - 1]:
 				tips = maxf(tips, a)
 	var share := float(drawn) / (image.get_width() * image.get_height())
-	_expect(strongest > 0.5 and share > 0.15 and share < 0.7, "wisps are soft cloud bands (%.1f%% of pixels drawn)" % (share * 100.0))
+	_expect(strongest > 0.5 and share > 0.15 and share < 0.9, "wisps are soft cloud bands (%.1f%% of pixels drawn)" % (share * 100.0))
 	_expect(tips < 0.05, "wisps fade out at their tips")
 	var edge := 0.0
 	for x in image.get_width():
@@ -47,9 +47,16 @@ func _run() -> void:
 	_expect(look.distance_fade_mode != BaseMaterial3D.DISTANCE_FADE_DISABLED and look.distance_fade_min_distance < look.distance_fade_max_distance,
 			"wisps fade away close to the camera")
 
-	# Area 1-2 has its street mist.
+	# roll_in(): mist that waits (emitting off) starts drifting in gradually, not all at once.
+	mist.emitting = false
+	mist.roll_in()
+	_expect(mist.emitting and mist.preprocess == 0.0, "roll_in starts the mist without filling it instantly")
+
+	# Area 1-2: street mist from the start; alley mist waits for the Lamplighter's blackout.
 	var area: Node = load("res://scenes/chapters/ch1/area_1_2.tscn").instantiate()
 	_expect(area.find_child("StreetMist", true, false) is GPUParticles3D, "1-2 has StreetMist")
+	var alley = area.find_child("AlleyMist", true, false)
+	_expect(alley is GPUParticles3D and not alley.emitting, "1-2 has AlleyMist, off until the lights go out")
 	area.free()
 	mist.free()
 	print("mist_test: %s (%d failures)" % ["PASSED" if _failures == 0 else "FAILED", _failures])

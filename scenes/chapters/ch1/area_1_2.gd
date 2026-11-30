@@ -110,8 +110,10 @@ func _on_sighting_triggered(_player: Node3D) -> void:
 
 
 ## Blow out every floating lantern (nearest the Lamplighter first), darken the
-## houses' windows, the sky and the sun. Awaitable; seconds = 0 does it instantly.
+## houses' windows, the sky and the sun, and let the mist roll in over the plaza and alley. Awaitable; seconds = 0 does it instantly.
 func _go_dark(seconds: float) -> void:
+	# With the lights out, mist rolls into the plaza and the dark alley.
+	$AlleyMist.roll_in()
 	var lanterns := street_lanterns.duplicate()
 	lanterns.append_array(rooftop_lanterns)
 	var origin := lamplighter.global_position

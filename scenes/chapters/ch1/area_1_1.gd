@@ -66,7 +66,7 @@ func _play_opening() -> void:
 	await hud.fade_to(0.0, 1.6).finished
 	await Cutscene.wait(self, 0.8)
 
-	# Townsfolk walking in slow circles, repeating their lines.
+	# Townsfolk wandering the square, repeating their lines.
 	await Cutscene.look_at(player, baker.global_position + Vector3.UP * 1.4, 2.2)
 	await Cutscene.wait(self, 2.0)
 	await Cutscene.look_at(player, player.global_position + Vector3(4, 1.2, 0), 1.4)

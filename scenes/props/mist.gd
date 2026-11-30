@@ -3,6 +3,8 @@ extends GPUParticles3D
 ## that float slowly inside a box and fade in and out. Put it where the mist should be; `size` is
 ## the box (metres) the wisps start in.
 ## Built only from Godot's own particles (no add-on), so it also works in the web build.
+## Mist that should appear later (after a story beat): untick Emitting on the node in the level,
+## then call roll_in().
 ## The wisps are lit like everything else (plus a faint glow), so they brighten near a lantern.
 
 ## The box the wisps fill, centred on this node.
@@ -10,7 +12,7 @@ extends GPUParticles3D
 ## Wisps per 100 square metres of ground: more = busier air.
 @export var density := 16.0
 ## How strong each wisp is at its brightest (0 = invisible, 1 = solid).
-@export_range(0.0, 1.0) var opacity := 0.45
+@export_range(0.0, 1.0) var opacity := 0.38
 @export var tint := Color(0.82, 0.78, 0.92)
 ## Metres per second the wisps drift.
 @export var drift_speed := 0.35
@@ -20,9 +22,9 @@ const LIFETIME := 12.0
 const FRAMES_X := 2
 const FRAMES_Y := 2
 const FRAME_W := 256
-const FRAME_H := 64
+const FRAME_H := 96
 ## How thick the cloud band is in the middle of a wisp, in pixels (it thins towards the tips).
-const THICKNESS := 9.0
+const THICKNESS := 16.0
 
 ## Built once and shared by every mist node (making it takes a moment).
 static var _wisps: ImageTexture
@@ -64,7 +66,7 @@ func _ready() -> void:
 	process_material = motion
 
 	var strand := QuadMesh.new()
-	strand.size = Vector2(3.2, 0.8)  # the same 4:1 shape as one texture frame
+	strand.size = Vector2(3.4, 1.275)  # the same shape as one texture frame (256 x 96)
 	var look := StandardMaterial3D.new()
 	look.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
 	look.billboard_mode = BaseMaterial3D.BILLBOARD_PARTICLES
@@ -87,6 +89,13 @@ func _ready() -> void:
 	strand.material = look
 	draw_pass_1 = strand
 	cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+
+
+## Starts mist that was waiting (emitting off in the level) so it drifts in gradually: new
+## wisps fade in over the next few seconds instead of the whole bank appearing at once.
+func roll_in() -> void:
+	preprocess = 0.0
+	emitting = true
 
 
 ## The shared wisp texture (built the first time it's asked for).
@@ -135,9 +144,10 @@ static func make_wisps(random_seed: int) -> Image:
 				# Soft edges: the mist thins out smoothly away from the wave's centre line.
 				var width := THICKNESS * (0.35 + 0.65 * taper)
 				var band := exp(-pow(nearest / width, 2.0))
-				var puff := clampf(cloud.get_noise_2d(left + x, top + y) * 0.6 + 0.65, 0.0, 1.0)
+				# Gentle variation only: strong contrast would draw hard-edged clumps.
+				var puff := clampf(cloud.get_noise_2d(left + x, top + y) * 0.35 + 0.7, 0.0, 1.0)
 				var alpha := band * puff * taper
 				# The frame's top and bottom rows stay clear, so wisps show no straight edge.
-				alpha *= smoothstep(0.0, 6.0, minf(y, FRAME_H - 1 - y))
+				alpha *= smoothstep(0.0, 12.0, minf(y, FRAME_H - 1 - y))
 				image.set_pixel(left + x, top + y, Color(1, 1, 1, alpha))
 	return image

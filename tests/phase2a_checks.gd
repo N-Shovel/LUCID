@@ -128,7 +128,6 @@ func _test_opening_cutscene() -> void:
 	_check(not clock_label.visible, "and hides them again")
 	var baker: Node = area.baker
 	_check(baker.get_node("Label3D").visible and not baker.has_node("Bubble"), "NPCs show a name tag and no speech bubble")
-	_check(baker.anim.current_animation == "walk", "a walking NPC plays its walk animation")
 
 
 func _test_area_1_1() -> void:
@@ -137,6 +136,26 @@ func _test_area_1_1() -> void:
 	var area := await _load_area("1-1")
 	var player: CharacterBody3D = area.player
 	_check(not player.is_in_cutscene(), "skip-cutscenes starts the tutorial right away")
+
+	print("
+[1-1] Townsfolk wander the square")
+	var baker: Node = area.baker
+	baker._idle_left = 0.0
+	await _frames(2)
+	_check(baker._walking and baker.anim.current_animation == "walk", "the Baker sets off to a random spot (walk animation)")
+	var inside := true
+	for i in 6000:
+		if not baker._walking:
+			break
+		var spot: Vector3 = baker.global_position
+		inside = inside and baker.wander_area.grow(0.05).has_point(Vector2(spot.x, spot.z))
+		await get_tree().physics_frame
+	_check(not baker._walking and baker.anim.current_animation == "idle", "then stops there (idle animation)")
+	_check(inside, "and stays inside the square")
+	# Park the townsfolk at their start spots, so none walks into the aim lines below.
+	for person in area.get_node("Townsfolk").get_children():
+		person.wander_area = Rect2()
+		person.position = person._center
 
 	print("
 [Lens] Dream Lens")
