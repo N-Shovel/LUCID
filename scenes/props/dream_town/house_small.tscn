@@ -1,0 +1,10 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://assets/dream_town/small_cottage.glb" id="1_model"]
+
+; Chapter 1 dream-town look (Tripo model). A town house, 1 x 1 x 1 m (town_house.gd scales it to the house's size), front +Z.
+; Scaled and turned to fill the old part's place.
+[node name="HouseSmall" type="Node3D"]
+
+[node name="Model" parent="." instance=ExtResource("1_model")]
+transform = Transform3D(0, 0, -1.6129, 0, 1.02354, 0, 2.0202, 0, 0, 0, 0, -0.00101)

@@ -1,0 +1,10 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://assets/dream_town/floating_clock_stepping_stone.glb" id="1_model"]
+
+; Chapter 1 dream-town look (Tripo model). A clock-face stepping stone: the dial lies in the clock's own XY plane, the cone hangs behind (-Z).
+; Scaled and turned to fill the old part's place.
+[node name="ClockStone" type="Node3D"]
+
+[node name="Model" parent="." instance=ExtResource("1_model")]
+transform = Transform3D(3.33333, 0, 0, 0, 0, -3.33333, 0, 3.33333, 0, 0.00167, 0, -3.325)

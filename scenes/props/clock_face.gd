@@ -35,7 +35,16 @@ var _turning := false
 @onready var face: MeshInstance3D = $Face
 
 
+## A model around the dial instead of the plain rim and bezel (Chapter 1: the
+## brass surround, or the floating stepping-stone dial).
+@export var frame: PackedScene
+
+
 func _ready() -> void:
+	if frame:
+		$Rim.hide()
+		$Bezel.hide()
+		add_child(frame.instantiate())
 	_build_numbers()
 	# Every copy of this scene shares one face material; give this one its own
 	# so glowing one clock doesn't light up all of them.

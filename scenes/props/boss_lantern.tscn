@@ -5,7 +5,7 @@
 [ext_resource type="Script" path="res://scripts/systems/light_zone.gd" id="3_zone"]
 [ext_resource type="Script" path="res://scripts/systems/bend_snuff.gd" id="4_snuff"]
 
-[ext_resource type="PackedScene" path="res://scenes/props/lantern_housing.tscn" id="housing"]
+[ext_resource type="PackedScene" path="res://scenes/props/dream_town/arena_lantern.tscn" id="housing"]
 
 [ext_resource type="PackedScene" path="res://assets/town/dusk_crucible.glb" id="column"]
 

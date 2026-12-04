@@ -369,7 +369,7 @@ func _test_boss_intro_and_phase_1() -> void:
 	Input.action_release("interact")
 	await _frames(5)
 	_check(not lantern.is_lit(), "holding E for 2.5 s puts it out, even with no Lucidity")
-	_check(lantern.get_node("Cage/Panes").is_visible_in_tree(), "snuffing the flame leaves its glass panes in place")
+	_check(lantern.get_node("Cage").is_visible_in_tree(), "snuffing the flame leaves its glass housing in place")
 	_check(GameState.objective.begins_with("Put out his lanterns (1/4)"), "objective counts it (got '%s')" % GameState.objective)
 	player.lucidity.value = 50.0
 	await Cutscene.look_at(player, area.get_node("Lanterns/SouthWest").global_position, 0.02)

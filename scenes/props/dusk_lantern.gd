@@ -31,6 +31,10 @@ func _ready() -> void:
 	_globe_material.emission = GLOW_COLOR
 	_globe_material.metallic = 0.33
 	_globe_material.roughness = 0.29
+	# Keep the heart model's own colours under the glow.
+	var original := _heart_mesh.get_active_material(0) as BaseMaterial3D
+	if original:
+		_globe_material.albedo_texture = original.albedo_texture
 	_heart_mesh.material_override = _globe_material
 	_base_mesh.material_overlay = base_fracture
 	_heart_mesh.material_overlay = heart_fracture

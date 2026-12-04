@@ -2,6 +2,7 @@
 
 [ext_resource type="Script" path="res://scenes/props/downward_flame.gd" id="1_flame"]
 [ext_resource type="Script" path="res://scripts/systems/dream_error.gd" id="2_error"]
+[ext_resource type="PackedScene" path="res://scenes/props/dream_town/candle.tscn" id="dt_model"]
 
 [sub_resource type="BoxShape3D" id="Shape_aim"]
 size = Vector3(0.7, 1.4, 0.7)
@@ -71,40 +72,47 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.5, 0)
 shape = SubResource("Shape_aim")
 
 [node name="Holder" type="MeshInstance3D" parent="."]
+visible = false
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.06, 0)
 mesh = SubResource("Mesh_holder")
 surface_material_override/0 = SubResource("Mat_brass")
 
 [node name="HolderHandle" type="MeshInstance3D" parent="."]
+visible = false
 position = Vector3(0, 0.095, 0.277)
 rotation = Vector3(0.36, 0, 0)
 mesh = SubResource("Mesh_holder_handle")
 surface_material_override/0 = SubResource("Mat_brass")
 
 [node name="Candle" type="MeshInstance3D" parent="."]
+visible = false
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.37, 0)
 mesh = SubResource("Mesh_candle")
 surface_material_override/0 = SubResource("Mat_wax")
 
 [node name="MeltedRim" type="MeshInstance3D" parent="."]
+visible = false
 position = Vector3(0, 0.624, 0)
 rotation = Vector3(0.055, 0, -0.055)
 mesh = SubResource("Mesh_wax_rim")
 surface_material_override/0 = SubResource("Mat_wax")
 
 [node name="WaxRunWest" type="MeshInstance3D" parent="."]
+visible = false
 position = Vector3(-0.099, 0.49, 0.044)
 scale = Vector3(1.1, 1.28, 1.2)
 mesh = SubResource("Mesh_wax_drip")
 surface_material_override/0 = SubResource("Mat_wax_drip")
 
 [node name="WaxRunNorthwest" type="MeshInstance3D" parent="."]
+visible = false
 position = Vector3(-0.09, 0.554, -0.063)
 scale = Vector3(0.75, 0.72, 0.9)
 mesh = SubResource("Mesh_wax_drip")
 surface_material_override/0 = SubResource("Mat_wax_drip")
 
 [node name="Wick" type="MeshInstance3D" parent="."]
+visible = false
 position = Vector3(-0.008, 0.655, 0)
 rotation = Vector3(0, 0, 0.24)
 mesh = SubResource("Mesh_wick")
@@ -136,3 +144,5 @@ outline_size = 8
 [node name="DreamError" type="Node" parent="."]
 script = ExtResource("2_error")
 lucidity_reward = 30.0
+
+[node name="DreamLook" parent="." instance=ExtResource("dt_model")]
