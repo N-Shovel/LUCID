@@ -84,7 +84,7 @@ give me exact click-by-click steps.
   (areas 3-1 to 3-3; add `-- 3-1`, `-- 3-2` or `-- 3-3` for one area) and `tests/phase4b_test.gd`
   (the Tide Keeper, closing, Anchor 3 and Unlock) and `tests/phase5a_test.gd` (areas 4-1 and 4-2;
   add `-- 4-1` or `-- 4-2` for one area) and `tests/surfaces_test.gd` (the photo-real surfaces)
-  and `tests/freefly_test.gd` (debug free-fly) must pass before each commit (`phase3a_test` can run one area: add `-- 2-1`, `-- 2-2` or `-- 2-3`). The level
+  and `tests/freefly_test.gd` (debug free-fly) and `tests/voices_test.gd` (babble voices) must pass before each commit (`phase3a_test` can run one area: add `-- 2-1`, `-- 2-2` or `-- 2-3`). The level
   `.tscn` files are the source of truth: edit them directly (the scripts that first generated
   them no longer exist). After adding a new `class_name`, run Godot once with `--import` so the
   class cache knows it.
@@ -381,6 +381,19 @@ res://
   camera looks, Space/Ctrl up/down, Shift faster. `player.is_protected()` (= movement locked or
   free-fly) is what Drowsiness, Air and knockback check; `fall_asleep()` is ignored, even forced.
   Test: `tests/freefly_test.gd`.
+
+## Code conventions (babble voices, added 2026-12-04)
+- **Babble voices** (`scripts/systems/babble_voice.gd`, class `BabbleVoice`): no voice acting;
+  while a line types out, the speaker "talks" in synthesized gibberish syllables. Each speaker
+  in `data/dialogue/*.json` needs an entry in `BabbleVoice.VOICES` (pitch, harmonics, pace,
+  noise, echo...; the comment above it explains every field). `plan(speaker, text)` picks the
+  syllables (seeded by the line, so a line always sounds the same; questions rise, "." falls,
+  "!" louder, "..." quieter); `syllable(speaker, semitone, vowel)` builds and caches one.
+- The dialogue box plays them on the `Voice` bus (ambient lines 6 dB quieter) and pauses
+  typing after punctuation (`COMMA_PAUSE`, `SENTENCE_PAUSE`). Skipping the typing skips the rest.
+- **Listen without playing:** `tools/voice_preview.gd -- <folder>` writes one WAV per speaker
+  saying the same line (`voice_preview/` is git-ignored).
+- Test: `tests/voices_test.gd`.
 
 ## Assets
 - All assets live in `assets/` and are listed in `assets/ASSETS.md` with their license.
