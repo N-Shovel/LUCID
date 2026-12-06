@@ -19,6 +19,7 @@
 [ext_resource type="Texture2D" path="res://assets/textures/wood_planks/wood_planks_diff.jpg" id="tex_wood_planks_diff"]
 [ext_resource type="Texture2D" path="res://assets/textures/wood_planks/wood_planks_nor_gl.jpg" id="tex_wood_planks_nor_gl"]
 [ext_resource type="Texture2D" path="res://assets/textures/wood_planks/wood_planks_rough.jpg" id="tex_wood_planks_rough"]
+[ext_resource type="PackedScene" path="res://scenes/props/dream_town/clock_stone.tscn" id="dt_stone"]
 
 [sub_resource type="ShaderMaterial" id="Mat_stone"]
 shader = ExtResource("surface_shader")
@@ -336,6 +337,7 @@ phase = 0.25
 [node name="SteppingStones" type="Node3D" parent="."]
 
 [node name="Stone1" parent="SteppingStones" instance=ExtResource("5_clock_face")]
+frame = ExtResource("dt_stone")
 transform = Transform3D(1, 0, 0, 0, 0, 1, 0, -1, 0, 9.5, 7.25, -7.8)
 shown_time = 1.5
 
@@ -343,6 +345,7 @@ shown_time = 1.5
 visible = false
 
 [node name="Stone2" parent="SteppingStones" instance=ExtResource("5_clock_face")]
+frame = ExtResource("dt_stone")
 transform = Transform3D(1, 0, 0, 0, 0, 1, 0, -1, 0, 9.5, 7.6, -4.8)
 shown_time = 4.2
 
@@ -350,6 +353,7 @@ shown_time = 4.2
 visible = false
 
 [node name="Stone3" parent="SteppingStones" instance=ExtResource("5_clock_face")]
+frame = ExtResource("dt_stone")
 transform = Transform3D(1, 0, 0, 0, 0, 1, 0, -1, 0, 9.5, 7.95, -1.8)
 shown_time = 6.9
 
@@ -357,6 +361,7 @@ shown_time = 6.9
 visible = false
 
 [node name="Stone4" parent="SteppingStones" instance=ExtResource("5_clock_face")]
+frame = ExtResource("dt_stone")
 transform = Transform3D(1, 0, 0, 0, 0, 1, 0, -1, 0, 9.5, 8.3, 1.2)
 shown_time = 9.6
 

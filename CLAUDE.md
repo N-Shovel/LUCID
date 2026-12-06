@@ -84,7 +84,8 @@ give me exact click-by-click steps.
   (areas 3-1 to 3-3; add `-- 3-1`, `-- 3-2` or `-- 3-3` for one area) and `tests/phase4b_test.gd`
   (the Tide Keeper, closing, Anchor 3 and Unlock) and `tests/phase5a_test.gd` (areas 4-1 and 4-2;
   add `-- 4-1` or `-- 4-2` for one area) and `tests/surfaces_test.gd` (the photo-real surfaces)
-  and `tests/freefly_test.gd` (debug free-fly) and `tests/voices_test.gd` (babble voices) must pass before each commit (`phase3a_test` can run one area: add `-- 2-1`, `-- 2-2` or `-- 2-3`). The level
+  and `tests/freefly_test.gd` (debug free-fly) and `tests/voices_test.gd` (babble voices) and
+  `tests/settings_test.gd` (the settings screen) must pass before each commit (`phase3a_test` can run one area: add `-- 2-1`, `-- 2-2` or `-- 2-3`). The level
   `.tscn` files are the source of truth: edit them directly (the scripts that first generated
   them no longer exist). After adding a new `class_name`, run Godot once with `--import` so the
   class cache knows it.
@@ -165,6 +166,9 @@ res://
   keyframed `idle` (breathing, sway) and `walk` (step bob, waddle) clips that move its `Rig`
   node (the capsule or model). The script plays `walk` while walking (sped up to match
   `walk_speed`) and `idle` otherwise (talking, standing, `walk_radius = 0`).
+  `wander_area` (a Rect2 in world x/z) = wander mode: walk straight to a random spot whose
+  path is clear (a sphere cast against layers 1 and 4), idle for `idle_seconds`, repeat.
+  Without it, `walk_radius` circles (1-boss). Tests park wanderers (`wander_area = Rect2()`).
 - **Tests (headless):** `tests/load_all.gd` (every script/scene loads) and one play-through test per
   phase, e.g. `--headless --fixed-fps 60 --path . -s res://tests/phase2a_test.gd`.
   `tests/screenshots.gd` (needs a window) renders views of the Chapter 1 areas.
@@ -395,6 +399,31 @@ res://
   saying the same line (`voice_preview/` is git-ignored).
 - Test: `tests/voices_test.gd`.
 
+## Code conventions (settings screen, added 2026-12-06, ahead of Phase 6)
+- **Settings** (`scenes/ui/settings_menu.tscn`, opened from the main menu and the pause menu):
+  volume per bus (Master, Music, Sound Effects, Voices), mouse sensitivity (percent of
+  `GameState.DEFAULT_MOUSE_SENSITIVITY`) and the Dream Lens hold/toggle. Values live in
+  `GameState` (`volumes`, `mouse_sensitivity`, `lens_toggle`); every change is applied and
+  saved at once to `user://settings.cfg` (`save_settings()`, `load_settings()` at startup).
+- **Master volume starts at 20% on purpose** (asked for on 2026-12-06); the other buses
+  start at 100% (of Master). A new setting = one more row in `settings_menu.gd` `_ready()`
+  plus a key in `save_settings()`/`load_settings()`.
+- Esc closes the settings screen only (the menu under it stays open).
+
+## Code conventions (Chapter 1 dream-town look, added 2026-12-05)
+- **Tripo Studio models** (`assets/dream_town/`, baked by `tools/tripo_bake.py`) face **+X** in
+  Godot (not +Z like the older API exports). Each is used through a wrapper scene in
+  `scenes/props/dream_town/` that scales and turns it to fill the old part's place, so the
+  prop scripts keep their node names (`$Base`, `$Cage`, `$Globe`, `$Body`, `$Head`).
+- (2026-12-06) Only five are in the game: the 1-3 stepping stones (`clock_face.frame`, an opt-in
+  model around the dial, default off), the 1-boss arena lanterns (also the 4-boss moon lanterns),
+  the Dusk Lantern, the cat statue and the candle. The rest of `assets/dream_town/` and the rigged
+  townsfolk (`assets/characters/npc_*.glb`, `scenes/characters/npc_*.tscn`) are kept but not placed.
+- The cat statue was cut in two in Blender so the head turns; its `Head` pivot sits under the
+  model's off-centre head, with the glowing eyes moved onto the face.
+- NPC rigs: `tools/rig_npc.py` (Mixamo bones from the mesh shape, distance weights) and
+  `scenes/characters/townsfolk_model.gd` (lowers the T-pose arms at load).
+
 ## Assets
 - All assets live in `assets/` and are listed in `assets/ASSETS.md` with their license.
 - Read `assets/ASSETS.md` before using anything, and pick assets by file name.
@@ -555,6 +584,11 @@ These first-person changes to the Story Bible are approved. Follow them when bui
 - **Cutscenes:** camera stays in Ren's eyes, turned by scripted moves (look up at the clock, lower to
   kneel). Only the True Ending's "pull back out the window" is a free camera shot, never showing Ren's
   face. The Somnarch's unmasking is the first time the player sees Ren's face.
+
+**Townsfolk**
+- (Asked for on 2026-11-30) The 1-1 townsfolk wander the whole square (walk to a random spot,
+  stand idle a few seconds, repeat) instead of the Bible's "walk in slow circles". The 1-boss
+  townsfolk far below still walk in circles.
 
 **Text changes**
 - Tide Keeper, Phase 3: Ren's line is "I know. That's the problem. It doesn't feel like anything."

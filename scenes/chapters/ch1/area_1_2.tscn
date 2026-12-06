@@ -506,3 +506,13 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 3)
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 4.7, -21)
 size = Vector3(16, 9, 46)
 density = 40.0
+
+; Mist over the plaza and the dark alley (z -44 to -106). It waits (emitting off) until the
+; Lamplighter blows the lanterns out; then area_1_2.gd's _go_dark() rolls it in. Darker than the
+; street mist, so it doesn't light up the alley (its darkness is the puzzle).
+[node name="AlleyMist" parent="." instance=ExtResource("mist")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 4.7, -75)
+emitting = false
+size = Vector3(18, 9, 62)
+density = 25.0
+tint = Color(0.42, 0.38, 0.55, 1)

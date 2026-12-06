@@ -70,10 +70,18 @@ var checkpoint_yaw: float = 0.0
 ## Lowered in Ch. 3 after Mote's confession.
 var mote_hud_strength: float = 1.0
 
-# Settings (a settings screen edits these in Phase 6).
-var mouse_sensitivity: float = 0.0025
+# Settings (the settings screen, scenes/ui/settings_menu.tscn, edits these).
+# They are kept in their own file, so they survive a new game.
+const SETTINGS_PATH := "user://settings.cfg"
+const DEFAULT_MOUSE_SENSITIVITY := 0.0025
+## Tests point this at a scratch file so they never touch the player's settings.
+var settings_path := SETTINGS_PATH
+var mouse_sensitivity: float = DEFAULT_MOUSE_SENSITIVITY
 ## Dream Lens: false = hold Right Click (default), true = click to raise/lower.
 var lens_toggle: bool = false
+## Volume of each audio bus, linear (0 = silent, 1 = full). The Master volume
+## starts low on purpose (20%) so the game never opens loud.
+var volumes := {"Master": 0.2, "Music": 1.0, "SFX": 1.0, "Voice": 1.0}
 
 ## Story progress: anything that should only happen once. Name flags after the
 ## area they belong to, "<area id>:<beat>", e.g. "1-1:opening".
@@ -104,6 +112,7 @@ var fragments: Dictionary = {}
 func _ready() -> void:
 	_load_areas()
 	_load_fragments()
+	load_settings()
 	reset()
 	# Hide (or show) each placeholder label as soon as its scene loads.
 	get_tree().node_added.connect(func(node: Node):
@@ -227,6 +236,36 @@ func preload_area(area_id: String) -> void:
 
 func go_to_main_menu() -> void:
 	LoadingScreen.change_scene(MAIN_MENU_SCENE)
+
+
+# --- Settings --------------------------------------------------------------
+
+## Read the settings file (missing file or keys = keep the defaults) and apply them.
+func load_settings() -> void:
+	var cfg := ConfigFile.new()
+	if cfg.load(settings_path) == OK:
+		for bus in volumes:
+			volumes[bus] = clampf(float(cfg.get_value("audio", bus, volumes[bus])), 0.0, 1.0)
+		mouse_sensitivity = float(cfg.get_value("controls", "mouse_sensitivity", mouse_sensitivity))
+		lens_toggle = bool(cfg.get_value("controls", "lens_toggle", lens_toggle))
+	apply_volumes()
+
+
+func save_settings() -> void:
+	var cfg := ConfigFile.new()
+	for bus in volumes:
+		cfg.set_value("audio", bus, volumes[bus])
+	cfg.set_value("controls", "mouse_sensitivity", mouse_sensitivity)
+	cfg.set_value("controls", "lens_toggle", lens_toggle)
+	var err := cfg.save(settings_path)
+	if err != OK:
+		push_warning("GameState: couldn't save settings (error %d)." % err)
+
+
+## Push `volumes` to the audio buses.
+func apply_volumes() -> void:
+	for bus in volumes:
+		AudioManager.set_bus_volume(bus, volumes[bus])
 
 
 # --- Abilities -----------------------------------------------------------

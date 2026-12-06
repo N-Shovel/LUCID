@@ -162,7 +162,7 @@ func play_sound_at(sound_name: String, position: Vector3, volume_db: float = 0.0
 	player.play()
 
 
-## volume is linear: 0.0 = silent, 1.0 = full. (Settings sliders use this in Phase 6.)
+## volume is linear: 0.0 = silent, 1.0 = full. (The settings screen uses this.)
 func set_bus_volume(bus: String, volume: float) -> void:
 	var index := AudioServer.get_bus_index(bus)
 	if index == -1:

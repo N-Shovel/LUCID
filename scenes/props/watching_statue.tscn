@@ -3,9 +3,9 @@
 [ext_resource type="Script" path="res://scenes/props/watching_statue.gd" id="1_statue"]
 [ext_resource type="Script" path="res://scripts/systems/dream_error.gd" id="2_error"]
 
-[ext_resource type="PackedScene" path="res://assets/town/watching_cat_body.glb" id="Body"]
+[ext_resource type="PackedScene" path="res://scenes/props/dream_town/cat_body.tscn" id="Body"]
 
-[ext_resource type="PackedScene" path="res://assets/town/watching_cat_head.glb" id="Skull"]
+[ext_resource type="PackedScene" path="res://scenes/props/dream_town/cat_head.tscn" id="Skull"]
 
 [sub_resource type="BoxShape3D" id="Shape_aim"]
 size = Vector3(0.9, 1.5, 0.9)
@@ -39,7 +39,8 @@ shape = SubResource("Shape_aim")
 [node name="Body" parent="." instance=ExtResource("Body")]
 
 [node name="Head" type="Node3D" parent="."]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.05, 0)
+; The pivot sits under the cat's head (the model's head is off-centre on its body).
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.156, 1.05, 0)
 
 [node name="Skull" parent="Head" instance=ExtResource("Skull")]
 
@@ -48,22 +49,22 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.05, 0)
 visible = false
 
 [node name="LidLeft" type="MeshInstance3D" parent="Head/Lids"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.106, 0.069, -0.203)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.127, 0.11, -0.28)
 mesh = SubResource("Mesh_lid")
 
 [node name="LidRight" type="MeshInstance3D" parent="Head/Lids"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.106, 0.069, -0.203)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.023, 0.11, -0.28)
 mesh = SubResource("Mesh_lid")
 
 [node name="Eyes" type="Node3D" parent="Head"]
 
 [node name="EyeLeft" type="MeshInstance3D" parent="Head/Eyes"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.106, 0.069, -0.203)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.127, 0.11, -0.28)
 mesh = SubResource("Mesh_eye")
 surface_material_override/0 = SubResource("Mat_eye")
 
 [node name="EyeRight" type="MeshInstance3D" parent="Head/Eyes"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.106, 0.069, -0.203)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.023, 0.11, -0.28)
 mesh = SubResource("Mesh_eye")
 surface_material_override/0 = SubResource("Mat_eye")
 
