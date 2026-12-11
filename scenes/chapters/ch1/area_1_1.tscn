@@ -358,7 +358,7 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 9, 0, -6)
 appearance = ExtResource("art_baker")
 display_name = "Baker"
 color = Color(0.95, 0.75, 0.55, 1)
-walk_radius = 1.8
+wander_area = Rect2(-9.5, -10, 18.5, 20)
 walk_speed = 0.45
 
 [node name="OldWoman" parent="Townsfolk" unique_id=1345148677 instance=ExtResource("9_npc_placeh")]
@@ -366,16 +366,15 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -5, 0, -2)
 appearance = ExtResource("art_old_woman")
 display_name = "Old Woman"
 color = Color(0.6, 0.6, 0.75, 1)
-walk_radius = 2.5
+wander_area = Rect2(-9.5, -10, 18.5, 20)
 walk_speed = 0.35
-clockwise = true
 
 [node name="Child" parent="Townsfolk" unique_id=2084226374 instance=ExtResource("9_npc_placeh")]
 transform = Transform3D(0.7, 0, 0, 0, 0.7, 0, 0, 0, 0.7, 4, 0, 8)
 appearance = ExtResource("art_child")
 display_name = "Child"
 color = Color(0.55, 0.8, 0.6, 1)
-walk_radius = 2
+wander_area = Rect2(-9.5, -10, 18.5, 20)
 walk_speed = 0.6
 
 [node name="MemoryFragment1" parent="." unique_id=1665837301 instance=ExtResource("10_memory_fra")]
