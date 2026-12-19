@@ -1,24 +1,52 @@
-[gd_scene load_steps=5 format=3]
+[gd_scene format=3]
 
 [ext_resource type="Script" path="res://scenes/props/memory_bubble.gd" id="1_bubble"]
+[ext_resource type="Shader" path="res://scenes/props/materials/air_bubble.gdshader" id="2_film"]
 
 [sub_resource type="SphereShape3D" id="Shape_bubble"]
 radius = 0.7
 
-[sub_resource type="StandardMaterial3D" id="Mat_bubble"]
-transparency = 1
-albedo_color = Color(1, 0.75, 0.4, 0.6)
-emission_enabled = true
-emission = Color(1, 0.65, 0.3, 1)
-emission_energy_multiplier = 1.5
-rim_enabled = true
+[sub_resource type="ShaderMaterial" id="Mat_film"]
+render_priority = 1
+shader = ExtResource("2_film")
+
+[sub_resource type="ShaderMaterial" id="Mat_film_small"]
+render_priority = 1
+shader = ExtResource("2_film")
+shader_parameter/wobble = 0.0
 
 [sub_resource type="SphereMesh" id="Mesh_bubble"]
-material = SubResource("Mat_bubble")
+material = SubResource("Mat_film")
 radius = 0.4
 height = 0.8
+radial_segments = 24
+rings = 12
 
-; Trigger layer 7 (64), watches the player (2).
+[sub_resource type="StandardMaterial3D" id="Mat_core"]
+shading_mode = 0
+albedo_color = Color(1, 0.78, 0.45, 1)
+
+[sub_resource type="SphereMesh" id="Mesh_core"]
+material = SubResource("Mat_core")
+radius = 0.09
+height = 0.18
+radial_segments = 10
+rings = 5
+
+[sub_resource type="SphereMesh" id="Mesh_tiny"]
+material = SubResource("Mat_film_small")
+radius = 0.045
+height = 0.09
+radial_segments = 8
+rings = 4
+
+[sub_resource type="Curve" id="Curve_shrink"]
+_data = [Vector2(0, 0.4), 0.0, 0.0, 0, 0, Vector2(0.2, 1), 0.0, 0.0, 0, 0, Vector2(1, 0.6), 0.0, 0.0, 0, 0]
+point_count = 3
+
+; Warm Memory: an air bubble you swim through to breathe. Trigger layer 7 (64), watches the
+; player (2). The shell is a soap-film shader (clear middle, bright rim), the warm core is
+; the memory inside, Trail lets tiny bubbles rise from it, and Pop bursts when it's taken.
 [node name="MemoryBubble" type="Area3D"]
 collision_layer = 64
 collision_mask = 2
@@ -31,6 +59,47 @@ shape = SubResource("Shape_bubble")
 [node name="Orb" type="MeshInstance3D" parent="."]
 cast_shadow = 0
 mesh = SubResource("Mesh_bubble")
+
+[node name="Core" type="MeshInstance3D" parent="."]
+cast_shadow = 0
+mesh = SubResource("Mesh_core")
+
+[node name="Trail" type="CPUParticles3D" parent="."]
+cast_shadow = 0
+amount = 6
+lifetime = 2.2
+mesh = SubResource("Mesh_tiny")
+emission_shape = 1
+emission_sphere_radius = 0.3
+direction = Vector3(0, 1, 0)
+spread = 20.0
+gravity = Vector3(0, 0.6, 0)
+initial_velocity_min = 0.15
+initial_velocity_max = 0.35
+scale_amount_min = 0.5
+scale_amount_max = 1.2
+scale_amount_curve = SubResource("Curve_shrink")
+
+[node name="Pop" type="CPUParticles3D" parent="."]
+cast_shadow = 0
+emitting = false
+amount = 16
+lifetime = 0.9
+one_shot = true
+explosiveness = 1.0
+mesh = SubResource("Mesh_tiny")
+emission_shape = 1
+emission_sphere_radius = 0.3
+direction = Vector3(0, 1, 0)
+spread = 180.0
+gravity = Vector3(0, 1.5, 0)
+initial_velocity_min = 0.8
+initial_velocity_max = 1.8
+damping_min = 2.0
+damping_max = 3.0
+scale_amount_min = 0.6
+scale_amount_max = 1.4
+scale_amount_curve = SubResource("Curve_shrink")
 
 [node name="Light" type="OmniLight3D" parent="."]
 light_color = Color(1, 0.7, 0.4, 1)

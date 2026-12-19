@@ -5,7 +5,6 @@ extends StaticBody3D
 ##   Both go back to a normal clock when noticed (restore_normal, see dream_error.gd).
 ## - With a BendSpin child: the Ch. 1 time puzzle. Hold E to spin the hands; on
 ##   release they snap to the nearest hour. The face glows gold at `target_hour`.
-## PLACEHOLDER look: flat disc, Label3D numbers, box hands.
 
 ## Emitted after the hands snap to an hour (the time puzzle listens to this).
 signal settled(hour: int)
@@ -20,6 +19,7 @@ const GOLD := Color(1.0, 0.78, 0.3)
 	set(value):
 		shown_time = value
 		_update_hands()
+		_update_glow()
 ## Hours per second the hands move by themselves. Negative = runs backward.
 @export var tick_speed := 0.0
 ## The face glows gold while it shows this hour. -1 = never.
@@ -27,6 +27,7 @@ const GOLD := Color(1.0, 0.78, 0.3)
 
 var _face_material: StandardMaterial3D
 var _snap_tween: Tween
+var _turning := false
 
 @onready var numbers: Node3D = $Numbers
 @onready var hour_hand: Node3D = $HourHand
@@ -34,7 +35,16 @@ var _snap_tween: Tween
 @onready var face: MeshInstance3D = $Face
 
 
+## A model around the dial instead of the plain rim and bezel (Chapter 1: the
+## brass surround, or the floating stepping-stone dial).
+@export var frame: PackedScene
+
+
 func _ready() -> void:
+	if frame:
+		$Rim.hide()
+		$Bezel.hide()
+		add_child(frame.instantiate())
 	_build_numbers()
 	# Every copy of this scene shares one face material; give this one its own
 	# so glowing one clock doesn't light up all of them.
@@ -82,8 +92,8 @@ func _process(delta: float) -> void:
 func spin(hours_delta: float) -> void:
 	if _snap_tween:
 		_snap_tween.kill()
+	_turning = true
 	shown_time += hours_delta
-	_update_glow()
 
 
 ## Click the hands to the nearest whole hour.
@@ -91,9 +101,12 @@ func snap() -> void:
 	var hour := roundf(shown_time)
 	if _snap_tween:
 		_snap_tween.kill()
+	_turning = true
+	_update_glow()
 	_snap_tween = create_tween().set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
 	_snap_tween.tween_property(self, "shown_time", hour, 0.25)
 	_snap_tween.tween_callback(func():
+		_turning = false
 		AudioManager.play_sound("snap")
 		_update_glow()
 		settled.emit(current_hour()))
@@ -106,17 +119,17 @@ func current_hour() -> int:
 
 
 func is_at_target() -> bool:
-	return target_hour > 0 and is_equal_approx(shown_time, roundf(shown_time)) and current_hour() == target_hour
+	return not _turning and target_hour > 0 and shown_time == roundf(shown_time) and current_hour() == target_hour
 
 
 func _update_glow() -> void:
-	if _face_material == null:
+	if _face_material == null or target_hour < 1:
 		return
 	var glowing := is_at_target()
 	_face_material.albedo_color = GOLD if glowing else FACE_COLOR
 	_face_material.emission_enabled = glowing
 	_face_material.emission = GOLD
-	_face_material.emission_energy_multiplier = 1.5
+	_face_material.emission_energy_multiplier = 0.65
 
 
 func _update_hands() -> void:

@@ -1,0 +1,10 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scenes/props/porcelain_mask.gd" id="1_mask"]
+
+; Built in code (see porcelain_mask.gd). Faces +Z (the plate is on the +Z side):
+; rotate it to face the middle of the hall.
+[node name="PorcelainMask" type="StaticBody3D"]
+collision_layer = 8
+collision_mask = 0
+script = ExtResource("1_mask")

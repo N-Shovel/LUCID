@@ -1,5 +1,7 @@
-[gd_scene load_steps=26 format=3]
+[gd_scene format=3]
 
+[ext_resource type="PackedScene" path="res://scenes/props/hidden_platform.tscn" id="20_hidden"]
+[ext_resource type="PackedScene" path="res://scenes/props/sealed_door.tscn" id="21_sealed"]
 [ext_resource type="Script" path="res://scenes/chapters/test_room/test_room.gd" id="1_room"]
 [ext_resource type="Shader" path="res://scenes/props/materials/placeholder_grid.gdshader" id="2_grid"]
 [ext_resource type="PackedScene" path="res://scenes/player/player.tscn" id="3_player"]
@@ -71,6 +73,8 @@ shader_parameter/line_width = 0.03
 ;   East:       PULSE station (two test Drowsers)
 ;   South-east: SWIM station (5 m deep pool with Warm Memory bubbles)
 ;   Center:     TALK (Baker) and a lantern post (tap E = look, hold E = Bend)
+;   North-west: ECHO CALL station (three hidden platforms; press F to see them)
+;   South-west: UNLOCK station (a sealed door; tap E with the Unlock ability)
 [node name="TestRoom" type="Node3D"]
 script = ExtResource("1_room")
 
@@ -184,6 +188,27 @@ Warm Memory bubbles restore Air"
 font_size = 48
 outline_size = 10
 
+[node name="EchoCallSign" type="Label3D" parent="Signs"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -11, 3.2, -6)
+text = "ECHO CALL [F]
+Hidden platforms answer
+(climb them to the corner)"
+font_size = 48
+outline_size = 10
+
+; ECHO CALL station: invisible (but solid) steps up into the north-west corner.
+[node name="HiddenPlatforms" type="Node3D" parent="."]
+
+[node name="Step1" parent="HiddenPlatforms" instance=ExtResource("20_hidden")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -12, 0.7, -9)
+
+[node name="Step2" parent="HiddenPlatforms" instance=ExtResource("20_hidden")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -14.5, 1.4, -11.5)
+
+[node name="Step3" parent="HiddenPlatforms" instance=ExtResource("20_hidden")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -17, 2.1, -14)
+size = Vector3(4, 0.3, 4)
+
 [node name="Clock13" parent="." instance=ExtResource("4_clock")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6, 4, -19.8)
 
@@ -250,6 +275,10 @@ respawn_seconds = 8.0
 [node name="BubbleC" parent="." instance=ExtResource("14_bubble")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 11, -4.2, 9)
 respawn_seconds = 8.0
+
+; UNLOCK station: a free-standing sealed door (tap E: only opens with Unlock, Anchor 3).
+[node name="SealedDoor" parent="." instance=ExtResource("21_sealed")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -14, 0, 12)
 
 [editable path="Clock13"]
 [editable path="UpwardFountain"]

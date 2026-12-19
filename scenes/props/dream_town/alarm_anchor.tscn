@@ -1,0 +1,10 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://assets/dream_town/vintage_alarm_clock_(1).glb" id="1_model"]
+
+; Chapter 1 dream-town look (Tripo model). Anchor 1: the alarm clock in working order.
+; Scaled and turned to fill the old part's place.
+[node name="AlarmAnchor" type="Node3D"]
+
+[node name="Model" parent="." instance=ExtResource("1_model")]
+transform = Transform3D(0, 0, -0.79511, 0, 0.79511, 0, 0.79511, 0, 0, 0, -0.3, 0.005)

@@ -1,0 +1,10 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://assets/dream_town/vintage_alarm_clock.glb" id="1_model"]
+
+; Chapter 1 dream-town look (Tripo model). The broken alarm clock in the 1-2 alley.
+; Scaled and turned to fill the old part's place.
+[node name="AlarmBroken" type="Node3D"]
+
+[node name="Model" parent="." instance=ExtResource("1_model")]
+transform = Transform3D(0, 0, -0.6524, 0, 0.6524, 0, 0.6524, 0, 0, -0.01033, -0.28, 0.025)

@@ -29,6 +29,7 @@ const RETURN_SECONDS := 4.0
 		grade = value
 		if is_node_ready():
 			$Letter.text = value
+			$TopLetter.text = value
 
 var _home := Vector3.ZERO
 var _busy := false
@@ -41,6 +42,7 @@ var _tween: Tween
 
 func _ready() -> void:
 	$Letter.text = grade
+	$TopLetter.text = grade
 	if Engine.is_editor_hint():
 		return
 	_home = position
@@ -74,6 +76,7 @@ func reset() -> void:
 	_material.albedo_color.a = 1.0
 	_material.transparency = BaseMaterial3D.TRANSPARENCY_DISABLED
 	$Letter.modulate.a = 1.0
+	$TopLetter.modulate.a = 1.0
 
 
 ## D/F: gone the moment Ren's feet reach it (even mid-jump), so a quick
@@ -110,6 +113,7 @@ func _crumble() -> void:
 	tween.tween_property(self, "rotation:z", randf_range(-0.6, 0.6), 1.0)
 	tween.tween_property(_material, "albedo_color:a", 0.0, 1.0)
 	tween.tween_property($Letter, "modulate:a", 0.0, 0.6)
+	tween.tween_property($TopLetter, "modulate:a", 0.0, 0.6)
 	tween.chain().tween_interval(RETURN_SECONDS)
 	tween.chain().tween_callback(reset)
 

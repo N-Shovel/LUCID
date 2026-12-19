@@ -1,10 +1,11 @@
-[gd_scene load_steps=8 format=3]
+[gd_scene load_steps=7 format=3]
 
 [ext_resource type="Script" path="res://scenes/props/memory_fragment.gd" id="1_frag"]
 [ext_resource type="Script" path="res://scripts/systems/interactable.gd" id="2_inter"]
+[ext_resource type="PackedScene" path="res://assets/town/memory_glass.glb" id="3_glass"]
 
 [sub_resource type="BoxShape3D" id="Shape_frag"]
-size = Vector3(0.6, 1.2, 0.6)
+size = Vector3(0.6, 1.4, 0.6)
 
 [sub_resource type="CylinderMesh" id="Mesh_stand"]
 top_radius = 0.05
@@ -14,15 +15,6 @@ height = 0.9
 [sub_resource type="StandardMaterial3D" id="Mat_stand"]
 albedo_color = Color(0.25, 0.2, 0.3, 1)
 
-[sub_resource type="BoxMesh" id="Mesh_note"]
-size = Vector3(0.35, 0.35, 0.02)
-
-[sub_resource type="StandardMaterial3D" id="Mat_note"]
-albedo_color = Color(1, 0.92, 0.35, 1)
-emission_enabled = true
-emission = Color(1, 0.85, 0.3, 1)
-emission_energy_multiplier = 1.2
-
 ; Layer 4 ("interactable" = 8): solid, and the aim ray can hit it.
 [node name="MemoryFragment" type="StaticBody3D"]
 collision_layer = 8
@@ -30,7 +22,7 @@ collision_mask = 0
 script = ExtResource("1_frag")
 
 [node name="CollisionShape3D" type="CollisionShape3D" parent="."]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.6, 0)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.7, 0)
 shape = SubResource("Shape_frag")
 
 [node name="Stand" type="MeshInstance3D" parent="."]
@@ -38,16 +30,14 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.45, 0)
 mesh = SubResource("Mesh_stand")
 surface_material_override/0 = SubResource("Mat_stand")
 
-[node name="Note" type="MeshInstance3D" parent="."]
-transform = Transform3D(0.966, 0, 0.259, 0, 1, 0, -0.259, 0, 0.966, 0, 1.05, 0)
-mesh = SubResource("Mesh_note")
-surface_material_override/0 = SubResource("Mat_note")
+[node name="Shard" parent="." instance=ExtResource("3_glass")]
+position = Vector3(0, 1.12, 0)
+rotation = Vector3(-0.1, 0.22, -0.06)
 
 [node name="Light" type="OmniLight3D" parent="."]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.1, 0.3)
-light_color = Color(1, 0.9, 0.5, 1)
-light_energy = 0.6
-omni_range = 2.5
+position = Vector3(0, 1.12, 0)
+light_energy = 0.55
+omni_range = 2.0
 
 [node name="Label3D" type="Label3D" parent="." groups=["debug_label"]]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.6, 0)

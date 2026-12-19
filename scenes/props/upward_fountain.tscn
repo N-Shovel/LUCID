@@ -1,19 +1,13 @@
-[gd_scene load_steps=12 format=3]
+[gd_scene format=3]
 
 [ext_resource type="Script" path="res://scripts/systems/dream_error.gd" id="1_error"]
 [ext_resource type="Script" path="res://scenes/props/upward_fountain.gd" id="2_fountain"]
 
+[ext_resource type="PackedScene" path="res://assets/town/fountain_basin.glb" id="basin"]
+
 [sub_resource type="CylinderShape3D" id="Shape_basin"]
 height = 0.6
 radius = 1.5
-
-[sub_resource type="CylinderMesh" id="Mesh_basin"]
-top_radius = 1.5
-bottom_radius = 1.6
-height = 0.6
-
-[sub_resource type="StandardMaterial3D" id="Mat_stone"]
-albedo_color = Color(0.55, 0.5, 0.6, 1)
 
 [sub_resource type="CylinderShape3D" id="Shape_column"]
 height = 3.5
@@ -36,8 +30,10 @@ emission = Color(0.3, 0.6, 0.9, 1)
 
 [sub_resource type="SphereMesh" id="Mesh_drop"]
 material = SubResource("Mat_drop")
-radius = 0.06
-height = 0.12
+radius = 0.032
+height = 0.106
+radial_segments = 8
+rings = 4
 
 [sub_resource type="CylinderMesh" id="Mesh_pool"]
 top_radius = 1.35
@@ -45,10 +41,11 @@ bottom_radius = 1.35
 height = 0.05
 
 [sub_resource type="StandardMaterial3D" id="Mat_pool"]
-albedo_color = Color(0.3, 0.6, 0.8, 1)
+albedo_color = Color(0.19, 0.55, 0.57, 1)
+metallic = 0.22
 roughness = 0.1
 
-; PLACEHOLDER fountain: a stone basin with water droplets that rise instead of fall.
+; The removable basin model surrounds the animated pool and the dream-error droplets.
 [node name="UpwardFountain" type="StaticBody3D"]
 script = ExtResource("2_fountain")
 collision_layer = 8
@@ -58,10 +55,7 @@ collision_mask = 0
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.3, 0)
 shape = SubResource("Shape_basin")
 
-[node name="Basin" type="MeshInstance3D" parent="."]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.3, 0)
-mesh = SubResource("Mesh_basin")
-surface_material_override/0 = SubResource("Mat_stone")
+[node name="Basin" parent="." instance=ExtResource("basin")]
 
 [node name="Pool" type="MeshInstance3D" parent="."]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.61, 0)
@@ -70,7 +64,7 @@ surface_material_override/0 = SubResource("Mat_pool")
 
 [node name="Droplets" type="GPUParticles3D" parent="."]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.7, 0)
-amount = 80
+amount = 108
 lifetime = 1.4
 process_material = SubResource("Particles_water")
 draw_pass_1 = SubResource("Mesh_drop")

@@ -1,0 +1,15 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scenes/bosses/ink_mark.gd" id="1_ink"]
+
+; A red-ink X on the floor. The script builds both bars' meshes.
+[node name="InkMark" type="Node3D"]
+script = ExtResource("1_ink")
+
+[node name="BarA" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.7071, 0, 0.7071, 0, 1, 0, -0.7071, 0, 0.7071, 0, 0.03, 0)
+cast_shadow = 0
+
+[node name="BarB" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.7071, 0, -0.7071, 0, 1, 0, 0.7071, 0, 0.7071, 0, 0.035, 0)
+cast_shadow = 0

@@ -1,0 +1,208 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scenes/props/drain.gd" id="1_drain"]
+[ext_resource type="Script" path="res://scenes/props/drain_bend.gd" id="2_bend"]
+
+[sub_resource type="StandardMaterial3D" id="Mat_enamel"]
+albedo_color = Color(0.9, 0.9, 0.86, 1)
+roughness = 0.3
+
+[sub_resource type="StandardMaterial3D" id="Mat_iron"]
+albedo_color = Color(0.25, 0.26, 0.28, 1)
+roughness = 0.5
+metallic = 0.7
+
+[sub_resource type="StandardMaterial3D" id="Mat_wood"]
+albedo_color = Color(0.42, 0.28, 0.18, 1)
+roughness = 0.7
+
+[sub_resource type="StandardMaterial3D" id="Mat_zinc"]
+albedo_color = Color(0.55, 0.58, 0.6, 1)
+roughness = 0.4
+metallic = 0.6
+
+[sub_resource type="StandardMaterial3D" id="Mat_plug"]
+albedo_color = Color(0.15, 0.15, 0.17, 1)
+roughness = 0.5
+
+[sub_resource type="StandardMaterial3D" id="Mat_swirl"]
+transparency = 1
+shading_mode = 0
+albedo_color = Color(0.6, 0.85, 1, 0.6)
+
+[sub_resource type="BoxShape3D" id="Box_ShapeBathtub"]
+size = Vector3(1.8, 0.8, 0.85)
+
+[sub_resource type="BoxShape3D" id="Box_ShapeSink"]
+size = Vector3(0.9, 0.9, 0.6)
+
+[sub_resource type="BoxShape3D" id="Box_ShapeGrate"]
+size = Vector3(1, 0.06, 1)
+
+[sub_resource type="BoxShape3D" id="Box_ShapeGutter"]
+size = Vector3(0.6, 2.4, 0.4)
+
+[sub_resource type="CylinderMesh" id="Mesh_plug"]
+top_radius = 0.07
+bottom_radius = 0.08
+height = 0.06
+material = SubResource("Mat_plug")
+
+[sub_resource type="TorusMesh" id="Mesh_swirl"]
+inner_radius = 0.08
+outer_radius = 0.3
+material = SubResource("Mat_swirl")
+
+; PLACEHOLDER drain (see drain.gd). One model + collision shape per kind; the script shows the
+; one matching `kind`. The Bend child opens it (hold E).
+
+[node name="Drain" type="StaticBody3D"]
+script = ExtResource("1_drain")
+
+[node name="ShapeBathtub" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.4, 0)
+shape = SubResource("Box_ShapeBathtub")
+
+[node name="ShapeSink" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.45, 0)
+shape = SubResource("Box_ShapeSink")
+
+[node name="ShapeGrate" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.03, 0)
+shape = SubResource("Box_ShapeGrate")
+
+[node name="ShapeGutter" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.2, 0)
+shape = SubResource("Box_ShapeGutter")
+
+[node name="Models" type="Node3D" parent="."]
+
+[node name="Bathtub" type="CSGCombiner3D" parent="Models"]
+
+[node name="Tub" type="CSGBox3D" parent="Models/Bathtub"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.45, 0)
+size = Vector3(1.8, 0.6, 0.85)
+material = SubResource("Mat_enamel")
+
+[node name="Hollow" type="CSGBox3D" parent="Models/Bathtub"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.55, 0)
+size = Vector3(1.6, 0.6, 0.65)
+operation = 2
+material = SubResource("Mat_enamel")
+
+[node name="Foot1" type="CSGBox3D" parent="Models/Bathtub"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.75, 0.08, -0.3)
+size = Vector3(0.1, 0.16, 0.1)
+material = SubResource("Mat_iron")
+
+[node name="Foot2" type="CSGBox3D" parent="Models/Bathtub"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.75, 0.08, -0.3)
+size = Vector3(0.1, 0.16, 0.1)
+material = SubResource("Mat_iron")
+
+[node name="Foot3" type="CSGBox3D" parent="Models/Bathtub"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.75, 0.08, 0.3)
+size = Vector3(0.1, 0.16, 0.1)
+material = SubResource("Mat_iron")
+
+[node name="Foot4" type="CSGBox3D" parent="Models/Bathtub"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.75, 0.08, 0.3)
+size = Vector3(0.1, 0.16, 0.1)
+material = SubResource("Mat_iron")
+
+[node name="Sink" type="CSGCombiner3D" parent="Models"]
+
+[node name="Cabinet" type="CSGBox3D" parent="Models/Sink"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.4, 0)
+size = Vector3(0.9, 0.8, 0.6)
+material = SubResource("Mat_wood")
+
+[node name="Basin" type="CSGBox3D" parent="Models/Sink"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.86, 0)
+size = Vector3(0.9, 0.14, 0.6)
+material = SubResource("Mat_enamel")
+
+[node name="Bowl" type="CSGBox3D" parent="Models/Sink"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.9, 0)
+size = Vector3(0.7, 0.14, 0.42)
+operation = 2
+material = SubResource("Mat_enamel")
+
+[node name="Tap" type="CSGBox3D" parent="Models/Sink"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.05, -0.25)
+size = Vector3(0.06, 0.25, 0.06)
+material = SubResource("Mat_zinc")
+
+[node name="Grate" type="CSGCombiner3D" parent="Models"]
+
+[node name="Frame" type="CSGBox3D" parent="Models/Grate"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.03, 0)
+size = Vector3(1, 0.06, 1)
+material = SubResource("Mat_iron")
+
+[node name="Slot1" type="CSGBox3D" parent="Models/Grate"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.32, 0.03, 0)
+size = Vector3(0.08, 0.08, 0.8)
+operation = 2
+material = SubResource("Mat_iron")
+
+[node name="Slot2" type="CSGBox3D" parent="Models/Grate"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.16, 0.03, 0)
+size = Vector3(0.08, 0.08, 0.8)
+operation = 2
+material = SubResource("Mat_iron")
+
+[node name="Slot3" type="CSGBox3D" parent="Models/Grate"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.03, 0)
+size = Vector3(0.08, 0.08, 0.8)
+operation = 2
+material = SubResource("Mat_iron")
+
+[node name="Slot4" type="CSGBox3D" parent="Models/Grate"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.16, 0.03, 0)
+size = Vector3(0.08, 0.08, 0.8)
+operation = 2
+material = SubResource("Mat_iron")
+
+[node name="Slot5" type="CSGBox3D" parent="Models/Grate"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.32, 0.03, 0)
+size = Vector3(0.08, 0.08, 0.8)
+operation = 2
+material = SubResource("Mat_iron")
+
+[node name="Gutter" type="CSGCombiner3D" parent="Models"]
+
+[node name="Pipe" type="CSGBox3D" parent="Models/Gutter"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.2, 0)
+size = Vector3(0.18, 2.4, 0.18)
+material = SubResource("Mat_zinc")
+
+[node name="Hopper" type="CSGBox3D" parent="Models/Gutter"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.3, 0)
+size = Vector3(0.5, 0.25, 0.35)
+material = SubResource("Mat_zinc")
+
+[node name="Shoe" type="CSGBox3D" parent="Models/Gutter"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.15, 0.12)
+size = Vector3(0.18, 0.18, 0.4)
+material = SubResource("Mat_zinc")
+
+[node name="Plug" type="MeshInstance3D" parent="."]
+mesh = SubResource("Mesh_plug")
+
+[node name="Swirl" type="MeshInstance3D" parent="."]
+mesh = SubResource("Mesh_swirl")
+
+[node name="Bend" type="Node" parent="."]
+script = ExtResource("2_bend")
+lucidity_cost = 10
+required = true
+bend_time = 1
+max_range = 3.5
+
+[node name="Label3D" type="Label3D" parent="." groups=["debug_label"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.6, 0)
+billboard = 1
+text = "Drain"
+font_size = 28
+outline_size = 6

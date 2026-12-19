@@ -20,7 +20,7 @@ func _process(delta: float) -> void:
 	if not underwater:
 		value += refill_rate * delta
 	elif _owner_locked():
-		# Breath is held while dialogue or a cutscene has control.
+		# Breath is held while dialogue or a cutscene has control (or in debug free-fly).
 		return
 	elif value > 0.0:
 		if not GameState.debug_invincible:
@@ -29,6 +29,7 @@ func _process(delta: float) -> void:
 		drowsiness.add(drowsiness_when_empty * delta)
 
 
+## Movement locked or debug free-fly (see player.is_protected()).
 func _owner_locked() -> bool:
 	var player := get_parent()
-	return player != null and player.has_method("is_movement_locked") and player.is_movement_locked()
+	return player != null and player.has_method("is_protected") and player.is_protected()

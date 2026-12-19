@@ -138,6 +138,26 @@ func _test_area_1_1() -> void:
 	_check(not player.is_in_cutscene(), "skip-cutscenes starts the tutorial right away")
 
 	print("
+[1-1] Townsfolk wander the square")
+	var baker: Node = area.baker
+	baker._idle_left = 0.0
+	await _frames(2)
+	_check(baker._walking and baker.anim.current_animation == "walk", "the Baker sets off to a random spot (walk animation)")
+	var inside := true
+	for i in 6000:
+		if not baker._walking:
+			break
+		var spot: Vector3 = baker.global_position
+		inside = inside and baker.wander_area.grow(0.05).has_point(Vector2(spot.x, spot.z))
+		await get_tree().physics_frame
+	_check(not baker._walking and baker.anim.current_animation == "idle", "then stops there (idle animation)")
+	_check(inside, "and stays inside the square")
+	# Park the townsfolk at their start spots, so none walks into the aim lines below.
+	for person in area.get_node("Townsfolk").get_children():
+		person.wander_area = Rect2()
+		person.position = person._center
+
+	print("
 [Lens] Dream Lens")
 	var fountain_error: DreamError = area.dream_errors[1]
 	await _place(player, Vector3(0, 0, 8), 0)
@@ -237,28 +257,32 @@ func _test_area_1_2() -> void:
 	_check(nav_polygons > 0, "navigation mesh baked (%d polygons)" % nav_polygons)
 	await _pump_dialogue(200, func(): return not DialogueManager.is_active())
 
-	# Lens-only dream error: the shadow looks normal until the lens is up.
+	# The shadow starts wrong, but the lens is still needed to notice it.
 	var shadow: Node = area.get_node("WrongShadow")
 	var shadow_error: DreamError = shadow.get_node("DreamError")
 	await _place(player, Vector3(3.8, 0, -15.5), 0)
-	await Cutscene.look_at(player, shadow.global_position + Vector3(-0.8, 0.3, 0), 0.02)
+	await Cutscene.look_at(player, shadow.to_global(Vector3(-0.8, 0.3, 0)), 0.02)
 	await _frames(5)
-	_check(shadow.normal_shadow.get_active_material(0).albedo_color.a > 0.7 and shadow.wrong_shadow.get_active_material(0).albedo_color.a < 0.05, "without the lens the shadow looks normal")
+	var lamp: Node3D = shadow.get_node("LampPole")
+	var toward_lamp := lamp.position.slide(Vector3.UP).normalized()
+	var wrong_direction: Vector3 = shadow.wrong_shadow.basis.x
+	_check(wrong_direction.is_equal_approx(toward_lamp), "the anomaly points toward its lamp")
+	_check(shadow.wrong_shadow.visible and not shadow.normal_shadow.visible, "the unsolved shadow is visible with the lens down")
+	_check(not shadow_error.is_noticed and not player.aim.target.has("dream_error"), "the shadow cannot be noticed with the lens down")
 	Input.action_press("lens")
 	await _frames(20)
-	_check(shadow.wrong_shadow.get_active_material(0).albedo_color.a > 0.7, "through the lens it points at the lamp")
-	_check(shadow.wrong_shadow.material_overlay != null, "and it shimmers")
+	_check(shadow.wrong_shadow.visible and not shadow.normal_shadow.visible, "raising the lens keeps the shadow pointing toward the lamp until noticed")
 	await _frames(45)
-	_check(shadow_error.is_noticed, "the lens-only error can be noticed")
+	_check(shadow_error.is_noticed, "the shadow error can be noticed through the lens")
 	await _frames(12)
 	_check(shadow.normal_shadow.material_overlay != null and shadow.normal_shadow.material_overlay.albedo_color.g > 0.9, "noticing it flashes the mailbox light green")
 	Input.action_release("lens")
 	await _frames(80)
-	_check(shadow.normal_shadow.get_active_material(0).albedo_color.a > 0.7 and shadow.wrong_shadow.get_active_material(0).albedo_color.a < 0.05, "once noticed it returns to normal (shadow points away from the lamp)")
-	_check(shadow.wrong_shadow.material_overlay == null and shadow.normal_shadow.material_overlay == null, "the flash and the shimmer are gone")
+	_check(shadow.normal_shadow.visible and not shadow.wrong_shadow.visible, "once noticed it returns to normal (shadow points away from the lamp)")
+	_check(shadow.wrong_shadow.material_overlay == null and shadow.normal_shadow.material_overlay == null, "the flash is gone")
 	Input.action_press("lens")
 	await _frames(20)
-	_check(shadow.wrong_shadow.get_active_material(0).albedo_color.a < 0.05, "and it stays normal through the lens")
+	_check(shadow.normal_shadow.visible and not shadow.wrong_shadow.visible, "and it stays normal through the lens")
 	Input.action_release("lens")
 	await _frames(20)
 	_release_all()
@@ -353,6 +377,11 @@ func _test_area_1_3() -> void:
 	var player: CharacterBody3D = area.player
 	await _frames(5)
 
+	var board: MeshInstance3D = area.get_node("TowerSign/Board")
+	var north_wall: CSGBox3D = area.get_node("Level/WallNorth")
+	var board_bounds: AABB = board.global_transform * board.get_aabb()
+	_check(board_bounds.position.z > north_wall.global_position.z + north_wall.size.z / 2.0, "the tower sign's whole board clears the north wall")
+
 	# Ride a Gear A platform: the player goes up with it.
 	var gear_a: Node3D = area.get_node("Gears/GearA")
 	var platform: Node3D = gear_a.get_node("Platforms").get_child(3)  # starts at the bottom
@@ -370,6 +399,8 @@ func _test_area_1_3() -> void:
 
 	# Gear B turns backward; its grinder puts you to sleep. Bend reverses it.
 	var gear_b: Node3D = area.gear_b
+	var maximum_jump: float = player.jump_velocity ** 2 / (2.0 * player._gravity * player.gravity_scale)
+	_check(gear_b.position.y + gear_b.radius + gear_b.platform_size.y / 2 + maximum_jump < 7.15, "neither rim of unrepaired Gear B reaches the north walk")
 	_check(gear_b.is_backward() and gear_b.get_node("Bend").can_bend(), "Gear B starts backward and can be Bent")
 	_check(not gear_a.get_node("Bend").can_bend(), "Gear A (forward) can't be Bent")
 	var grinder: Area3D = gear_b.get_node("Grinder")
@@ -409,6 +440,7 @@ func _test_area_1_3() -> void:
 	await Cutscene.look_at(player, clock.global_position, 0.02)
 	await _frames(3)
 	_check(player.aim.target.has("bendable"), "aim ray finds the clock's Spin")
+	_check(not player.hud.prompt_label.text.is_empty(), "the HUD offers the clock's Bend before the puzzle is solved")
 	var start_time: float = clock.shown_time
 	Input.action_press("interact")
 	await _frames(100)
@@ -419,11 +451,13 @@ func _test_area_1_3() -> void:
 	_check(is_equal_approx(player.lucidity.value, 45.0), "a spin costs 5 Lucidity once")
 	for c in area.clocks:
 		var needed := fposmod(6.0 - c.shown_time, 12.0)
-		c.spin(needed + 0.2)
+		c.spin(needed)
+		_check(not c.is_at_target(), "%s isn't solved until its hands snap on release" % c.name)
 		c.snap()
 	await _frames(40)
 	_check(GameState.has_flag("1-3:clocks_solved"), "all clocks at six solves the puzzle")
 	_check(area.clocks[0].is_at_target(), "a solved clock glows (is at its target hour)")
+	_check(player.hud.prompt_label.text.is_empty(), "the HUD clears the clock's Bend prompt when the puzzle is solved")
 	await _frames(240)
 	var planks_ready := true
 	for plank in area.planks:
@@ -449,3 +483,10 @@ func _test_area_1_3() -> void:
 			break
 	_release_all()
 	_check(GameState.current_area == "1-boss", "climbed the planks to the door (-> 1-boss)")
+	area = await _load_area("1-3")
+	for c in area.clocks:
+		_check(c.is_at_target() and not c.get_node("Spin").can_bend(), "%s stays locked at six on re-entry" % c.name)
+	planks_ready = true
+	for plank in area.planks:
+		planks_ready = planks_ready and plank.visible and plank.collision_layer == 1
+	_check(planks_ready and area.exit_hint.active, "re-entering a solved tower restores the stairs and exit hint")

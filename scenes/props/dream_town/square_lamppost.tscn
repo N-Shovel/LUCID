@@ -1,0 +1,10 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://assets/dream_town/square_lamppost.glb" id="1_model"]
+
+; Chapter 1 dream-town look (Tripo model). The 1-1 square's lamppost (the pole at the origin, the hood leans toward +Z).
+; Scaled and turned to fill the old part's place.
+[node name="SquareLamppost" type="Node3D"]
+
+[node name="Model" parent="." instance=ExtResource("1_model")]
+transform = Transform3D(3.66972, 0, 0, 0, 3.66972, 0, -0, 0, 3.66972, 0, 0, 0.44037)

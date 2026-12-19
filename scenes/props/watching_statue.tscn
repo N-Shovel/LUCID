@@ -1,41 +1,31 @@
-[gd_scene load_steps=11 format=3]
+[gd_scene format=3]
 
 [ext_resource type="Script" path="res://scenes/props/watching_statue.gd" id="1_statue"]
 [ext_resource type="Script" path="res://scripts/systems/dream_error.gd" id="2_error"]
 
+[ext_resource type="PackedScene" path="res://scenes/props/dream_town/cat_body.tscn" id="Body"]
+
+[ext_resource type="PackedScene" path="res://scenes/props/dream_town/cat_head.tscn" id="Skull"]
+
 [sub_resource type="BoxShape3D" id="Shape_aim"]
 size = Vector3(0.9, 1.5, 0.9)
 
-[sub_resource type="CylinderMesh" id="Mesh_body"]
-top_radius = 0.28
-bottom_radius = 0.38
-height = 0.8
-radial_segments = 8
-
-[sub_resource type="StandardMaterial3D" id="Mat_stone"]
-albedo_color = Color(0.5, 0.47, 0.5, 1)
-
-[sub_resource type="SphereMesh" id="Mesh_head"]
-radius = 0.3
-height = 0.55
-radial_segments = 12
-rings = 6
-
-[sub_resource type="PrismMesh" id="Mesh_ear"]
-size = Vector3(0.12, 0.18, 0.08)
-
 [sub_resource type="SphereMesh" id="Mesh_eye"]
-radius = 0.08
-height = 0.16
+radius = 0.045
+height = 0.057
 
 [sub_resource type="StandardMaterial3D" id="Mat_eye"]
 shading_mode = 0
 albedo_color = Color(1, 0.85, 0.3, 1)
 
-[sub_resource type="BoxMesh" id="Mesh_lid"]
-size = Vector3(0.16, 0.025, 0.04)
+[sub_resource type="StandardMaterial3D" id="Etching"]
+albedo_color = Color(0.12, 0.11, 0.15, 1)
 
-; PLACEHOLDER owl statue for the top of the arena's parapet. Faces -Z. Collision is
+[sub_resource type="BoxMesh" id="Mesh_lid"]
+material = SubResource("Etching")
+size = Vector3(0.115, 0.018, 0.023)
+
+; Bronze cat statue for the top of the arena's parapet. Faces -Z. Collision is
 ; layer 8 ("aim_only" = 128): only the aim ray hits it.
 [node name="WatchingStatue" type="StaticBody3D"]
 collision_layer = 128
@@ -46,60 +36,45 @@ script = ExtResource("1_statue")
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.7, 0)
 shape = SubResource("Shape_aim")
 
-[node name="Body" type="MeshInstance3D" parent="."]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.4, 0)
-mesh = SubResource("Mesh_body")
-surface_material_override/0 = SubResource("Mat_stone")
+[node name="Body" parent="." instance=ExtResource("Body")]
 
 [node name="Head" type="Node3D" parent="."]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.05, 0)
+; The pivot sits under the cat's head (the model's head is off-centre on its body).
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.156, 1.05, 0)
 
-[node name="Skull" type="MeshInstance3D" parent="Head"]
-mesh = SubResource("Mesh_head")
-surface_material_override/0 = SubResource("Mat_stone")
-
-[node name="EarLeft" type="MeshInstance3D" parent="Head"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.16, 0.28, 0)
-mesh = SubResource("Mesh_ear")
-surface_material_override/0 = SubResource("Mat_stone")
-
-[node name="EarRight" type="MeshInstance3D" parent="Head"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.16, 0.28, 0)
-mesh = SubResource("Mesh_ear")
-surface_material_override/0 = SubResource("Mat_stone")
+[node name="Skull" parent="Head" instance=ExtResource("Skull")]
 
 ; Closed eyes: two dark lines. Open eyes: two glowing yellow balls.
 [node name="Lids" type="Node3D" parent="Head"]
+visible = false
 
 [node name="LidLeft" type="MeshInstance3D" parent="Head/Lids"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.1, 0.05, -0.27)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.127, 0.11, -0.28)
 mesh = SubResource("Mesh_lid")
 
 [node name="LidRight" type="MeshInstance3D" parent="Head/Lids"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.1, 0.05, -0.27)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.023, 0.11, -0.28)
 mesh = SubResource("Mesh_lid")
 
 [node name="Eyes" type="Node3D" parent="Head"]
-visible = false
 
 [node name="EyeLeft" type="MeshInstance3D" parent="Head/Eyes"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.1, 0.05, -0.24)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.127, 0.11, -0.28)
 mesh = SubResource("Mesh_eye")
 surface_material_override/0 = SubResource("Mat_eye")
 
 [node name="EyeRight" type="MeshInstance3D" parent="Head/Eyes"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.1, 0.05, -0.24)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.023, 0.11, -0.28)
 mesh = SubResource("Mesh_eye")
 surface_material_override/0 = SubResource("Mat_eye")
 
 [node name="Label3D" type="Label3D" parent="." groups=["debug_label"]]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.7, 0)
 billboard = 1
-text = "Owl statue (through the lens: eyes open, watching)"
+text = "Cat statue (tracks Ren)"
 font_size = 28
 outline_size = 8
 
 [node name="DreamError" type="Node" parent="."]
 script = ExtResource("2_error")
 lucidity_reward = 30.0
-lens_only = true

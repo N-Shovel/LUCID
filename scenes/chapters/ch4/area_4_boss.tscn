@@ -1,0 +1,360 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scenes/chapters/ch4/area_4_boss.gd" id="1_area"]
+[ext_resource type="PackedScene" path="res://scenes/player/player.tscn" id="2_player"]
+[ext_resource type="Script" path="res://scenes/props/starfield.gd" id="3_stars"]
+[ext_resource type="PackedScene" path="res://scenes/bosses/somnarch.tscn" id="4_somnarch"]
+[ext_resource type="Script" path="res://scenes/bosses/somnarch_fight.gd" id="5_fight"]
+[ext_resource type="PackedScene" path="res://scenes/props/boss_lantern.tscn" id="6_lantern"]
+[ext_resource type="PackedScene" path="res://scenes/props/water_volume.tscn" id="7_water"]
+[ext_resource type="PackedScene" path="res://scenes/props/answer_panel.tscn" id="8_panel"]
+[ext_resource type="PackedScene" path="res://scenes/props/checkpoint.tscn" id="9_checkpoint"]
+[ext_resource type="PackedScene" path="res://scenes/props/pillow_throne.tscn" id="10_throne"]
+[ext_resource type="Shader" path="res://scenes/props/materials/surface.gdshader" id="surface_shader"]
+[ext_resource type="Texture2D" path="res://assets/textures/floor_tiles_02/floor_tiles_02_diff.jpg" id="tex_floor_tiles_02_diff"]
+[ext_resource type="Texture2D" path="res://assets/textures/floor_tiles_02/floor_tiles_02_nor_gl.jpg" id="tex_floor_tiles_02_nor_gl"]
+[ext_resource type="Texture2D" path="res://assets/textures/floor_tiles_02/floor_tiles_02_rough.jpg" id="tex_floor_tiles_02_rough"]
+[ext_resource type="Texture2D" path="res://assets/textures/stone_tile_wall/stone_tile_wall_diff.jpg" id="tex_stone_tile_wall_diff"]
+[ext_resource type="Texture2D" path="res://assets/textures/stone_tile_wall/stone_tile_wall_nor_gl.jpg" id="tex_stone_tile_wall_nor_gl"]
+[ext_resource type="Texture2D" path="res://assets/textures/stone_tile_wall/stone_tile_wall_rough.jpg" id="tex_stone_tile_wall_rough"]
+
+[sub_resource type="Environment" id="Env_throne"]
+resource_local_to_scene = true
+background_mode = 1
+background_color = Color(0.02, 0.015, 0.05, 1)
+ambient_light_source = 2
+ambient_light_color = Color(0.62, 0.6, 0.82, 1)
+ambient_light_energy = 0.45
+tonemap_mode = 2
+glow_enabled = true
+fog_enabled = true
+fog_mode = 1
+fog_light_color = Color(0.06, 0.05, 0.12, 1)
+fog_density = 0.5
+fog_depth_begin = 18
+fog_depth_end = 120
+
+[sub_resource type="ShaderMaterial" id="Mat_platform"]
+shader = ExtResource("surface_shader")
+shader_parameter/floor_albedo = ExtResource("tex_floor_tiles_02_diff")
+shader_parameter/floor_normal = ExtResource("tex_floor_tiles_02_nor_gl")
+shader_parameter/floor_rough = ExtResource("tex_floor_tiles_02_rough")
+shader_parameter/floor_size = 4.0
+shader_parameter/floor_color = Color(0.5, 0.48, 0.6, 1)
+shader_parameter/floor_mean = Color(0.6226, 0.5674, 0.4957, 1)
+shader_parameter/wall_albedo = ExtResource("tex_stone_tile_wall_diff")
+shader_parameter/wall_normal = ExtResource("tex_stone_tile_wall_nor_gl")
+shader_parameter/wall_rough = ExtResource("tex_stone_tile_wall_rough")
+shader_parameter/wall_size = 2.0
+shader_parameter/wall_color = Color(0.5, 0.48, 0.6, 1)
+shader_parameter/wall_mean = Color(0.6665, 0.6477, 0.6288, 1)
+shader_parameter/ceil_albedo = ExtResource("tex_stone_tile_wall_diff")
+shader_parameter/ceil_normal = ExtResource("tex_stone_tile_wall_nor_gl")
+shader_parameter/ceil_rough = ExtResource("tex_stone_tile_wall_rough")
+shader_parameter/ceil_size = 2.0
+shader_parameter/ceil_color = Color(0.5, 0.48, 0.6, 1)
+shader_parameter/ceil_mean = Color(0.6665, 0.6477, 0.6288, 1)
+shader_parameter/wall_round = true
+shader_parameter/round_center = Vector2(0, 0)
+
+[sub_resource type="StandardMaterial3D" id="Mat_pillow"]
+albedo_color = Color(0.78, 0.74, 0.9, 1)
+roughness = 0.95
+
+[sub_resource type="StandardMaterial3D" id="Mat_blanket"]
+albedo_color = Color(0.3, 0.3, 0.55, 1)
+roughness = 0.95
+
+[sub_resource type="StandardMaterial3D" id="Mat_star"]
+shading_mode = 0
+albedo_color = Color(1, 0.95, 0.75, 1)
+
+[sub_resource type="StandardMaterial3D" id="Mat_rim"]
+shading_mode = 0
+albedo_color = Color(0.6, 0.55, 1, 1)
+
+[sub_resource type="TorusMesh" id="Mesh_rim"]
+material = SubResource("Mat_rim")
+inner_radius = 15.75
+outer_radius = 16.05
+rings = 96
+
+[sub_resource type="StandardMaterial3D" id="Mat_board"]
+albedo_color = Color(0.12, 0.22, 0.17, 1)
+roughness = 0.9
+
+[sub_resource type="BoxMesh" id="Mesh_board"]
+material = SubResource("Mat_board")
+size = Vector3(7, 3.2, 0.2)
+
+[sub_resource type="StandardMaterial3D" id="Mat_desk"]
+transparency = 1
+albedo_color = Color(0.72, 0.58, 0.4, 0.55)
+
+[sub_resource type="BoxMesh" id="Mesh_desks"]
+material = SubResource("Mat_desk")
+size = Vector3(9, 0.8, 0.7)
+
+[sub_resource type="NavigationMesh" id="NavMesh"]
+geometry_parsed_geometry_type = 1
+geometry_collision_mask = 1
+cell_size = 0.25
+cell_height = 0.25
+agent_radius = 0.5
+
+[sub_resource type="BoxShape3D" id="Shape_ceiling"]
+size = Vector3(70, 1, 70)
+
+; Area 4-boss: the Throne Room (Chapter 4). See area_4_boss.gd for the story flow.
+; Layout (meters, -Z is north): a round platform (radius 16, top at y 0) floating in space.
+;   Throne     the pillow throne model (pillow_throne.tscn) in the middle: seat at y 1.4, the
+;              backrest to the north. ThroneCollision (hidden boxes) is its solid shape.
+;              The Somnarch stands on it, facing south. Phase 3: it floats above it at y 9.5.
+;   Ren        enters at the south edge (0, 12), facing the throne.
+;   Moons      four moon lanterns on the diagonals (Phase 1, hidden until then).
+;   Copies     the three Phase 2 copies (the fight places them on a ring of 8 m).
+;   Water      the Phase 3 flood (60 x 40 x 60; the fight raises it). A ceiling at y 13.5
+;              (solid only in Phase 3) keeps Ren from reaching the surface.
+;   Rim        a glowing ring marks the platform's edge (it can be seen in the dark).
+[node name="Area_4_Boss" type="Node3D"]
+script = ExtResource("1_area")
+
+[node name="WorldEnvironment" type="WorldEnvironment" parent="."]
+environment = SubResource("Env_throne")
+
+[node name="Starfield" type="Node3D" parent="."]
+script = ExtResource("3_stars")
+debris_count = 24
+debris_min_distance = 35.0
+debris_max_distance = 110.0
+random_seed = 9
+
+[node name="NavigationRegion3D" type="NavigationRegion3D" parent="."]
+navigation_mesh = SubResource("NavMesh")
+
+[node name="Level" type="CSGCombiner3D" parent="NavigationRegion3D"]
+use_collision = true
+
+[node name="Platform" type="CSGCylinder3D" parent="NavigationRegion3D/Level"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.75, 0)
+radius = 16.0
+height = 1.5
+sides = 64
+material = SubResource("Mat_platform")
+
+; The throne's solid shape (hidden: the pillow throne model below is what you see).
+; It still blocks Ren and the Drowsers, and NavBaker reads it.
+[node name="ThroneCollision" type="CSGCombiner3D" parent="NavigationRegion3D"]
+visible = false
+use_collision = true
+
+[node name="PillowsLow" type="CSGCylinder3D" parent="NavigationRegion3D/ThroneCollision"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.35, -0.35)
+radius = 1.6
+height = 0.7
+sides = 24
+material = SubResource("Mat_pillow")
+
+[node name="PillowsHigh" type="CSGCylinder3D" parent="NavigationRegion3D/ThroneCollision"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.05, -0.35)
+radius = 1.25
+height = 0.7
+sides = 24
+material = SubResource("Mat_blanket")
+
+[node name="Backrest" type="CSGBox3D" parent="NavigationRegion3D/ThroneCollision"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.6, -1.3)
+size = Vector3(2.8, 2.4, 1.2)
+material = SubResource("Mat_pillow")
+
+[node name="Throne" parent="." instance=ExtResource("10_throne")]
+
+[node name="Rim" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 0.3, 0, 0, 0, 1, 0, 0.02, 0)
+cast_shadow = 0
+mesh = SubResource("Mesh_rim")
+
+[node name="ThroneStars" type="Node3D" parent="."]
+
+[node name="Star1" type="OmniLight3D" parent="ThroneStars"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.1, 3.4, -1.0)
+light_color = Color(1, 0.95, 0.75, 1)
+light_energy = 0.8
+omni_range = 3.0
+
+[node name="Star2" type="OmniLight3D" parent="ThroneStars"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.1, 3.4, -1.0)
+light_color = Color(1, 0.95, 0.75, 1)
+light_energy = 0.8
+omni_range = 3.0
+
+[node name="ArenaLights" type="Node3D" parent="."]
+
+[node name="North" type="OmniLight3D" parent="ArenaLights"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 7, -10)
+light_color = Color(0.75, 0.72, 1, 1)
+light_energy = 1.6
+omni_range = 16.0
+
+[node name="South" type="OmniLight3D" parent="ArenaLights"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 7, 10)
+light_color = Color(0.75, 0.72, 1, 1)
+light_energy = 1.6
+omni_range = 16.0
+
+[node name="East" type="OmniLight3D" parent="ArenaLights"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 10, 7, 0)
+light_color = Color(0.75, 0.72, 1, 1)
+light_energy = 1.6
+omni_range = 16.0
+
+[node name="West" type="OmniLight3D" parent="ArenaLights"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -10, 7, 0)
+light_color = Color(0.75, 0.72, 1, 1)
+light_energy = 1.6
+omni_range = 16.0
+
+[node name="Somnarch" parent="." instance=ExtResource("4_somnarch")]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 0, 1.4, 0.2)
+
+[node name="Copies" type="Node3D" parent="."]
+
+[node name="A" parent="Copies" instance=ExtResource("4_somnarch")]
+is_copy = true
+
+[node name="B" parent="Copies" instance=ExtResource("4_somnarch")]
+is_copy = true
+
+[node name="C" parent="Copies" instance=ExtResource("4_somnarch")]
+is_copy = true
+
+[node name="Moons" type="Node3D" parent="."]
+
+[node name="NorthEast" parent="Moons" instance=ExtResource("6_lantern")]
+transform = Transform3D(0.707, 0, -0.707, 0, 1, 0, 0.707, 0, 0.707, 8.5, 0, -8.5)
+
+[node name="SouthEast" parent="Moons" instance=ExtResource("6_lantern")]
+transform = Transform3D(-0.707, 0, -0.707, 0, 1, 0, 0.707, 0, -0.707, 8.5, 0, 8.5)
+
+[node name="SouthWest" parent="Moons" instance=ExtResource("6_lantern")]
+transform = Transform3D(-0.707, 0, 0.707, 0, 1, 0, -0.707, 0, -0.707, -8.5, 0, 8.5)
+
+[node name="NorthWest" parent="Moons" instance=ExtResource("6_lantern")]
+transform = Transform3D(0.707, 0, 0.707, 0, 1, 0, -0.707, 0, 0.707, -8.5, 0, -8.5)
+
+; Phase 2's lecture hall: chalkboards and rows of see-through desks around the rim
+; (decoration only: no collision, so they never block the fight).
+[node name="LectureHall" type="Node3D" parent="."]
+
+[node name="BoardNorth" type="MeshInstance3D" parent="LectureHall"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3.5, -17.5)
+mesh = SubResource("Mesh_board")
+
+[node name="ChalkNorth" type="Label3D" parent="LectureHall/BoardNorth"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0.12)
+text = "WHAT IF YOU FAIL?"
+font_size = 96
+outline_size = 0
+
+[node name="BoardEast" type="MeshInstance3D" parent="LectureHall"]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 17.5, 3.5, 0)
+mesh = SubResource("Mesh_board")
+
+[node name="ChalkEast" type="Label3D" parent="LectureHall/BoardEast"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0.12)
+text = "WHAT IF SHE DOESN'T
+FORGIVE YOU?"
+font_size = 80
+outline_size = 0
+
+[node name="BoardWest" type="MeshInstance3D" parent="LectureHall"]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -17.5, 3.5, 0)
+mesh = SubResource("Mesh_board")
+
+[node name="ChalkWest" type="Label3D" parent="LectureHall/BoardWest"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0.12)
+text = "WHAT IF YOU'RE
+NOT ENOUGH?"
+font_size = 80
+outline_size = 0
+
+[node name="DesksNorth" type="MeshInstance3D" parent="LectureHall"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.4, -14.5)
+mesh = SubResource("Mesh_desks")
+
+[node name="DesksSouth" type="MeshInstance3D" parent="LectureHall"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.4, 14.8)
+mesh = SubResource("Mesh_desks")
+
+[node name="DesksEast" type="MeshInstance3D" parent="LectureHall"]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 14.5, 0.4, 0)
+mesh = SubResource("Mesh_desks")
+
+[node name="DesksWest" type="MeshInstance3D" parent="LectureHall"]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -14.5, 0.4, 0)
+mesh = SubResource("Mesh_desks")
+
+[node name="Water" parent="." instance=ExtResource("7_water")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -60, 0)
+size = Vector3(60, 40, 60)
+
+[node name="Ceiling" type="StaticBody3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 14, 0)
+collision_layer = 0
+collision_mask = 0
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Ceiling"]
+shape = SubResource("Shape_ceiling")
+
+; The whirlpool (see-through vortex funnels built by area_4_boss.gd), spun by the fight in Phase 3.
+[node name="Whirlpool" type="Node3D" parent="."]
+
+[node name="ThronePoint" type="Marker3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.5, 0)
+
+[node name="Summons" type="Node3D" parent="."]
+
+[node name="Player" parent="." instance=ExtResource("2_player")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.1, 12)
+
+[node name="Fight" type="Node" parent="." node_paths=PackedStringArray("player", "somnarch", "copies", "moons", "summons_root", "arena_lights", "lecture_hall", "water", "ceiling", "whirlpool", "throne_point")]
+script = ExtResource("5_fight")
+player = NodePath("../Player")
+somnarch = NodePath("../Somnarch")
+copies = [NodePath("../Copies/A"), NodePath("../Copies/B"), NodePath("../Copies/C")]
+moons = [NodePath("../Moons/NorthEast"), NodePath("../Moons/SouthEast"), NodePath("../Moons/SouthWest"), NodePath("../Moons/NorthWest")]
+summons_root = NodePath("../Summons")
+environment = SubResource("Env_throne")
+arena_lights = NodePath("../ArenaLights")
+lecture_hall = NodePath("../LectureHall")
+water = NodePath("../Water")
+ceiling = NodePath("../Ceiling")
+whirlpool = NodePath("../Whirlpool")
+throne_point = NodePath("../ThronePoint")
+
+[node name="Choice" type="Node3D" parent="."]
+
+[node name="Destroy" parent="Choice" instance=ExtResource("8_panel")]
+answer = "DESTROY IT."
+color = Color(1, 0.35, 0.3, 1)
+
+[node name="Hold" parent="Choice" instance=ExtResource("8_panel")]
+answer = "HOLD IT."
+color = Color(1, 0.85, 0.45, 1)
+
+[node name="Checkpoints" type="Node3D" parent="."]
+
+[node name="Entry" parent="Checkpoints" instance=ExtResource("9_checkpoint")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 12)
+
+[node name="Overlay" type="CanvasLayer" parent="."]
+layer = 20
+
+[node name="WhiteOut" type="ColorRect" parent="Overlay"]
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+color = Color(1, 1, 1, 0)

@@ -3,7 +3,6 @@ extends StaticBody3D
 ## area 2-1: "A locker is humming. Open it to find a hall pass with a new room
 ## number."). While humming it buzzes (a low sound from inside), rattles a
 ## little and glows at the seams, and tapping E opens it. Inside: the hall pass.
-## PLACEHOLDER look: a blue box with a door and a glowing card inside.
 
 signal opened
 
@@ -21,6 +20,7 @@ var _hum_timer := 0.0
 @onready var door_mesh: Node3D = $Hinge/Door
 @onready var interactable: Interactable = $Hinge/Door/Interactable
 @onready var seams: MeshInstance3D = $Seams
+@onready var paint: ShaderMaterial = $Hinge/Door/Paint.material_override
 @onready var hall_pass: Node3D = $HallPass
 
 
@@ -33,6 +33,7 @@ func _ready() -> void:
 func set_humming(on: bool) -> void:
 	humming = on
 	seams.visible = on
+	paint.set_shader_parameter("humming", 1.0 if on else 0.0)
 	interactable.enabled = on and not is_open
 	if not on:
 		door_mesh.position.x = 0.235
@@ -63,6 +64,7 @@ func _on_interacted(_player: Node) -> void:
 	is_open = true
 	interactable.enabled = false
 	seams.visible = false
+	paint.set_shader_parameter("humming", 0.0)
 	hall_pass.visible = true
 	AudioManager.play_sound_at("locker", global_position + Vector3.UP * 1.2)
 	var tween := create_tween().set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)

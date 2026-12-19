@@ -1,0 +1,27 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scenes/props/comfort_zone.gd" id="1_comfort"]
+
+; Ch. 3 comfort zone (see comfort_zone.gd). Trigger layer 7 (64), watches the
+; player (2). The shape is built from `size` when the game starts. The light is
+; the "this looks cozy" tell: warmer than anything around it.
+[node name="ComfortZone" type="Area3D"]
+collision_layer = 64
+collision_mask = 2
+monitorable = false
+script = ExtResource("1_comfort")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="."]
+
+[node name="Light" type="OmniLight3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.5, 0)
+light_color = Color(1, 0.72, 0.42, 1)
+light_energy = 1.0
+omni_range = 4.5
+
+[node name="Label3D" type="Label3D" parent="." groups=["debug_label"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.6, 0)
+billboard = 1
+text = "Comfort Zone"
+font_size = 28
+outline_size = 6

@@ -38,6 +38,8 @@ const ANCHORS := {
 		"text": "Press F to call out and hear distant echoes, which reveal hidden paths and invisible platforms."},
 	3: {"name": "THE FRONT DOOR KEY", "ability": "UNLOCK",
 		"text": "Open \"sealed\" dream doors and shortcuts."},
+	4: {"name": "THE HEARTBEAT", "ability": "WAKE UP",
+		"text": "A sound filling the whole universe: Ren's own heartbeat."},
 }
 
 ## Falling asleep deeper raises the lowest Drowsiness can drain to by this much,
@@ -56,6 +58,8 @@ var anchors_collected: Array[int] = []
 var drowsiness_floor := 0.0
 ## Hall of Masks (Ch. 4). All masks broken unlocks the "Hold it" ending choice.
 var masks_broken: Array[String] = []
+## How the game ended (set by 4-boss, read by the ending scene): "normal" or "true".
+var ending := ""
 ## Where the player respawns after "falling asleep deeper".
 var checkpoint_area: String = ""
 var checkpoint_position: Vector3 = Vector3.ZERO
@@ -66,10 +70,18 @@ var checkpoint_yaw: float = 0.0
 ## Lowered in Ch. 3 after Mote's confession.
 var mote_hud_strength: float = 1.0
 
-# Settings (a settings screen edits these in Phase 6).
-var mouse_sensitivity: float = 0.0025
+# Settings (the settings screen, scenes/ui/settings_menu.tscn, edits these).
+# They are kept in their own file, so they survive a new game.
+const SETTINGS_PATH := "user://settings.cfg"
+const DEFAULT_MOUSE_SENSITIVITY := 0.0025
+## Tests point this at a scratch file so they never touch the player's settings.
+var settings_path := SETTINGS_PATH
+var mouse_sensitivity: float = DEFAULT_MOUSE_SENSITIVITY
 ## Dream Lens: false = hold Right Click (default), true = click to raise/lower.
 var lens_toggle: bool = false
+## Volume of each audio bus, linear (0 = silent, 1 = full). The Master volume
+## starts low on purpose (20%) so the game never opens loud.
+var volumes := {"Master": 0.2, "Music": 1.0, "SFX": 1.0, "Voice": 1.0}
 
 ## Story progress: anything that should only happen once. Name flags after the
 ## area they belong to, "<area id>:<beat>", e.g. "1-1:opening".
@@ -100,6 +112,7 @@ var fragments: Dictionary = {}
 func _ready() -> void:
 	_load_areas()
 	_load_fragments()
+	load_settings()
 	reset()
 	# Hide (or show) each placeholder label as soon as its scene loads.
 	get_tree().node_added.connect(func(node: Node):
@@ -118,6 +131,7 @@ func reset() -> void:
 	anchors_collected.clear()
 	set_drowsiness_floor(0.0)
 	masks_broken.clear()
+	ending = ""
 	checkpoint_area = ""
 	checkpoint_position = Vector3.ZERO
 	checkpoint_yaw = 0.0
@@ -128,6 +142,12 @@ func reset() -> void:
 
 
 func new_game() -> void:
+	if LoadingScreen.is_busy():
+		return
+	# The browser only grants pointer lock from a user action, so request it
+	# from the menu button before the asynchronous loading screen starts.
+	if OS.has_feature("web"):
+		Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
 	reset()
 	DialogueManager.clear_history()
 	go_to_area("1-1")
@@ -171,24 +191,81 @@ func get_area(area_id: String) -> Dictionary:
 
 ## Load an area's scene. Unbuilt areas load the placeholder scene instead.
 func go_to_area(area_id: String) -> void:
+	if LoadingScreen.is_busy():
+		return
 	var area := get_area(area_id)
 	if area.is_empty():
 		push_error("GameState: unknown area '%s'" % area_id)
 		return
 	current_area = area_id
 	current_chapter = area["chapter"]
+	# Mote's hints only fade in Chapter 3 (the confession); earlier areas always
+	# have them (e.g. jumping back with the F1 menu after the confession).
+	if current_chapter < 3:
+		mote_hud_strength = 1.0
 	set_objective("")
 	# A Mote comment from the last area shouldn't carry on into this one.
 	DialogueManager.stop()
 	var scene_path: String = area["scene"]
 	if scene_path.is_empty():
 		scene_path = PLACEHOLDER_AREA_SCENE
-	get_tree().change_scene_to_file(scene_path)
+	var chapter_line: String = area["chapter_title"] if current_chapter > 0 else ""
+	if DisplayServer.get_name() != "headless":
+		get_tree().scene_changed.connect(_preload_following.bind(area_id), CONNECT_ONE_SHOT)
+	LoadingScreen.change_scene(scene_path, chapter_line, area["name"])
 	area_changed.emit(area_id)
 
 
+## Boss endings advance to the next listed area. Doors and exits also queue
+## their own destinations when the new scene enters the tree.
+func _preload_following(area_id: String) -> void:
+	var found := false
+	for chapter in chapters:
+		for area in chapter["areas"]:
+			if found:
+				preload_area(area["id"])
+				return
+			found = area["id"] == area_id
+
+
+func preload_area(area_id: String) -> void:
+	var scene_path: String = get_area(area_id).get("scene", "")
+	if not scene_path.is_empty():
+		LoadingScreen.preload_scene(scene_path)
+
+
 func go_to_main_menu() -> void:
-	get_tree().change_scene_to_file(MAIN_MENU_SCENE)
+	LoadingScreen.change_scene(MAIN_MENU_SCENE)
+
+
+# --- Settings --------------------------------------------------------------
+
+## Read the settings file (missing file or keys = keep the defaults) and apply them.
+func load_settings() -> void:
+	var cfg := ConfigFile.new()
+	if cfg.load(settings_path) == OK:
+		for bus in volumes:
+			volumes[bus] = clampf(float(cfg.get_value("audio", bus, volumes[bus])), 0.0, 1.0)
+		mouse_sensitivity = float(cfg.get_value("controls", "mouse_sensitivity", mouse_sensitivity))
+		lens_toggle = bool(cfg.get_value("controls", "lens_toggle", lens_toggle))
+	apply_volumes()
+
+
+func save_settings() -> void:
+	var cfg := ConfigFile.new()
+	for bus in volumes:
+		cfg.set_value("audio", bus, volumes[bus])
+	cfg.set_value("controls", "mouse_sensitivity", mouse_sensitivity)
+	cfg.set_value("controls", "lens_toggle", lens_toggle)
+	var err := cfg.save(settings_path)
+	if err != OK:
+		push_warning("GameState: couldn't save settings (error %d)." % err)
+
+
+## Push `volumes` to the audio buses.
+func apply_volumes() -> void:
+	for bus in volumes:
+		AudioManager.set_bus_volume(bus, volumes[bus])
 
 
 # --- Abilities -----------------------------------------------------------
@@ -216,6 +293,11 @@ func grant_abilities_for_chapter(chapter: int) -> void:
 	set_ability("lens", true)
 	for anchor_chapter in ANCHOR_ABILITY:
 		set_ability(ANCHOR_ABILITY[anchor_chapter], anchor_chapter < chapter)
+	# A jump back (debug menu) also forgets the Anchors from this chapter on, so a
+	# replayed boss grants its ability again (collect_anchor skips known Anchors).
+	for anchor_chapter in ANCHORS:
+		if anchor_chapter >= chapter:
+			anchors_collected.erase(anchor_chapter)
 
 
 # --- Collectibles and checkpoints ---------------------------------------

@@ -1,0 +1,10 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://assets/dream_town/upside_down_staircase.glb" id="1_model"]
+
+; Chapter 1 dream-town look (Tripo model). Stairs hanging off a wall.
+; Scaled and turned to fill the old part's place.
+[node name="UpsideDownStairs" type="Node3D"]
+
+[node name="Model" parent="." instance=ExtResource("1_model")]
+transform = Transform3D(-3.96601, 0, 0, 0, 2.65036, 0, -0, 0, -2.66393, -0.00198, -2.6, 1.05)

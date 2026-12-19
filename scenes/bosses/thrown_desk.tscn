@@ -1,0 +1,24 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scenes/bosses/thrown_desk.gd" id="1_desk"]
+[ext_resource type="PackedScene" path="res://assets/school/school_desk_01.glb" id="2_model"]
+
+[sub_resource type="TorusMesh" id="Mesh_ring"]
+inner_radius = 1.35
+outer_radius = 1.6
+rings = 32
+
+; A thrown desk. The root sits on the LANDING spot (the red warning ring is there);
+; the Desk child flies to it. No collision: it's a hazard, not an obstacle.
+[node name="ThrownDesk" type="Node3D"]
+script = ExtResource("1_desk")
+
+[node name="Ring" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 0.05, 0, 0, 0, 1, 0, 0.05, 0)
+mesh = SubResource("Mesh_ring")
+cast_shadow = 0
+
+[node name="Desk" type="Node3D" parent="."]
+
+[node name="Model" parent="Desk" instance=ExtResource("2_model")]
+transform = Transform3D(1.5, 0, 0, 0, 1.2, 0, 0, 0, 1.5, 0, 0, 0)

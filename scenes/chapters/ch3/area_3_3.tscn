@@ -1,0 +1,309 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scenes/chapters/ch3/area_3_3.gd" id="1_area"]
+[ext_resource type="PackedScene" path="res://scenes/player/player.tscn" id="2_player"]
+[ext_resource type="PackedScene" path="res://scenes/props/water_volume.tscn" id="3_water"]
+[ext_resource type="PackedScene" path="res://scenes/props/memory_bubble.tscn" id="4_bubble"]
+[ext_resource type="PackedScene" path="res://scenes/props/checkpoint.tscn" id="5_checkpoint"]
+[ext_resource type="PackedScene" path="res://scenes/props/area_exit.tscn" id="6_exit"]
+[ext_resource type="PackedScene" path="res://scenes/props/story_trigger.tscn" id="7_trigger"]
+[ext_resource type="Script" path="res://scripts/systems/hint_marker.gd" id="8_hint"]
+[ext_resource type="Script" path="res://scenes/props/drift.gd" id="9_drift"]
+[ext_resource type="Shader" path="res://scenes/props/materials/surface.gdshader" id="surface_shader"]
+[ext_resource type="Texture2D" path="res://assets/textures/wood_planks/wood_planks_diff.jpg" id="tex_wood_planks_diff"]
+[ext_resource type="Texture2D" path="res://assets/textures/wood_planks/wood_planks_nor_gl.jpg" id="tex_wood_planks_nor_gl"]
+[ext_resource type="Texture2D" path="res://assets/textures/wood_planks/wood_planks_rough.jpg" id="tex_wood_planks_rough"]
+[ext_resource type="Texture2D" path="res://assets/textures/painted_plaster_wall/painted_plaster_wall_diff.jpg" id="tex_painted_plaster_wall_diff"]
+[ext_resource type="Texture2D" path="res://assets/textures/painted_plaster_wall/painted_plaster_wall_nor_gl.jpg" id="tex_painted_plaster_wall_nor_gl"]
+[ext_resource type="Texture2D" path="res://assets/textures/painted_plaster_wall/painted_plaster_wall_rough.jpg" id="tex_painted_plaster_wall_rough"]
+
+[sub_resource type="Environment" id="Env_underwater"]
+background_mode = 1
+background_color = Color(0.015, 0.04, 0.07, 1)
+ambient_light_source = 2
+ambient_light_color = Color(0.35, 0.45, 0.6, 1)
+ambient_light_energy = 0.35
+tonemap_mode = 2
+glow_enabled = true
+fog_enabled = true
+fog_mode = 1
+fog_light_color = Color(0.03, 0.09, 0.14, 1)
+fog_density = 0.85
+fog_depth_begin = 2
+fog_depth_end = 24
+
+[sub_resource type="ShaderMaterial" id="Mat_wall"]
+shader = ExtResource("surface_shader")
+shader_parameter/floor_albedo = ExtResource("tex_wood_planks_diff")
+shader_parameter/floor_normal = ExtResource("tex_wood_planks_nor_gl")
+shader_parameter/floor_rough = ExtResource("tex_wood_planks_rough")
+shader_parameter/floor_size = 1.5
+shader_parameter/floor_color = Color(0.42, 0.38, 0.36, 1)
+shader_parameter/floor_mean = Color(0.4743, 0.3477, 0.2244, 1)
+shader_parameter/wall_albedo = ExtResource("tex_painted_plaster_wall_diff")
+shader_parameter/wall_normal = ExtResource("tex_painted_plaster_wall_nor_gl")
+shader_parameter/wall_rough = ExtResource("tex_painted_plaster_wall_rough")
+shader_parameter/wall_size = 2.0
+shader_parameter/wall_color = Color(0.42, 0.38, 0.36, 1)
+shader_parameter/wall_mean = Color(0.6702, 0.6386, 0.6266, 1)
+shader_parameter/ceil_albedo = ExtResource("tex_painted_plaster_wall_diff")
+shader_parameter/ceil_normal = ExtResource("tex_painted_plaster_wall_nor_gl")
+shader_parameter/ceil_rough = ExtResource("tex_painted_plaster_wall_rough")
+shader_parameter/ceil_size = 2.0
+shader_parameter/ceil_color = Color(0.42, 0.38, 0.36, 1)
+shader_parameter/ceil_mean = Color(0.6702, 0.6386, 0.6266, 1)
+
+[sub_resource type="ShaderMaterial" id="Mat_step"]
+shader = ExtResource("surface_shader")
+shader_parameter/floor_albedo = ExtResource("tex_wood_planks_diff")
+shader_parameter/floor_normal = ExtResource("tex_wood_planks_nor_gl")
+shader_parameter/floor_rough = ExtResource("tex_wood_planks_rough")
+shader_parameter/floor_size = 1.5
+shader_parameter/floor_color = Color(0.36, 0.24, 0.15, 1)
+shader_parameter/floor_mean = Color(0.4743, 0.3477, 0.2244, 1)
+shader_parameter/wall_albedo = ExtResource("tex_wood_planks_diff")
+shader_parameter/wall_normal = ExtResource("tex_wood_planks_nor_gl")
+shader_parameter/wall_rough = ExtResource("tex_wood_planks_rough")
+shader_parameter/wall_size = 1.5
+shader_parameter/wall_color = Color(0.36, 0.24, 0.15, 1)
+shader_parameter/wall_mean = Color(0.4743, 0.3477, 0.2244, 1)
+shader_parameter/ceil_albedo = ExtResource("tex_wood_planks_diff")
+shader_parameter/ceil_normal = ExtResource("tex_wood_planks_nor_gl")
+shader_parameter/ceil_rough = ExtResource("tex_wood_planks_rough")
+shader_parameter/ceil_size = 1.5
+shader_parameter/ceil_color = Color(0.36, 0.24, 0.15, 1)
+shader_parameter/ceil_mean = Color(0.4743, 0.3477, 0.2244, 1)
+
+[sub_resource type="StandardMaterial3D" id="Mat_paper"]
+albedo_color = Color(0.85, 0.83, 0.76, 1)
+roughness = 0.9
+
+[sub_resource type="QuadMesh" id="Mesh_paper"]
+size = Vector2(0.2, 0.28)
+material = SubResource("Mat_paper")
+
+; Area 3-3: Mote's Confession (Chapter 3). Built from placeholders (see assets/NEEDED.md).
+; The narrow attic stairs, underwater (one WaterVolume). Layout (meters, -Z is north):
+;   Stairwell  x -1.5 to 1.5. Ren starts at the bottom (z 1, y 0). Twelve steps rise north
+;              (0.5 m each) to the landing (y 6, z -9.6 to -14). The attic hatch is in the
+;              landing's ceiling (y 9.6), with warm light coming down through it (-> 3-boss).
+;              The sloped ceiling leaves at least 2.6 m above every step (Ren is 1.8 m).
+;   Confession trigger halfway up the stairs (z -4.5). After it Mote's hints are gone, so the
+;              way out has no hint marker on purpose.
+
+[node name="Area_3_3" type="Node3D"]
+script = ExtResource("1_area")
+
+[node name="WorldEnvironment" type="WorldEnvironment" parent="."]
+environment = SubResource("Env_underwater")
+
+[node name="Water" parent="." instance=ExtResource("3_water")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 5, -6)
+size = Vector3(20, 20, 30)
+
+[node name="Shell" type="CSGCombiner3D" parent="."]
+use_collision = true
+
+[node name="Block" type="CSGBox3D" parent="Shell"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 5.2, -6)
+size = Vector3(4, 10.8, 16.4)
+material = SubResource("Mat_wall")
+
+[node name="Inside" type="CSGBox3D" parent="Shell"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 4.8, -6)
+size = Vector3(3, 9.6, 16)
+operation = 2
+material = SubResource("Mat_wall")
+
+[node name="Hatch" type="CSGBox3D" parent="Shell"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 10.1, -12)
+size = Vector3(1.6, 1.2, 1.6)
+operation = 2
+material = SubResource("Mat_wall")
+
+[node name="Step1" type="CSGBox3D" parent="Shell"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.25, -0.4)
+size = Vector3(3, 0.5, 0.8)
+material = SubResource("Mat_step")
+
+[node name="Step2" type="CSGBox3D" parent="Shell"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.5, -1.2)
+size = Vector3(3, 1, 0.8)
+material = SubResource("Mat_step")
+
+[node name="Step3" type="CSGBox3D" parent="Shell"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.75, -2)
+size = Vector3(3, 1.5, 0.8)
+material = SubResource("Mat_step")
+
+[node name="Step4" type="CSGBox3D" parent="Shell"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1, -2.8)
+size = Vector3(3, 2, 0.8)
+material = SubResource("Mat_step")
+
+[node name="Step5" type="CSGBox3D" parent="Shell"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.25, -3.6)
+size = Vector3(3, 2.5, 0.8)
+material = SubResource("Mat_step")
+
+[node name="Step6" type="CSGBox3D" parent="Shell"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.5, -4.4)
+size = Vector3(3, 3, 0.8)
+material = SubResource("Mat_step")
+
+[node name="Step7" type="CSGBox3D" parent="Shell"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.75, -5.2)
+size = Vector3(3, 3.5, 0.8)
+material = SubResource("Mat_step")
+
+[node name="Step8" type="CSGBox3D" parent="Shell"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2, -6)
+size = Vector3(3, 4, 0.8)
+material = SubResource("Mat_step")
+
+[node name="Step9" type="CSGBox3D" parent="Shell"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.25, -6.8)
+size = Vector3(3, 4.5, 0.8)
+material = SubResource("Mat_step")
+
+[node name="Step10" type="CSGBox3D" parent="Shell"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.5, -7.6)
+size = Vector3(3, 5, 0.8)
+material = SubResource("Mat_step")
+
+[node name="Step11" type="CSGBox3D" parent="Shell"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.75, -8.4)
+size = Vector3(3, 5.5, 0.8)
+material = SubResource("Mat_step")
+
+[node name="Step12" type="CSGBox3D" parent="Shell"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3, -9.2)
+size = Vector3(3, 6, 0.8)
+material = SubResource("Mat_step")
+
+[node name="Landing" type="CSGBox3D" parent="Shell"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3, -11.8)
+size = Vector3(3, 6, 4.4)
+material = SubResource("Mat_step")
+
+[node name="Ceiling1" type="CSGBox3D" parent="Shell"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 6.8, 0.25)
+size = Vector3(3, 5.6, 3.5)
+material = SubResource("Mat_wall")
+
+[node name="Ceiling2" type="CSGBox3D" parent="Shell"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 7.6, -3)
+size = Vector3(3, 4, 3)
+material = SubResource("Mat_wall")
+
+[node name="Ceiling3" type="CSGBox3D" parent="Shell"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 8.6, -6)
+size = Vector3(3, 2, 3)
+material = SubResource("Mat_wall")
+
+[node name="AtticLight" type="OmniLight3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 9.2, -12)
+light_color = Color(1, 0.78, 0.45, 1)
+light_energy = 1.6
+omni_range = 6
+
+[node name="StairLight" type="OmniLight3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.8, 0)
+light_color = Color(0.6, 0.75, 1, 1)
+light_energy = 0.7
+omni_range = 6
+
+[node name="MidLight" type="OmniLight3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.8, 4.5, -5.5)
+light_color = Color(1, 0.8, 0.55, 1)
+light_energy = 0.5
+omni_range = 4
+
+; Loose interview notes drifting in the stairwell (what Mote is made of).
+
+[node name="Notes" type="Node3D" parent="."]
+
+[node name="Note1" type="MeshInstance3D" parent="Notes"]
+transform = Transform3D(0.9659, 0.2588, 0, -0.2432, 0.9077, -0.342, -0.0885, 0.3304, 0.9397, 0.9, 2, -1)
+mesh = SubResource("Mesh_paper")
+script = ExtResource("9_drift")
+bob_height = 0.12
+sway_degrees = 14
+period = 5
+
+[node name="Note2" type="MeshInstance3D" parent="Notes"]
+transform = Transform3D(0.7405, 0.4015, 0.539, -0.2432, 0.9077, -0.342, -0.6265, 0.1222, 0.7698, -0.8, 3.4, -3.5)
+mesh = SubResource("Mesh_paper")
+script = ExtResource("9_drift")
+bob_height = 0.12
+sway_degrees = 14
+period = 6
+
+[node name="Note3" type="MeshInstance3D" parent="Notes"]
+transform = Transform3D(0.2472, 0.399, 0.883, -0.2432, 0.9077, -0.342, -0.9379, -0.1302, 0.3214, 0.5, 5.2, -6.5)
+mesh = SubResource("Mesh_paper")
+script = ExtResource("9_drift")
+bob_height = 0.12
+sway_degrees = 14
+period = 7
+
+[node name="Note4" type="MeshInstance3D" parent="Notes"]
+transform = Transform3D(-0.3355, 0.2521, 0.9077, -0.2432, 0.9077, -0.342, -0.9101, -0.3355, -0.2432, -0.6, 7.4, -10.5)
+mesh = SubResource("Mesh_paper")
+script = ExtResource("9_drift")
+bob_height = 0.12
+sway_degrees = 14
+period = 8
+
+[node name="Note5" type="MeshInstance3D" parent="Notes"]
+transform = Transform3D(-0.7968, 0.0141, 0.604, -0.2432, 0.9077, -0.342, -0.5531, -0.4194, -0.7198, 0.9, 7.9, -12.8)
+mesh = SubResource("Mesh_paper")
+script = ExtResource("9_drift")
+bob_height = 0.12
+sway_degrees = 14
+period = 9
+
+[node name="Bubbles" type="Node3D" parent="."]
+
+[node name="Bubble1" parent="Bubbles" instance=ExtResource("4_bubble")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.8, -1)
+respawn_seconds = 12
+
+[node name="Bubble2" parent="Bubbles" instance=ExtResource("4_bubble")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.5, 4.4, -6.2)
+respawn_seconds = 12
+
+[node name="Bubble3" parent="Bubbles" instance=ExtResource("4_bubble")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.8, 7.4, -13.2)
+respawn_seconds = 12
+
+[node name="CheckpointStart" parent="." instance=ExtResource("5_checkpoint")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 1)
+
+[node name="CheckpointLanding" parent="." instance=ExtResource("5_checkpoint")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 6, -10.6)
+
+[node name="MoteSpot" type="Marker3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.6, 2.6, -6.5)
+
+[node name="Triggers" type="Node3D" parent="."]
+
+[node name="Confession" parent="Triggers" instance=ExtResource("7_trigger")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1, -4.5)
+size = Vector3(3, 4.5, 1.5)
+
+[node name="Hints" type="Node3D" parent="."]
+
+[node name="Stairs" type="Marker3D" parent="Hints"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3.2, -4.5)
+script = ExtResource("8_hint")
+
+; The way out: the exit veil lies flat in the attic hatch (turned 90 degrees around X).
+
+[node name="AreaExit" parent="." instance=ExtResource("6_exit")]
+transform = Transform3D(1, 0, 0, 0, 0, -1, 0, 1, 0, 0, 9.9, -12)
+next_area = "3-boss"
+opening_size = Vector2(1.56, 1.56)
+
+[node name="Player" parent="." instance=ExtResource("2_player")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.6, 1.2)

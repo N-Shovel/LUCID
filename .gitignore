@@ -4,3 +4,6 @@
 # Export output
 /build/
 /android/
+
+# Babble voice previews (tools/voice_preview.gd)
+/voice_preview/

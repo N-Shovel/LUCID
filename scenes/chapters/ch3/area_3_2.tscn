@@ -1,0 +1,857 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scenes/chapters/ch3/area_3_2.gd" id="1_area"]
+[ext_resource type="PackedScene" path="res://scenes/player/player.tscn" id="2_player"]
+[ext_resource type="PackedScene" path="res://scenes/props/water_volume.tscn" id="3_water"]
+[ext_resource type="PackedScene" path="res://scenes/props/memory_bubble.tscn" id="4_bubble"]
+[ext_resource type="PackedScene" path="res://scenes/props/checkpoint.tscn" id="5_checkpoint"]
+[ext_resource type="PackedScene" path="res://scenes/props/memory_fragment.tscn" id="6_fragment"]
+[ext_resource type="PackedScene" path="res://scenes/props/classroom_door.tscn" id="7_door"]
+[ext_resource type="PackedScene" path="res://scenes/props/memory_figure.tscn" id="8_figure"]
+[ext_resource type="Script" path="res://scripts/systems/hint_marker.gd" id="9_hint"]
+[ext_resource type="Script" path="res://scenes/props/echo_memory.gd" id="10_echo"]
+[ext_resource type="Script" path="res://scenes/props/drift.gd" id="11_drift"]
+[ext_resource type="PackedScene" path="res://assets/school/faceless_student.glb" id="12_student"]
+[ext_resource type="PackedScene" path="res://scenes/characters/mara.tscn" id="17_mara"]
+[ext_resource type="PackedScene" path="res://scenes/characters/ren.tscn" id="16_ren"]
+[ext_resource type="PackedScene" path="res://assets/town/child.glb" id="13_child"]
+[ext_resource type="Shader" path="res://scenes/props/materials/surface.gdshader" id="surface_shader"]
+[ext_resource type="Texture2D" path="res://assets/textures/wood_planks/wood_planks_diff.jpg" id="tex_wood_planks_diff"]
+[ext_resource type="Texture2D" path="res://assets/textures/wood_planks/wood_planks_nor_gl.jpg" id="tex_wood_planks_nor_gl"]
+[ext_resource type="Texture2D" path="res://assets/textures/wood_planks/wood_planks_rough.jpg" id="tex_wood_planks_rough"]
+[ext_resource type="Texture2D" path="res://assets/textures/decrepit_wallpaper/decrepit_wallpaper_diff.jpg" id="tex_decrepit_wallpaper_diff"]
+[ext_resource type="Texture2D" path="res://assets/textures/decrepit_wallpaper/decrepit_wallpaper_nor_gl.jpg" id="tex_decrepit_wallpaper_nor_gl"]
+[ext_resource type="Texture2D" path="res://assets/textures/decrepit_wallpaper/decrepit_wallpaper_rough.jpg" id="tex_decrepit_wallpaper_rough"]
+[ext_resource type="Texture2D" path="res://assets/textures/painted_plaster_wall/painted_plaster_wall_diff.jpg" id="tex_painted_plaster_wall_diff"]
+[ext_resource type="Texture2D" path="res://assets/textures/painted_plaster_wall/painted_plaster_wall_nor_gl.jpg" id="tex_painted_plaster_wall_nor_gl"]
+[ext_resource type="Texture2D" path="res://assets/textures/painted_plaster_wall/painted_plaster_wall_rough.jpg" id="tex_painted_plaster_wall_rough"]
+[ext_resource type="Texture2D" path="res://assets/textures/floor_tiles_08/floor_tiles_08_diff.jpg" id="tex_floor_tiles_08_diff"]
+[ext_resource type="Texture2D" path="res://assets/textures/floor_tiles_08/floor_tiles_08_nor_gl.jpg" id="tex_floor_tiles_08_nor_gl"]
+[ext_resource type="Texture2D" path="res://assets/textures/floor_tiles_08/floor_tiles_08_rough.jpg" id="tex_floor_tiles_08_rough"]
+[ext_resource type="Texture2D" path="res://assets/textures/concrete_wall_004/concrete_wall_004_diff.jpg" id="tex_concrete_wall_004_diff"]
+[ext_resource type="Texture2D" path="res://assets/textures/concrete_wall_004/concrete_wall_004_nor_gl.jpg" id="tex_concrete_wall_004_nor_gl"]
+[ext_resource type="Texture2D" path="res://assets/textures/concrete_wall_004/concrete_wall_004_rough.jpg" id="tex_concrete_wall_004_rough"]
+[ext_resource type="Texture2D" path="res://assets/textures/brown_planks_05/brown_planks_05_diff.jpg" id="tex_brown_planks_05_diff"]
+[ext_resource type="Texture2D" path="res://assets/textures/brown_planks_05/brown_planks_05_nor_gl.jpg" id="tex_brown_planks_05_nor_gl"]
+[ext_resource type="Texture2D" path="res://assets/textures/brown_planks_05/brown_planks_05_rough.jpg" id="tex_brown_planks_05_rough"]
+
+[sub_resource type="Environment" id="Env_underwater"]
+background_mode = 1
+background_color = Color(0.02, 0.06, 0.09, 1)
+ambient_light_source = 2
+ambient_light_color = Color(0.4, 0.55, 0.65, 1)
+ambient_light_energy = 0.45
+tonemap_mode = 2
+glow_enabled = true
+fog_enabled = true
+fog_mode = 1
+fog_light_color = Color(0.04, 0.13, 0.18, 1)
+fog_density = 0.8
+fog_depth_begin = 4
+fog_depth_end = 34
+
+[sub_resource type="ShaderMaterial" id="Mat_wall"]
+shader = ExtResource("surface_shader")
+shader_parameter/floor_albedo = ExtResource("tex_wood_planks_diff")
+shader_parameter/floor_normal = ExtResource("tex_wood_planks_nor_gl")
+shader_parameter/floor_rough = ExtResource("tex_wood_planks_rough")
+shader_parameter/floor_size = 1.5
+shader_parameter/floor_color = Color(0.55, 0.47, 0.42, 1)
+shader_parameter/floor_mean = Color(0.4743, 0.3477, 0.2244, 1)
+shader_parameter/wall_albedo = ExtResource("tex_decrepit_wallpaper_diff")
+shader_parameter/wall_normal = ExtResource("tex_decrepit_wallpaper_nor_gl")
+shader_parameter/wall_rough = ExtResource("tex_decrepit_wallpaper_rough")
+shader_parameter/wall_size = 2.5
+shader_parameter/wall_color = Color(0.55, 0.47, 0.42, 1)
+shader_parameter/wall_mean = Color(0.4665, 0.4192, 0.3683, 1)
+shader_parameter/ceil_albedo = ExtResource("tex_painted_plaster_wall_diff")
+shader_parameter/ceil_normal = ExtResource("tex_painted_plaster_wall_nor_gl")
+shader_parameter/ceil_rough = ExtResource("tex_painted_plaster_wall_rough")
+shader_parameter/ceil_size = 2.0
+shader_parameter/ceil_color = Color(0.55, 0.47, 0.42, 1)
+shader_parameter/ceil_mean = Color(0.6702, 0.6386, 0.6266, 1)
+
+[sub_resource type="StandardMaterial3D" id="Mat_floor"]
+albedo_color = Color(0.4, 0.27, 0.17, 1)
+roughness = 0.7
+
+[sub_resource type="StandardMaterial3D" id="Mat_runner"]
+albedo_color = Color(0.45, 0.16, 0.16, 1)
+roughness = 0.9
+
+[sub_resource type="ShaderMaterial" id="Mat_mara_wall"]
+shader = ExtResource("surface_shader")
+shader_parameter/floor_albedo = ExtResource("tex_wood_planks_diff")
+shader_parameter/floor_normal = ExtResource("tex_wood_planks_nor_gl")
+shader_parameter/floor_rough = ExtResource("tex_wood_planks_rough")
+shader_parameter/floor_size = 1.5
+shader_parameter/floor_color = Color(0.5, 0.55, 0.68, 1)
+shader_parameter/floor_mean = Color(0.4743, 0.3477, 0.2244, 1)
+shader_parameter/wall_albedo = ExtResource("tex_painted_plaster_wall_diff")
+shader_parameter/wall_normal = ExtResource("tex_painted_plaster_wall_nor_gl")
+shader_parameter/wall_rough = ExtResource("tex_painted_plaster_wall_rough")
+shader_parameter/wall_size = 2.0
+shader_parameter/wall_color = Color(0.5, 0.55, 0.68, 1)
+shader_parameter/wall_mean = Color(0.6702, 0.6386, 0.6266, 1)
+shader_parameter/ceil_albedo = ExtResource("tex_painted_plaster_wall_diff")
+shader_parameter/ceil_normal = ExtResource("tex_painted_plaster_wall_nor_gl")
+shader_parameter/ceil_rough = ExtResource("tex_painted_plaster_wall_rough")
+shader_parameter/ceil_size = 2.0
+shader_parameter/ceil_color = Color(0.5, 0.55, 0.68, 1)
+shader_parameter/ceil_mean = Color(0.6702, 0.6386, 0.6266, 1)
+
+[sub_resource type="ShaderMaterial" id="Mat_kitchen_wall"]
+shader = ExtResource("surface_shader")
+shader_parameter/floor_albedo = ExtResource("tex_wood_planks_diff")
+shader_parameter/floor_normal = ExtResource("tex_wood_planks_nor_gl")
+shader_parameter/floor_rough = ExtResource("tex_wood_planks_rough")
+shader_parameter/floor_size = 1.5
+shader_parameter/floor_color = Color(0.7, 0.68, 0.55, 1)
+shader_parameter/floor_mean = Color(0.4743, 0.3477, 0.2244, 1)
+shader_parameter/wall_albedo = ExtResource("tex_painted_plaster_wall_diff")
+shader_parameter/wall_normal = ExtResource("tex_painted_plaster_wall_nor_gl")
+shader_parameter/wall_rough = ExtResource("tex_painted_plaster_wall_rough")
+shader_parameter/wall_size = 2.0
+shader_parameter/wall_color = Color(0.7, 0.68, 0.55, 1)
+shader_parameter/wall_mean = Color(0.6702, 0.6386, 0.6266, 1)
+shader_parameter/ceil_albedo = ExtResource("tex_painted_plaster_wall_diff")
+shader_parameter/ceil_normal = ExtResource("tex_painted_plaster_wall_nor_gl")
+shader_parameter/ceil_rough = ExtResource("tex_painted_plaster_wall_rough")
+shader_parameter/ceil_size = 2.0
+shader_parameter/ceil_color = Color(0.7, 0.68, 0.55, 1)
+shader_parameter/ceil_mean = Color(0.6702, 0.6386, 0.6266, 1)
+
+[sub_resource type="ShaderMaterial" id="Mat_tiles"]
+shader = ExtResource("surface_shader")
+shader_parameter/floor_albedo = ExtResource("tex_floor_tiles_08_diff")
+shader_parameter/floor_normal = ExtResource("tex_floor_tiles_08_nor_gl")
+shader_parameter/floor_rough = ExtResource("tex_floor_tiles_08_rough")
+shader_parameter/floor_size = 1.5
+shader_parameter/floor_color = Color(0.75, 0.75, 0.72, 1)
+shader_parameter/floor_mean = Color(0.534, 0.4633, 0.394, 1)
+shader_parameter/wall_albedo = ExtResource("tex_concrete_wall_004_diff")
+shader_parameter/wall_normal = ExtResource("tex_concrete_wall_004_nor_gl")
+shader_parameter/wall_rough = ExtResource("tex_concrete_wall_004_rough")
+shader_parameter/wall_size = 2.0
+shader_parameter/wall_color = Color(0.75, 0.75, 0.72, 1)
+shader_parameter/wall_mean = Color(0.4625, 0.45, 0.3898, 1)
+shader_parameter/ceil_albedo = ExtResource("tex_painted_plaster_wall_diff")
+shader_parameter/ceil_normal = ExtResource("tex_painted_plaster_wall_nor_gl")
+shader_parameter/ceil_rough = ExtResource("tex_painted_plaster_wall_rough")
+shader_parameter/ceil_size = 2.0
+shader_parameter/ceil_color = Color(0.75, 0.75, 0.72, 1)
+shader_parameter/ceil_mean = Color(0.6702, 0.6386, 0.6266, 1)
+
+[sub_resource type="ShaderMaterial" id="Mat_porch_wall"]
+shader = ExtResource("surface_shader")
+shader_parameter/floor_albedo = ExtResource("tex_wood_planks_diff")
+shader_parameter/floor_normal = ExtResource("tex_wood_planks_nor_gl")
+shader_parameter/floor_rough = ExtResource("tex_wood_planks_rough")
+shader_parameter/floor_size = 1.5
+shader_parameter/floor_color = Color(0.12, 0.16, 0.28, 1)
+shader_parameter/floor_mean = Color(0.4743, 0.3477, 0.2244, 1)
+shader_parameter/wall_albedo = ExtResource("tex_brown_planks_05_diff")
+shader_parameter/wall_normal = ExtResource("tex_brown_planks_05_nor_gl")
+shader_parameter/wall_rough = ExtResource("tex_brown_planks_05_rough")
+shader_parameter/wall_size = 1.0
+shader_parameter/wall_color = Color(0.12, 0.16, 0.28, 1)
+shader_parameter/wall_mean = Color(0.6058, 0.5845, 0.537, 1)
+shader_parameter/ceil_albedo = ExtResource("tex_brown_planks_05_diff")
+shader_parameter/ceil_normal = ExtResource("tex_brown_planks_05_nor_gl")
+shader_parameter/ceil_rough = ExtResource("tex_brown_planks_05_rough")
+shader_parameter/ceil_size = 1.0
+shader_parameter/ceil_color = Color(0.12, 0.16, 0.28, 1)
+shader_parameter/ceil_mean = Color(0.6058, 0.5845, 0.537, 1)
+
+[sub_resource type="ShaderMaterial" id="Mat_porch_floor"]
+shader = ExtResource("surface_shader")
+shader_parameter/floor_albedo = ExtResource("tex_wood_planks_diff")
+shader_parameter/floor_normal = ExtResource("tex_wood_planks_nor_gl")
+shader_parameter/floor_rough = ExtResource("tex_wood_planks_rough")
+shader_parameter/floor_size = 1.5
+shader_parameter/floor_color = Color(0.36, 0.3, 0.24, 1)
+shader_parameter/floor_mean = Color(0.4743, 0.3477, 0.2244, 1)
+shader_parameter/wall_albedo = ExtResource("tex_wood_planks_diff")
+shader_parameter/wall_normal = ExtResource("tex_wood_planks_nor_gl")
+shader_parameter/wall_rough = ExtResource("tex_wood_planks_rough")
+shader_parameter/wall_size = 1.5
+shader_parameter/wall_color = Color(0.36, 0.3, 0.24, 1)
+shader_parameter/wall_mean = Color(0.4743, 0.3477, 0.2244, 1)
+shader_parameter/ceil_albedo = ExtResource("tex_wood_planks_diff")
+shader_parameter/ceil_normal = ExtResource("tex_wood_planks_nor_gl")
+shader_parameter/ceil_rough = ExtResource("tex_wood_planks_rough")
+shader_parameter/ceil_size = 1.5
+shader_parameter/ceil_color = Color(0.36, 0.3, 0.24, 1)
+shader_parameter/ceil_mean = Color(0.4743, 0.3477, 0.2244, 1)
+
+[sub_resource type="StandardMaterial3D" id="Mat_wood"]
+albedo_color = Color(0.45, 0.3, 0.2, 1)
+roughness = 0.7
+
+[sub_resource type="StandardMaterial3D" id="Mat_bed"]
+albedo_color = Color(0.62, 0.66, 0.8, 1)
+roughness = 0.9
+
+[sub_resource type="StandardMaterial3D" id="Mat_white"]
+albedo_color = Color(0.88, 0.88, 0.85, 1)
+roughness = 0.5
+
+[sub_resource type="StandardMaterial3D" id="Mat_lamp"]
+albedo_color = Color(0.95, 0.85, 0.6, 1)
+roughness = 0.6
+emission_enabled = true
+emission = Color(1, 0.8, 0.5, 1)
+emission_energy_multiplier = 1.2
+
+[sub_resource type="StandardMaterial3D" id="Mat_book"]
+albedo_color = Color(0.55, 0.15, 0.15, 1)
+roughness = 0.9
+
+[sub_resource type="StandardMaterial3D" id="Mat_frame"]
+albedo_color = Color(0.7, 0.55, 0.3, 1)
+roughness = 0.5
+
+[sub_resource type="StandardMaterial3D" id="Mat_suitcase"]
+albedo_color = Color(0.35, 0.22, 0.15, 1)
+roughness = 0.9
+
+[sub_resource type="StandardMaterial3D" id="Mat_stars"]
+albedo_color = Color(0.2, 0.25, 0.45, 1)
+roughness = 0.8
+emission_enabled = true
+emission = Color(0.3, 0.4, 0.8, 1)
+emission_energy_multiplier = 0.5
+
+[sub_resource type="SphereMesh" id="Mesh_sconce"]
+radius = 0.14
+height = 0.2
+material = SubResource("Mat_lamp")
+
+[sub_resource type="BoxMesh" id="Mesh_frame"]
+size = Vector3(0.5, 0.6, 0.04)
+material = SubResource("Mat_frame")
+
+[sub_resource type="BoxMesh" id="Mesh_book"]
+size = Vector3(0.28, 0.05, 0.2)
+material = SubResource("Mat_book")
+
+[sub_resource type="CylinderMesh" id="Mesh_glass"]
+top_radius = 0.04
+bottom_radius = 0.035
+height = 0.13
+material = SubResource("Mat_white")
+
+[sub_resource type="QuadMesh" id="Mesh_night"]
+size = Vector2(5.8, 2.4)
+material = SubResource("Mat_stars")
+
+; Area 3-2: The Hallway of Doors (Chapter 3). Built from placeholders (see assets/NEEDED.md).
+; Everything is underwater (one WaterVolume). Layout (meters, -Z is north):
+;   Hallway     x -1.6 to 1.6, z 2 to -26, floor y 0, ceiling 3.2. Ren starts at the south end.
+;   Doors       classroom_door.tscn (hallway on its local +Z). West doors are turned +90 degrees,
+;               east doors -90. MEMORY doors: Mara (west, z -6), Kitchen (east, z -12),
+;               Porch (west, z -18), Attic (north end, z -26, -> 3-3). The doors in Doors/Other
+;               never open.
+;   Rooms       Mara's room x -7.8..-1.8, z -9..-3; Kitchen x 1.8..7.8, z -15..-9;
+;               Porch x -7.8..-1.8, z -21..-15. Each room has: Memory (figures that play the
+;               memory), After (figures Echo Call brings back), Echo (EchoMemory), Focus (where
+;               the cutscene looks), DoorHint and EchoHint (Mote's arrow).
+;   Checkpoints child 0 = start, 1/2/3 = in front of the next door after each room
+;               (the area script and the debug starts use them by index).
+
+[node name="Area_3_2" type="Node3D"]
+script = ExtResource("1_area")
+
+[node name="WorldEnvironment" type="WorldEnvironment" parent="."]
+environment = SubResource("Env_underwater")
+
+[node name="Water" parent="." instance=ExtResource("3_water")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2, -12)
+size = Vector3(40, 20, 60)
+
+[node name="Shell" type="CSGCombiner3D" parent="."]
+use_collision = true
+
+[node name="Block" type="CSGBox3D" parent="Shell"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.7, -11.9)
+size = Vector3(16, 3.8, 28.6)
+material = SubResource("Mat_wall")
+
+[node name="Hallway" type="CSGBox3D" parent="Shell"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.6, -12)
+size = Vector3(3.2, 3.2, 28)
+operation = 2
+material = SubResource("Mat_wall")
+
+[node name="MaraRoom" type="CSGBox3D" parent="Shell"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4.8, 1.6, -6)
+size = Vector3(6, 3.2, 6)
+operation = 2
+material = SubResource("Mat_mara_wall")
+
+[node name="KitchenRoom" type="CSGBox3D" parent="Shell"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.8, 1.6, -12)
+size = Vector3(6, 3.2, 6)
+operation = 2
+material = SubResource("Mat_kitchen_wall")
+
+[node name="PorchRoom" type="CSGBox3D" parent="Shell"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4.8, 1.6, -18)
+size = Vector3(6, 3.2, 6)
+operation = 2
+material = SubResource("Mat_porch_wall")
+
+[node name="MaraOpening" type="CSGBox3D" parent="Shell"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.8, 1.15, -6)
+size = Vector3(0.4, 2.3, 1.2)
+operation = 2
+material = SubResource("Mat_wall")
+
+[node name="KitchenOpening" type="CSGBox3D" parent="Shell"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.8, 1.15, -12)
+size = Vector3(0.4, 2.3, 1.2)
+operation = 2
+material = SubResource("Mat_wall")
+
+[node name="PorchOpening" type="CSGBox3D" parent="Shell"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.8, 1.15, -18)
+size = Vector3(0.4, 2.3, 1.2)
+operation = 2
+material = SubResource("Mat_wall")
+
+[node name="Other1Opening" type="CSGBox3D" parent="Shell"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.75, 1.15, -4)
+size = Vector3(0.3, 2.3, 1.2)
+operation = 2
+material = SubResource("Mat_wall")
+
+[node name="Other2Opening" type="CSGBox3D" parent="Shell"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.75, 1.15, -12)
+size = Vector3(0.3, 2.3, 1.2)
+operation = 2
+material = SubResource("Mat_wall")
+
+[node name="Other3Opening" type="CSGBox3D" parent="Shell"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.75, 1.15, -19.5)
+size = Vector3(0.3, 2.3, 1.2)
+operation = 2
+material = SubResource("Mat_wall")
+
+[node name="Other4Opening" type="CSGBox3D" parent="Shell"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.75, 1.15, -23.5)
+size = Vector3(0.3, 2.3, 1.2)
+operation = 2
+material = SubResource("Mat_wall")
+
+[node name="Other5Opening" type="CSGBox3D" parent="Shell"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.75, 1.15, -24)
+size = Vector3(0.3, 2.3, 1.2)
+operation = 2
+material = SubResource("Mat_wall")
+
+[node name="AtticOpening" type="CSGBox3D" parent="Shell"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.15, -26.15)
+size = Vector3(1.2, 2.3, 0.3)
+operation = 2
+material = SubResource("Mat_wall")
+
+[node name="Runner" type="CSGBox3D" parent="Shell"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.01, -12)
+size = Vector3(1.4, 0.02, 27)
+material = SubResource("Mat_runner")
+
+[node name="Lights" type="Node3D" parent="."]
+
+[node name="Sconce1" type="OmniLight3D" parent="Lights"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.45, 2.6, 3)
+light_color = Color(1, 0.8, 0.55, 1)
+light_energy = 0.9
+omni_range = 6
+
+[node name="Bulb" type="MeshInstance3D" parent="Lights/Sconce1"]
+mesh = SubResource("Mesh_sconce")
+
+[node name="Sconce2" type="OmniLight3D" parent="Lights"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.45, 2.6, -3)
+light_color = Color(1, 0.8, 0.55, 1)
+light_energy = 0.9
+omni_range = 6
+
+[node name="Bulb" type="MeshInstance3D" parent="Lights/Sconce2"]
+mesh = SubResource("Mesh_sconce")
+
+[node name="Sconce3" type="OmniLight3D" parent="Lights"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.45, 2.6, -9)
+light_color = Color(1, 0.8, 0.55, 1)
+light_energy = 0.9
+omni_range = 6
+
+[node name="Bulb" type="MeshInstance3D" parent="Lights/Sconce3"]
+mesh = SubResource("Mesh_sconce")
+
+[node name="Sconce4" type="OmniLight3D" parent="Lights"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.45, 2.6, -15)
+light_color = Color(1, 0.8, 0.55, 1)
+light_energy = 0.9
+omni_range = 6
+
+[node name="Bulb" type="MeshInstance3D" parent="Lights/Sconce4"]
+mesh = SubResource("Mesh_sconce")
+
+[node name="Sconce5" type="OmniLight3D" parent="Lights"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.45, 2.6, -21)
+light_color = Color(1, 0.8, 0.55, 1)
+light_energy = 0.9
+omni_range = 6
+
+[node name="Bulb" type="MeshInstance3D" parent="Lights/Sconce5"]
+mesh = SubResource("Mesh_sconce")
+
+[node name="Decor" type="Node3D" parent="."]
+
+[node name="Frame1" type="MeshInstance3D" parent="Decor"]
+transform = Transform3D(0, 0, -1, -0.1736, 0.9848, 0, 0.9848, 0.1736, 0, -1.58, 1.8, -1)
+mesh = SubResource("Mesh_frame")
+script = ExtResource("11_drift")
+bob_height = 0.03
+sway_degrees = 3
+
+[node name="Frame2" type="MeshInstance3D" parent="Decor"]
+transform = Transform3D(0, 0, 1, -0.0872, 0.9962, 0, -0.9962, -0.0872, 0, 1.58, 1.8, -8)
+mesh = SubResource("Mesh_frame")
+script = ExtResource("11_drift")
+bob_height = 0.03
+sway_degrees = 3
+
+[node name="Frame3" type="MeshInstance3D" parent="Decor"]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, -1.58, 1.8, -14.5)
+mesh = SubResource("Mesh_frame")
+script = ExtResource("11_drift")
+bob_height = 0.03
+sway_degrees = 3
+
+[node name="Frame4" type="MeshInstance3D" parent="Decor"]
+transform = Transform3D(0, 0, 1, 0.0872, 0.9962, 0, -0.9962, 0.0872, 0, 1.58, 1.8, -16)
+mesh = SubResource("Mesh_frame")
+script = ExtResource("11_drift")
+bob_height = 0.03
+sway_degrees = 3
+
+[node name="Frame5" type="MeshInstance3D" parent="Decor"]
+transform = Transform3D(0, 0, -1, 0.1736, 0.9848, 0, 0.9848, -0.1736, 0, -1.58, 1.8, -21.5)
+mesh = SubResource("Mesh_frame")
+script = ExtResource("11_drift")
+bob_height = 0.03
+sway_degrees = 3
+
+[node name="Book1" type="MeshInstance3D" parent="Decor"]
+transform = Transform3D(0.9063, -0.4226, 0, 0.4226, 0.9063, 0, 0, 0, 1, 0.4, 2.2, -3)
+mesh = SubResource("Mesh_book")
+script = ExtResource("11_drift")
+bob_height = 0.15
+sway_degrees = 12
+period = 6
+
+[node name="Book2" type="MeshInstance3D" parent="Decor"]
+transform = Transform3D(0.6943, -0.3237, 0.6428, 0.4226, 0.9063, 0, -0.5826, 0.2717, 0.766, -0.6, 1.5, -10)
+mesh = SubResource("Mesh_book")
+script = ExtResource("11_drift")
+bob_height = 0.15
+sway_degrees = 12
+period = 7
+
+[node name="Book3" type="MeshInstance3D" parent="Decor"]
+transform = Transform3D(0.1574, -0.0734, 0.9848, 0.4226, 0.9063, 0, -0.8925, 0.4162, 0.1736, 0.7, 2.5, -16.5)
+mesh = SubResource("Mesh_book")
+script = ExtResource("11_drift")
+bob_height = 0.15
+sway_degrees = 12
+period = 8
+
+[node name="Book4" type="MeshInstance3D" parent="Decor"]
+transform = Transform3D(-0.4532, 0.2113, 0.866, 0.4226, 0.9063, 0, -0.7849, 0.366, -0.5, -0.3, 1.9, -22)
+mesh = SubResource("Mesh_book")
+script = ExtResource("11_drift")
+bob_height = 0.15
+sway_degrees = 12
+period = 9
+
+[node name="Doors" type="Node3D" parent="."]
+
+[node name="Mara" parent="Doors" instance=ExtResource("7_door")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -1.6, 0, -6)
+label = "MARA"
+dark_room = false
+
+[node name="Kitchen" parent="Doors" instance=ExtResource("7_door")]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 1.6, 0, -12)
+label = "KITCHEN"
+dark_room = false
+locked = true
+locked_message = "It won't budge."
+
+[node name="Porch" parent="Doors" instance=ExtResource("7_door")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -1.6, 0, -18)
+label = "PORCH"
+dark_room = false
+locked = true
+locked_message = "It won't budge."
+
+[node name="Attic" parent="Doors" instance=ExtResource("7_door")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -26)
+label = "ATTIC"
+locked = true
+locked_message = "It won't budge."
+next_area = "3-3"
+
+[node name="Other" type="Node3D" parent="Doors"]
+
+[node name="Door1" parent="Doors/Other" instance=ExtResource("7_door")]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 1.6, 0, -4)
+label = ""
+dark_room = false
+locked = true
+locked_message = "It won't budge."
+
+[node name="Door2" parent="Doors/Other" instance=ExtResource("7_door")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -1.6, 0, -12)
+label = ""
+dark_room = false
+locked = true
+locked_message = "It won't budge."
+
+[node name="Door3" parent="Doors/Other" instance=ExtResource("7_door")]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 1.6, 0, -19.5)
+label = ""
+dark_room = false
+locked = true
+locked_message = "It won't budge."
+
+[node name="Door4" parent="Doors/Other" instance=ExtResource("7_door")]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 1.6, 0, -23.5)
+label = ""
+dark_room = false
+locked = true
+locked_message = "It won't budge."
+
+[node name="Door5" parent="Doors/Other" instance=ExtResource("7_door")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -1.6, 0, -24)
+label = ""
+dark_room = false
+locked = true
+locked_message = "It won't budge."
+
+[node name="Rooms" type="Node3D" parent="."]
+
+; Mara's room: Mara (16) studying late at night; Ren (10) brings her a glass of milk.
+
+[node name="Mara" type="Node3D" parent="Rooms"]
+
+[node name="Light" type="OmniLight3D" parent="Rooms/Mara"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4.8, 2.8, -6)
+light_color = Color(1, 0.82, 0.55, 1)
+light_energy = 1.3
+omni_range = 7
+
+[node name="Focus" type="Marker3D" parent="Rooms/Mara"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6.4, 1.2, -6)
+
+[node name="Echo" type="Marker3D" parent="Rooms/Mara"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6.4, 1.2, -6)
+script = ExtResource("10_echo")
+
+[node name="EchoHint" type="Marker3D" parent="Rooms/Mara"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6.4, 1.2, -6)
+script = ExtResource("9_hint")
+
+[node name="DoorHint" type="Marker3D" parent="Rooms/Mara"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.2, 1.3, -6)
+script = ExtResource("9_hint")
+
+[node name="Memory" type="Node3D" parent="Rooms/Mara"]
+
+[node name="Mara16" parent="Rooms/Mara/Memory" instance=ExtResource("8_figure")]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, -6.5, 0, -6.2)
+display_name = "Mara (16)"
+appearance = ExtResource("17_mara")
+
+[node name="Ren10" parent="Rooms/Mara/Memory" instance=ExtResource("8_figure")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -4.3, 0, -6)
+display_name = "Ren (10)"
+appearance = ExtResource("13_child")
+
+[node name="After" type="Node3D" parent="Rooms/Mara"]
+
+[node name="Maraafter" parent="Rooms/Mara/After" instance=ExtResource("8_figure")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -6.6, 0, -6.2)
+display_name = "Mara after"
+appearance = ExtResource("17_mara")
+tint = Color(0.55, 0.78, 1, 1)
+
+[node name="Furniture" type="CSGCombiner3D" parent="Rooms/Mara"]
+use_collision = true
+
+[node name="Bed" type="CSGBox3D" parent="Rooms/Mara/Furniture"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4.8, 0.3, -8)
+size = Vector3(3.2, 0.6, 1.8)
+material = SubResource("Mat_bed")
+
+[node name="Desk" type="CSGBox3D" parent="Rooms/Mara/Furniture"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -7.3, 0.75, -6.2)
+size = Vector3(0.9, 0.08, 1.8)
+material = SubResource("Mat_wood")
+
+[node name="DeskLegs" type="CSGBox3D" parent="Rooms/Mara/Furniture"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -7.3, 0.36, -6.2)
+size = Vector3(0.8, 0.72, 1.6)
+material = SubResource("Mat_wood")
+
+[node name="Shelf" type="CSGBox3D" parent="Rooms/Mara/Furniture"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4.5, 1.6, -3.2)
+size = Vector3(2.5, 0.06, 0.35)
+material = SubResource("Mat_wood")
+
+[node name="DeskLamp" type="OmniLight3D" parent="Rooms/Mara"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -7.3, 1.3, -6.7)
+light_color = Color(1, 0.85, 0.6, 1)
+light_energy = 1
+omni_range = 3
+
+[node name="LampBulb" type="MeshInstance3D" parent="Rooms/Mara"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -7.3, 1.1, -6.7)
+mesh = SubResource("Mesh_sconce")
+
+[node name="Book" type="MeshInstance3D" parent="Rooms/Mara"]
+transform = Transform3D(0.9848, 0, 0.1736, 0, 1, 0, -0.1736, 0, 0.9848, -7.2, 0.82, -6)
+mesh = SubResource("Mesh_book")
+
+[node name="Milk" type="MeshInstance3D" parent="Rooms/Mara"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6.95, 0.86, -5.6)
+mesh = SubResource("Mesh_glass")
+
+[node name="Bubble" parent="Rooms/Mara" instance=ExtResource("4_bubble")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -3.2, 1.8, -8.2)
+respawn_seconds = 15
+
+; The kitchen: Ren (14) overhears the parents. The room goes cold (the area script dims Light).
+
+[node name="Kitchen" type="Node3D" parent="Rooms"]
+
+[node name="Light" type="OmniLight3D" parent="Rooms/Kitchen"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5, 2.8, -12)
+light_color = Color(1, 0.85, 0.62, 1)
+light_energy = 1.3
+omni_range = 7
+
+[node name="Focus" type="Marker3D" parent="Rooms/Kitchen"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5.5, 1.4, -12)
+
+[node name="Echo" type="Marker3D" parent="Rooms/Kitchen"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5.5, 1.3, -12)
+script = ExtResource("10_echo")
+
+[node name="EchoHint" type="Marker3D" parent="Rooms/Kitchen"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5.5, 1.3, -12)
+script = ExtResource("9_hint")
+
+[node name="DoorHint" type="Marker3D" parent="Rooms/Kitchen"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.2, 1.3, -12)
+script = ExtResource("9_hint")
+
+[node name="Memory" type="Node3D" parent="Rooms/Kitchen"]
+
+[node name="Parent" parent="Rooms/Kitchen/Memory" instance=ExtResource("8_figure")]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 5.5, 0, -10.7)
+display_name = "Parent"
+appearance = ExtResource("12_student")
+model_scale = 1.06
+
+[node name="Parent2" parent="Rooms/Kitchen/Memory" instance=ExtResource("8_figure")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5.5, 0, -13.3)
+display_name = "Parent 2"
+appearance = ExtResource("12_student")
+model_scale = 1.03
+
+[node name="Ren14" parent="Rooms/Kitchen/Memory" instance=ExtResource("8_figure")]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 2.8, 0, -12.4)
+display_name = "Ren (14)"
+appearance = ExtResource("16_ren")
+model_scale = 0.94
+
+[node name="After" type="Node3D" parent="Rooms/Kitchen"]
+
+[node name="Maraafter" parent="Rooms/Kitchen/After" instance=ExtResource("8_figure")]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 4.1, 0, -12)
+display_name = "Mara after"
+appearance = ExtResource("17_mara")
+tint = Color(0.55, 0.78, 1, 1)
+
+[node name="Furniture" type="CSGCombiner3D" parent="Rooms/Kitchen"]
+use_collision = true
+
+[node name="Floor" type="CSGBox3D" parent="Rooms/Kitchen/Furniture"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.8, 0.01, -12)
+size = Vector3(6, 0.02, 6)
+material = SubResource("Mat_tiles")
+
+[node name="Table" type="CSGBox3D" parent="Rooms/Kitchen/Furniture"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5.5, 0.75, -12)
+size = Vector3(1.4, 0.08, 2)
+material = SubResource("Mat_wood")
+
+[node name="TableLegs" type="CSGBox3D" parent="Rooms/Kitchen/Furniture"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5.5, 0.36, -12)
+size = Vector3(1.2, 0.72, 1.8)
+material = SubResource("Mat_wood")
+
+[node name="Counter" type="CSGBox3D" parent="Rooms/Kitchen/Furniture"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 7.4, 0.45, -12)
+size = Vector3(0.7, 0.9, 5.6)
+material = SubResource("Mat_white")
+
+[node name="Fridge" type="CSGBox3D" parent="Rooms/Kitchen/Furniture"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6.8, 1, -14.55)
+size = Vector3(1, 2, 0.8)
+material = SubResource("Mat_white")
+
+[node name="Bubble" parent="Rooms/Kitchen" instance=ExtResource("4_bubble")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3.2, 1.8, -9.8)
+respawn_seconds = 15
+
+; The porch at night (age 19): the argument. After the Echo Call, Mara sits crying on the
+; steps (a huddled placeholder figure) and the unopened letter (Fragment #6) appears beside her.
+
+[node name="Porch" type="Node3D" parent="Rooms"]
+
+[node name="Light" type="OmniLight3D" parent="Rooms/Porch"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4.6, 2.8, -18)
+light_color = Color(0.75, 0.8, 1, 1)
+light_energy = 1.3
+omni_range = 7
+
+[node name="Focus" type="Marker3D" parent="Rooms/Porch"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4, 1.4, -18)
+
+[node name="Echo" type="Marker3D" parent="Rooms/Porch"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6.9, 0.9, -18)
+script = ExtResource("10_echo")
+
+[node name="EchoHint" type="Marker3D" parent="Rooms/Porch"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6.9, 0.9, -18)
+script = ExtResource("9_hint")
+
+[node name="DoorHint" type="Marker3D" parent="Rooms/Porch"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.2, 1.3, -18)
+script = ExtResource("9_hint")
+
+[node name="Memory" type="Node3D" parent="Rooms/Porch"]
+
+[node name="Mara21" parent="Rooms/Porch/Memory" instance=ExtResource("8_figure")]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, -5.2, 0, -18.2)
+display_name = "Mara (21)"
+appearance = ExtResource("17_mara")
+
+[node name="Ren19" parent="Rooms/Porch/Memory" instance=ExtResource("8_figure")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -3, 0, -18)
+display_name = "Ren (19)"
+appearance = ExtResource("16_ren")
+
+[node name="After" type="Node3D" parent="Rooms/Porch"]
+
+[node name="Maracrying" parent="Rooms/Porch/After" instance=ExtResource("8_figure")]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, -7, 0.35, -18)
+display_name = "Mara crying"
+tint = Color(0.55, 0.78, 1, 1)
+height = 1.05
+
+[node name="Furniture" type="CSGCombiner3D" parent="Rooms/Porch"]
+use_collision = true
+
+[node name="Boards" type="CSGBox3D" parent="Rooms/Porch/Furniture"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4.8, 0.01, -18)
+size = Vector3(6, 0.02, 6)
+material = SubResource("Mat_porch_floor")
+
+[node name="Steps" type="CSGBox3D" parent="Rooms/Porch/Furniture"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -7.2, 0.17, -18)
+size = Vector3(1.2, 0.34, 3)
+material = SubResource("Mat_wood")
+
+[node name="RailN" type="CSGBox3D" parent="Rooms/Porch/Furniture"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4.5, 0.9, -15.3)
+size = Vector3(5, 0.08, 0.08)
+material = SubResource("Mat_white")
+
+[node name="RailS" type="CSGBox3D" parent="Rooms/Porch/Furniture"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4.5, 0.9, -20.7)
+size = Vector3(5, 0.08, 0.08)
+material = SubResource("Mat_white")
+
+[node name="Suitcase" type="CSGBox3D" parent="Rooms/Porch/Furniture"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -5.8, 0.3, -19.2)
+size = Vector3(0.8, 0.6, 0.3)
+material = SubResource("Mat_suitcase")
+
+[node name="Night" type="MeshInstance3D" parent="Rooms/Porch"]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -7.78, 1.9, -18)
+mesh = SubResource("Mesh_night")
+
+[node name="PorchLamp" type="OmniLight3D" parent="Rooms/Porch"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.2, 2.8, -15.6)
+light_color = Color(1, 0.78, 0.45, 1)
+light_energy = 0.8
+omni_range = 4
+
+[node name="Letter" parent="Rooms/Porch" instance=ExtResource("6_fragment")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -7, 0.5, -17)
+fragment_id = 6
+show_stand = false
+
+[node name="Bubble" parent="Rooms/Porch" instance=ExtResource("4_bubble")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -3, 1.8, -20)
+respawn_seconds = 15
+
+[node name="Bubbles" type="Node3D" parent="."]
+
+[node name="Bubble1" parent="Bubbles" instance=ExtResource("4_bubble")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.5, 1.6, -3)
+respawn_seconds = 12
+
+[node name="Bubble2" parent="Bubbles" instance=ExtResource("4_bubble")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.5, 1.6, -9)
+respawn_seconds = 12
+
+[node name="Bubble3" parent="Bubbles" instance=ExtResource("4_bubble")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.5, 1.6, -15)
+respawn_seconds = 12
+
+[node name="Bubble4" parent="Bubbles" instance=ExtResource("4_bubble")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.5, 1.6, -21)
+respawn_seconds = 12
+
+[node name="Checkpoints" type="Node3D" parent="."]
+
+[node name="Start" parent="Checkpoints" instance=ExtResource("5_checkpoint")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0.5)
+
+[node name="AfterMara" parent="Checkpoints" instance=ExtResource("5_checkpoint")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -8.5)
+
+[node name="AfterKitchen" parent="Checkpoints" instance=ExtResource("5_checkpoint")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -14.5)
+
+[node name="AfterPorch" parent="Checkpoints" instance=ExtResource("5_checkpoint")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -20.5)
+
+[node name="Hints" type="Node3D" parent="."]
+
+[node name="Attic" type="Marker3D" parent="Hints"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.3, -25.6)
+script = ExtResource("9_hint")
+
+[node name="Letter" type="Marker3D" parent="Hints"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -7, 0.8, -17)
+script = ExtResource("9_hint")
+
+[node name="Player" parent="." instance=ExtResource("2_player")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.6, 0.5)

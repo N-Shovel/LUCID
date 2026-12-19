@@ -1,7 +1,7 @@
 extends CharacterBody3D
 ## First-person player: walking, sprinting, crouching, jumping, swimming, mouse look,
 ## Pulse, and "falling asleep deeper" (respawning at the last checkpoint).
-## Abilities live in child nodes: Pulse, DreamLens, Dawnbreak.
+## Abilities live in child nodes: Pulse, DreamLens, Dawnbreak, EchoCall.
 ##
 ## The player's origin is at its FEET. Other scenes find the player through the
 ## "player" group rather than a direct reference.
@@ -53,6 +53,18 @@ signal cutscene_changed(active: bool)
 ## Movement speed multiplier when Drowsiness is full.
 @export var drowsy_speed_multiplier := 0.5
 
+@export_group("Free-fly (debug)")
+## Flying speed in free-fly mode (N, debug builds only).
+@export var fly_speed := 8.0
+## Flying speed while Shift is held.
+@export var fly_fast_speed := 20.0
+
+## Debug free-fly (noclip): no gravity, Ren flies through walls and nothing can
+## hurt them. Toggle with N or the F1 menu; see set_freefly().
+var freefly := false
+## The collision mask Ren walks with, put back when free-fly ends.
+var _walk_collision_mask := 0
+
 ## Extra slow-down other systems can set (e.g. the heavy pull near the Tide Keeper).
 var speed_multiplier := 1.0
 ## Added to the normal eye height. Cutscenes lower it to sit or kneel.
@@ -60,6 +72,14 @@ var eye_offset := 0.0
 ## Set by the water volume each frame; read by the HUD.
 var head_underwater := false
 var is_swimming := false
+## Ch. 3 (the Drowned House): the water is still and Ren floats in place when
+## they stop, so floating counts as "safe ground" for cutscenes and blocking
+## dialogue (see is_on_safe_ground). Area scripts turn it on; nothing may push
+## Ren around while it's on (comfort currents turn it off for their fight).
+var calm_water := false
+## Water currents pulling Ren along (source node -> velocity in m/s), e.g. a
+## comfort zone drawing Ren in. Swimming adds them all to Ren's own movement.
+var _flows: Dictionary = {}
 
 var _gravity: float = ProjectSettings.get_setting("physics/3d/default_gravity")
 var _coyote_left := 0.0
@@ -83,6 +103,7 @@ var _water_volumes: Array[Area3D] = []
 @onready var pulse: Pulse = $Pulse
 @onready var lens: DreamLens = $DreamLens
 @onready var dawnbreak: Dawnbreak = $Dawnbreak
+@onready var echo_call: EchoCall = $EchoCall
 @onready var hud: CanvasLayer = $HUD
 @onready var mote: Node3D = $Head/Camera3D/Mote
 @onready var _capsule: CapsuleShape3D = collision_shape.shape
@@ -122,14 +143,29 @@ func is_movement_locked() -> bool:
 	return _in_cutscene or DialogueManager.is_blocking()
 
 
+## True while nothing may hurt Ren: movement is locked, or debug free-fly is on.
+## Drowsiness and Air read this.
+func is_protected() -> bool:
+	return is_movement_locked() or freefly
+
+
 ## Safe to lock movement here? Standing on solid ground that isn't moving (not
 ## riding a gear), not swimming or being knocked back, and no enemy is chasing
 ## within `danger_radius` meters. Blocking dialogue and cutscenes wait for this
 ## first (Cutscene.wait_until_safe).
 func is_on_safe_ground(danger_radius: float = 10.0) -> bool:
-	if _asleep or is_swimming or not is_on_floor() or _knockback_left > 0.0:
+	if freefly and not _asleep:
+		# Nothing can hurt a free-flying Ren, so a cutscene may start mid-air
+		# (Ren just hovers there until it ends).
+		return true
+	if _asleep or _knockback_left > 0.0:
 		return false
-	if get_platform_velocity().length() > 0.05 or get_floor_normal().y < 0.9:
+	if is_swimming and calm_water and _flows.is_empty():
+		# Floating in still water (Ch. 3): stopping here is as safe as standing.
+		pass
+	elif is_swimming or not is_on_floor():
+		return false
+	elif get_platform_velocity().length() > 0.05 or get_floor_normal().y < 0.9:
 		return false
 	for enemy in get_tree().get_nodes_in_group("enemy"):
 		if enemy is Node3D and enemy.has_method("is_threatening") and enemy.is_threatening() 				and enemy.global_position.distance_to(global_position) < danger_radius:
@@ -158,7 +194,7 @@ func is_in_cutscene() -> bool:
 ## Pendulums and other hazards shove the player. Movement keys are ignored briefly
 ## so the hit actually carries you (off the platform, usually).
 func apply_knockback(impulse: Vector3) -> void:
-	if is_movement_locked():
+	if is_protected():
 		return
 	velocity = impulse
 	_knockback_left = 0.35
@@ -174,6 +210,8 @@ func _unhandled_input(event: InputEvent) -> void:
 	elif event is InputEventMouseButton and event.pressed and Input.mouse_mode != Input.MOUSE_MODE_CAPTURED:
 		Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
 		get_viewport().set_input_as_handled()
+	elif event.is_action_pressed("freefly") and OS.is_debug_build() and can_act():
+		set_freefly(not freefly)
 	elif event.is_action_pressed("pulse") and can_act() and not lens.is_in_use():
 		if pulse.try_pulse():
 			_fov_kick()
@@ -181,17 +219,21 @@ func _unhandled_input(event: InputEvent) -> void:
 
 func _physics_process(delta: float) -> void:
 	_update_water_state()
-	if is_swimming:
+	if freefly:
+		_fly()
+	elif is_swimming:
 		_swim(delta)
 	else:
 		_walk(delta)
 	move_and_slide()
-	_update_crouch(delta)
+	if not freefly:
+		# Ctrl means "fly down" while free-flying, not crouch.
+		_update_crouch(delta)
 	_check_fall()
 
 
 func _check_fall() -> void:
-	if _asleep:
+	if _asleep or freefly:
 		return
 	if is_on_floor() or is_swimming or is_movement_locked():
 		_fall_start_y = global_position.y
@@ -309,6 +351,9 @@ func _swim(delta: float) -> void:
 	direction = direction.limit_length(1.0)
 	var speed := swim_sprint_speed if Input.is_action_pressed("sprint") else swim_speed
 	var target := direction * speed * _drowsy_multiplier() * speed_multiplier * lens.movement_multiplier()
+	# Currents carry Ren along, but never while a cutscene or dialogue holds them.
+	if not is_movement_locked() and not _asleep:
+		target += _total_flow()
 	velocity = velocity.lerp(target, 1.0 - exp(-water_drag * delta))
 
 	var surface := -INF
@@ -323,16 +368,68 @@ func _swim(delta: float) -> void:
 		velocity.y = 0.0
 
 
+## A current pulls Ren with `flow` (m/s) while swimming, until clear_flow(source).
+func set_flow(source: Object, flow: Vector3) -> void:
+	_flows[source] = flow
+
+
+func clear_flow(source: Object) -> void:
+	_flows.erase(source)
+
+
+func _total_flow() -> Vector3:
+	var total := Vector3.ZERO
+	for source in _flows.keys():
+		if is_instance_valid(source):
+			total += _flows[source]
+		else:
+			_flows.erase(source)
+	return total
+
+
 ## Called by Warm Memory bubbles.
 func refill_air(amount: float) -> void:
 	air.add(amount)
+
+
+# --- Free-fly (debug) ------------------------------------------------------------
+
+## Debug free-fly (noclip), like the Proto Controller's "can_freefly": no gravity,
+## no collision with the world, and nothing can hurt Ren. Turning it off drops Ren
+## back into normal walking right where they are. Only in debug builds.
+func set_freefly(on: bool) -> void:
+	if on == freefly or (on and not OS.is_debug_build()):
+		return
+	freefly = on
+	velocity = Vector3.ZERO
+	if on:
+		# Clearing the MASK means nothing blocks Ren's movement. The collision
+		# LAYER stays, so triggers, water, checkpoints and exits still notice Ren.
+		_walk_collision_mask = collision_mask
+		collision_mask = 0
+		_knockback_left = 0.0
+	else:
+		collision_mask = _walk_collision_mask
+		# A fall starts from here, not from wherever Ren last stood.
+		_fall_start_y = global_position.y
+
+
+## WASD flies where the camera looks, Space up, Ctrl down, Shift faster.
+func _fly() -> void:
+	var input := _move_input()
+	var direction := camera.global_basis * Vector3(input.x, 0.0, input.y)
+	if can_act():
+		direction += Vector3.UP * Input.get_axis("crouch", "jump")
+	var speed := fly_fast_speed if Input.is_action_pressed("sprint") else fly_speed
+	velocity = direction.limit_length(1.0) * speed
 
 
 # --- Falling asleep and respawning ---------------------------------------------
 
 ## `forced` = even while movement is locked (only for falling out of the world).
 func fall_asleep(forced: bool = false) -> void:
-	if _asleep or (is_movement_locked() and not forced):
+	# Free-fly ignores even `forced`: flying below the world doesn't count.
+	if _asleep or freefly or (is_movement_locked() and not forced):
 		return
 	_asleep = true
 	velocity = Vector3.ZERO
@@ -349,6 +446,8 @@ func fall_asleep(forced: bool = false) -> void:
 	drowsiness.value = drowsiness.minimum()
 	air.value = air.max_value
 	await get_tree().create_timer(0.4).timeout
+	# Wake up free of every current; whatever still pulls sets its flow again.
+	_flows.clear()
 	_asleep = false
 	respawned.emit()
 

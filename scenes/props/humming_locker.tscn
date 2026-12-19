@@ -1,13 +1,20 @@
-[gd_scene load_steps=13 format=3]
+[gd_scene format=3]
 
 [ext_resource type="Script" path="res://scenes/props/humming_locker.gd" id="1_locker"]
+[ext_resource type="Shader" path="res://scenes/props/materials/locker_door.gdshader" id="door_shader"]
 [ext_resource type="Script" path="res://scripts/systems/interactable.gd" id="2_inter"]
 
 [sub_resource type="BoxShape3D" id="Shape_body"]
 size = Vector3(0.47, 1.9, 0.42)
 
 [sub_resource type="BoxMesh" id="Mesh_body"]
-size = Vector3(0.47, 1.9, 0.42)
+size = Vector3(0.47, 1.9, 0.022)
+
+[sub_resource type="BoxMesh" id="Wall"]
+size = Vector3(0.022, 1.9, 0.42)
+
+[sub_resource type="BoxMesh" id="Shelf"]
+size = Vector3(0.46, 0.022, 0.42)
 
 [sub_resource type="StandardMaterial3D" id="Mat_locker"]
 albedo_color = Color(0.24, 0.38, 0.46, 1)
@@ -20,11 +27,12 @@ size = Vector3(0.47, 1.88, 0.04)
 [sub_resource type="BoxMesh" id="Mesh_door"]
 size = Vector3(0.46, 1.86, 0.03)
 
-[sub_resource type="BoxMesh" id="Mesh_vent"]
-size = Vector3(0.24, 0.2, 0.01)
+[sub_resource type="QuadMesh" id="DoorFace"]
+size = Vector2(0.46, 1.86)
 
-[sub_resource type="StandardMaterial3D" id="Mat_vent"]
-albedo_color = Color(0.08, 0.1, 0.12, 1)
+[sub_resource type="ShaderMaterial" id="FacePaint"]
+resource_local_to_scene = true
+shader = ExtResource("door_shader")
 
 [sub_resource type="BoxMesh" id="Mesh_seams"]
 size = Vector3(0.5, 1.93, 0.01)
@@ -42,7 +50,7 @@ emission_enabled = true
 emission = Color(1, 0.85, 0.35, 1)
 emission_energy_multiplier = 0.8
 
-; PLACEHOLDER locker, facing +Z (its door is the +Z side; origin at the floor,
+; School locker, facing +Z (its door is the +Z side; origin at the floor,
 ; in the middle of the front). The body is world geometry (1); the door is on
 ; layer 4 ("interactable" = 8) so the aim ray finds its Interactable first.
 ; Seams: a glowing outline just behind the door, only shown while humming.
@@ -55,9 +63,34 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.95, -0.23)
 shape = SubResource("Shape_body")
 
 [node name="Body" type="MeshInstance3D" parent="."]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.95, -0.23)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.95, -0.435)
 mesh = SubResource("Mesh_body")
 surface_material_override/0 = SubResource("Mat_locker")
+
+[node name="Left" type="MeshInstance3D" parent="."]
+position = Vector3(-0.222, 0.95, -0.22)
+mesh = SubResource("Wall")
+material_override = SubResource("Mat_locker")
+
+[node name="Right" type="MeshInstance3D" parent="."]
+position = Vector3(0.222, 0.95, -0.22)
+mesh = SubResource("Wall")
+material_override = SubResource("Mat_locker")
+
+[node name="Shelf" type="MeshInstance3D" parent="."]
+position = Vector3(0, 1.13, -0.22)
+mesh = SubResource("Shelf")
+material_override = SubResource("Mat_locker")
+
+[node name="Cap" type="MeshInstance3D" parent="."]
+position = Vector3(0, 1.89, -0.22)
+mesh = SubResource("Shelf")
+material_override = SubResource("Mat_locker")
+
+[node name="Base" type="MeshInstance3D" parent="."]
+position = Vector3(0, 0.012, -0.22)
+mesh = SubResource("Shelf")
+material_override = SubResource("Mat_locker")
 
 [node name="Seams" type="MeshInstance3D" parent="."]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.95, -0.015)
@@ -79,10 +112,10 @@ shape = SubResource("Shape_door")
 mesh = SubResource("Mesh_door")
 surface_material_override/0 = SubResource("Mat_locker")
 
-[node name="Vent" type="MeshInstance3D" parent="Hinge/Door"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.6, 0.02)
-mesh = SubResource("Mesh_vent")
-surface_material_override/0 = SubResource("Mat_vent")
+[node name="Paint" type="MeshInstance3D" parent="Hinge/Door"]
+position = Vector3(0, 0, 0.017)
+mesh = SubResource("DoorFace")
+material_override = SubResource("FacePaint")
 
 [node name="Interactable" type="Node" parent="Hinge/Door"]
 script = ExtResource("2_inter")
@@ -98,7 +131,7 @@ surface_material_override/0 = SubResource("Mat_pass")
 
 [node name="Label3D" type="Label3D" parent="HallPass"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0.007)
-pixel_size = 0.0022
+pixel_size = 0.0010
 modulate = Color(0.2, 0.1, 0.05, 1)
 text = "HALL PASS
 ROOM 2-F"

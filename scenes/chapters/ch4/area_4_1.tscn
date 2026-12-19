@@ -1,0 +1,802 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scenes/chapters/ch4/area_4_1.gd" id="1_area"]
+[ext_resource type="PackedScene" path="res://scenes/player/player.tscn" id="2_player"]
+[ext_resource type="Script" path="res://scenes/props/starfield.gd" id="3_stars"]
+[ext_resource type="PackedScene" path="res://scenes/props/fading_lantern.tscn" id="4_lantern"]
+[ext_resource type="PackedScene" path="res://scenes/enemies/drowser.tscn" id="5_drowser"]
+[ext_resource type="PackedScene" path="res://scenes/props/checkpoint.tscn" id="6_checkpoint"]
+[ext_resource type="PackedScene" path="res://scenes/props/story_trigger.tscn" id="7_trigger"]
+[ext_resource type="PackedScene" path="res://scenes/props/hallway_module.tscn" id="8_hall"]
+[ext_resource type="PackedScene" path="res://scenes/enemies/echo.tscn" id="9_echo"]
+[ext_resource type="PackedScene" path="res://scenes/props/water_volume.tscn" id="10_water"]
+[ext_resource type="PackedScene" path="res://scenes/props/memory_bubble.tscn" id="11_bubble"]
+[ext_resource type="PackedScene" path="res://scenes/props/memory_fragment.tscn" id="12_fragment"]
+[ext_resource type="PackedScene" path="res://scenes/props/area_exit.tscn" id="13_exit"]
+[ext_resource type="Shader" path="res://scenes/props/materials/surface.gdshader" id="surface_shader"]
+[ext_resource type="Texture2D" path="res://assets/textures/stone_brick_wall_001/stone_brick_wall_001_diff.jpg" id="tex_stone_brick_wall_001_diff"]
+[ext_resource type="Texture2D" path="res://assets/textures/stone_brick_wall_001/stone_brick_wall_001_nor_gl.jpg" id="tex_stone_brick_wall_001_nor_gl"]
+[ext_resource type="Texture2D" path="res://assets/textures/stone_brick_wall_001/stone_brick_wall_001_rough.jpg" id="tex_stone_brick_wall_001_rough"]
+[ext_resource type="Texture2D" path="res://assets/textures/cobblestone_floor_08/cobblestone_floor_08_diff.jpg" id="tex_cobblestone_floor_08_diff"]
+[ext_resource type="Texture2D" path="res://assets/textures/cobblestone_floor_08/cobblestone_floor_08_nor_gl.jpg" id="tex_cobblestone_floor_08_nor_gl"]
+[ext_resource type="Texture2D" path="res://assets/textures/cobblestone_floor_08/cobblestone_floor_08_rough.jpg" id="tex_cobblestone_floor_08_rough"]
+[ext_resource type="Texture2D" path="res://assets/textures/stone_wall_05/stone_wall_05_diff.jpg" id="tex_stone_wall_05_diff"]
+[ext_resource type="Texture2D" path="res://assets/textures/stone_wall_05/stone_wall_05_nor_gl.jpg" id="tex_stone_wall_05_nor_gl"]
+[ext_resource type="Texture2D" path="res://assets/textures/stone_wall_05/stone_wall_05_rough.jpg" id="tex_stone_wall_05_rough"]
+[ext_resource type="Texture2D" path="res://assets/textures/wood_planks/wood_planks_diff.jpg" id="tex_wood_planks_diff"]
+[ext_resource type="Texture2D" path="res://assets/textures/wood_planks/wood_planks_nor_gl.jpg" id="tex_wood_planks_nor_gl"]
+[ext_resource type="Texture2D" path="res://assets/textures/wood_planks/wood_planks_rough.jpg" id="tex_wood_planks_rough"]
+[ext_resource type="Texture2D" path="res://assets/textures/decrepit_wallpaper/decrepit_wallpaper_diff.jpg" id="tex_decrepit_wallpaper_diff"]
+[ext_resource type="Texture2D" path="res://assets/textures/decrepit_wallpaper/decrepit_wallpaper_nor_gl.jpg" id="tex_decrepit_wallpaper_nor_gl"]
+[ext_resource type="Texture2D" path="res://assets/textures/decrepit_wallpaper/decrepit_wallpaper_rough.jpg" id="tex_decrepit_wallpaper_rough"]
+[ext_resource type="Texture2D" path="res://assets/textures/painted_plaster_wall/painted_plaster_wall_diff.jpg" id="tex_painted_plaster_wall_diff"]
+[ext_resource type="Texture2D" path="res://assets/textures/painted_plaster_wall/painted_plaster_wall_nor_gl.jpg" id="tex_painted_plaster_wall_nor_gl"]
+[ext_resource type="Texture2D" path="res://assets/textures/painted_plaster_wall/painted_plaster_wall_rough.jpg" id="tex_painted_plaster_wall_rough"]
+
+[sub_resource type="Environment" id="Env_void"]
+background_mode = 1
+background_color = Color(0.01, 0.008, 0.03, 1)
+ambient_light_source = 2
+ambient_light_color = Color(0.55, 0.55, 0.75, 1)
+ambient_light_energy = 0.45
+tonemap_mode = 2
+glow_enabled = true
+fog_enabled = true
+fog_mode = 1
+fog_light_color = Color(0.05, 0.04, 0.1, 1)
+fog_density = 0.6
+fog_depth_begin = 20
+fog_depth_end = 160
+
+[sub_resource type="NavigationMesh" id="NavMesh"]
+geometry_parsed_geometry_type = 1
+geometry_collision_mask = 1
+cell_size = 0.25
+cell_height = 0.25
+agent_height = 1.5
+agent_radius = 0.5
+agent_max_climb = 0.25
+
+[sub_resource type="ShaderMaterial" id="Mat_stone"]
+shader = ExtResource("surface_shader")
+shader_parameter/floor_albedo = ExtResource("tex_stone_brick_wall_001_diff")
+shader_parameter/floor_normal = ExtResource("tex_stone_brick_wall_001_nor_gl")
+shader_parameter/floor_rough = ExtResource("tex_stone_brick_wall_001_rough")
+shader_parameter/floor_size = 2.5
+shader_parameter/floor_color = Color(0.3, 0.29, 0.36, 1)
+shader_parameter/floor_mean = Color(0.3037, 0.2587, 0.1897, 1)
+shader_parameter/wall_albedo = ExtResource("tex_stone_brick_wall_001_diff")
+shader_parameter/wall_normal = ExtResource("tex_stone_brick_wall_001_nor_gl")
+shader_parameter/wall_rough = ExtResource("tex_stone_brick_wall_001_rough")
+shader_parameter/wall_size = 2.5
+shader_parameter/wall_color = Color(0.3, 0.29, 0.36, 1)
+shader_parameter/wall_mean = Color(0.3037, 0.2587, 0.1897, 1)
+shader_parameter/ceil_albedo = ExtResource("tex_stone_brick_wall_001_diff")
+shader_parameter/ceil_normal = ExtResource("tex_stone_brick_wall_001_nor_gl")
+shader_parameter/ceil_rough = ExtResource("tex_stone_brick_wall_001_rough")
+shader_parameter/ceil_size = 2.5
+shader_parameter/ceil_color = Color(0.3, 0.29, 0.36, 1)
+shader_parameter/ceil_mean = Color(0.3037, 0.2587, 0.1897, 1)
+
+[sub_resource type="ShaderMaterial" id="Mat_stone_round"]
+shader = ExtResource("surface_shader")
+shader_parameter/floor_albedo = ExtResource("tex_stone_brick_wall_001_diff")
+shader_parameter/floor_normal = ExtResource("tex_stone_brick_wall_001_nor_gl")
+shader_parameter/floor_rough = ExtResource("tex_stone_brick_wall_001_rough")
+shader_parameter/floor_size = 2.5
+shader_parameter/floor_color = Color(0.3, 0.29, 0.36, 1)
+shader_parameter/floor_mean = Color(0.3037, 0.2587, 0.1897, 1)
+shader_parameter/wall_albedo = ExtResource("tex_stone_brick_wall_001_diff")
+shader_parameter/wall_normal = ExtResource("tex_stone_brick_wall_001_nor_gl")
+shader_parameter/wall_rough = ExtResource("tex_stone_brick_wall_001_rough")
+shader_parameter/wall_size = 2.5
+shader_parameter/wall_color = Color(0.3, 0.29, 0.36, 1)
+shader_parameter/wall_mean = Color(0.3037, 0.2587, 0.1897, 1)
+shader_parameter/ceil_albedo = ExtResource("tex_stone_brick_wall_001_diff")
+shader_parameter/ceil_normal = ExtResource("tex_stone_brick_wall_001_nor_gl")
+shader_parameter/ceil_rough = ExtResource("tex_stone_brick_wall_001_rough")
+shader_parameter/ceil_size = 2.5
+shader_parameter/ceil_color = Color(0.3, 0.29, 0.36, 1)
+shader_parameter/ceil_mean = Color(0.3037, 0.2587, 0.1897, 1)
+shader_parameter/wall_round = true
+shader_parameter/round_center = Vector2(0, 0)
+
+[sub_resource type="ShaderMaterial" id="Mat_dark_stone"]
+shader = ExtResource("surface_shader")
+shader_parameter/floor_albedo = ExtResource("tex_stone_brick_wall_001_diff")
+shader_parameter/floor_normal = ExtResource("tex_stone_brick_wall_001_nor_gl")
+shader_parameter/floor_rough = ExtResource("tex_stone_brick_wall_001_rough")
+shader_parameter/floor_size = 2.5
+shader_parameter/floor_color = Color(0.16, 0.15, 0.2, 1)
+shader_parameter/floor_mean = Color(0.3037, 0.2587, 0.1897, 1)
+shader_parameter/wall_albedo = ExtResource("tex_stone_brick_wall_001_diff")
+shader_parameter/wall_normal = ExtResource("tex_stone_brick_wall_001_nor_gl")
+shader_parameter/wall_rough = ExtResource("tex_stone_brick_wall_001_rough")
+shader_parameter/wall_size = 2.5
+shader_parameter/wall_color = Color(0.16, 0.15, 0.2, 1)
+shader_parameter/wall_mean = Color(0.3037, 0.2587, 0.1897, 1)
+shader_parameter/ceil_albedo = ExtResource("tex_stone_brick_wall_001_diff")
+shader_parameter/ceil_normal = ExtResource("tex_stone_brick_wall_001_nor_gl")
+shader_parameter/ceil_rough = ExtResource("tex_stone_brick_wall_001_rough")
+shader_parameter/ceil_size = 2.5
+shader_parameter/ceil_color = Color(0.16, 0.15, 0.2, 1)
+shader_parameter/ceil_mean = Color(0.3037, 0.2587, 0.1897, 1)
+shader_parameter/wall_round = true
+shader_parameter/round_center = Vector2(0, 0)
+
+[sub_resource type="ShaderMaterial" id="Mat_cobble"]
+shader = ExtResource("surface_shader")
+shader_parameter/floor_albedo = ExtResource("tex_cobblestone_floor_08_diff")
+shader_parameter/floor_normal = ExtResource("tex_cobblestone_floor_08_nor_gl")
+shader_parameter/floor_rough = ExtResource("tex_cobblestone_floor_08_rough")
+shader_parameter/floor_size = 2.0
+shader_parameter/floor_color = Color(0.2, 0.19, 0.24, 1)
+shader_parameter/floor_mean = Color(0.5805, 0.556, 0.5124, 1)
+shader_parameter/wall_albedo = ExtResource("tex_stone_wall_05_diff")
+shader_parameter/wall_normal = ExtResource("tex_stone_wall_05_nor_gl")
+shader_parameter/wall_rough = ExtResource("tex_stone_wall_05_rough")
+shader_parameter/wall_size = 2.055
+shader_parameter/wall_color = Color(0.2, 0.19, 0.24, 1)
+shader_parameter/wall_mean = Color(0.3093, 0.2775, 0.2328, 1)
+shader_parameter/ceil_albedo = ExtResource("tex_stone_wall_05_diff")
+shader_parameter/ceil_normal = ExtResource("tex_stone_wall_05_nor_gl")
+shader_parameter/ceil_rough = ExtResource("tex_stone_wall_05_rough")
+shader_parameter/ceil_size = 2.055
+shader_parameter/ceil_color = Color(0.2, 0.19, 0.24, 1)
+shader_parameter/ceil_mean = Color(0.3093, 0.2775, 0.2328, 1)
+
+[sub_resource type="ShaderMaterial" id="Mat_house"]
+shader = ExtResource("surface_shader")
+shader_parameter/floor_albedo = ExtResource("tex_stone_wall_05_diff")
+shader_parameter/floor_normal = ExtResource("tex_stone_wall_05_nor_gl")
+shader_parameter/floor_rough = ExtResource("tex_stone_wall_05_rough")
+shader_parameter/floor_size = 2.055
+shader_parameter/floor_color = Color(0.17, 0.14, 0.2, 1)
+shader_parameter/floor_mean = Color(0.3093, 0.2775, 0.2328, 1)
+shader_parameter/wall_albedo = ExtResource("tex_stone_wall_05_diff")
+shader_parameter/wall_normal = ExtResource("tex_stone_wall_05_nor_gl")
+shader_parameter/wall_rough = ExtResource("tex_stone_wall_05_rough")
+shader_parameter/wall_size = 2.055
+shader_parameter/wall_color = Color(0.17, 0.14, 0.2, 1)
+shader_parameter/wall_mean = Color(0.3093, 0.2775, 0.2328, 1)
+shader_parameter/ceil_albedo = ExtResource("tex_stone_wall_05_diff")
+shader_parameter/ceil_normal = ExtResource("tex_stone_wall_05_nor_gl")
+shader_parameter/ceil_rough = ExtResource("tex_stone_wall_05_rough")
+shader_parameter/ceil_size = 2.055
+shader_parameter/ceil_color = Color(0.17, 0.14, 0.2, 1)
+shader_parameter/ceil_mean = Color(0.3093, 0.2775, 0.2328, 1)
+
+[sub_resource type="StandardMaterial3D" id="Mat_crack"]
+albedo_color = Color(1, 0.85, 0.6, 1)
+roughness = 0.5
+emission_enabled = true
+emission = Color(1, 0.8, 0.5, 1)
+emission_energy_multiplier = 2.5
+
+[sub_resource type="StandardMaterial3D" id="Mat_veil"]
+albedo_color = Color(0, 0, 0, 1)
+roughness = 1
+shading_mode = 0
+
+[sub_resource type="ShaderMaterial" id="Mat_water_wall"]
+shader = ExtResource("surface_shader")
+shader_parameter/floor_albedo = ExtResource("tex_wood_planks_diff")
+shader_parameter/floor_normal = ExtResource("tex_wood_planks_nor_gl")
+shader_parameter/floor_rough = ExtResource("tex_wood_planks_rough")
+shader_parameter/floor_size = 1.5
+shader_parameter/floor_color = Color(0.28, 0.32, 0.4, 1)
+shader_parameter/floor_mean = Color(0.4743, 0.3477, 0.2244, 1)
+shader_parameter/wall_albedo = ExtResource("tex_decrepit_wallpaper_diff")
+shader_parameter/wall_normal = ExtResource("tex_decrepit_wallpaper_nor_gl")
+shader_parameter/wall_rough = ExtResource("tex_decrepit_wallpaper_rough")
+shader_parameter/wall_size = 2.5
+shader_parameter/wall_color = Color(0.28, 0.32, 0.4, 1)
+shader_parameter/wall_mean = Color(0.4665, 0.4192, 0.3683, 1)
+shader_parameter/ceil_albedo = ExtResource("tex_painted_plaster_wall_diff")
+shader_parameter/ceil_normal = ExtResource("tex_painted_plaster_wall_nor_gl")
+shader_parameter/ceil_rough = ExtResource("tex_painted_plaster_wall_rough")
+shader_parameter/ceil_size = 2.0
+shader_parameter/ceil_color = Color(0.28, 0.32, 0.4, 1)
+shader_parameter/ceil_mean = Color(0.6702, 0.6386, 0.6266, 1)
+
+[sub_resource type="StandardMaterial3D" id="Mat_throne"]
+albedo_color = Color(1, 0.95, 0.85, 1)
+roughness = 0.5
+emission_enabled = true
+emission = Color(1, 0.92, 0.75, 1)
+emission_energy_multiplier = 4
+shading_mode = 0
+disable_fog = true
+
+[sub_resource type="SphereMesh" id="Mesh_throne"]
+radius = 12.0
+height = 24.0
+material = SubResource("Mat_throne")
+
+[sub_resource type="BoxMesh" id="Mesh_crack"]
+size = Vector3(9, 0.04, 3)
+material = SubResource("Mat_crack")
+
+; Area 4-1: The Collapsing Descent (Chapter 4). Built from placeholders (see assets/NEEDED.md).
+; The three floors of the upside-down tower are laid out side by side (x 0, 100, 200, 300) in one
+; starry void; dropping from one floor to the next is a fall through the crumbling tower (a fade).
+; Meters, -Z is "forward" on every floor.
+[node name="Area_4_1" type="Node3D"]
+script = ExtResource("1_area")
+
+[node name="WorldEnvironment" type="WorldEnvironment" parent="."]
+environment = SubResource("Env_void")
+
+[node name="Starfield" type="Node3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 150, 0, -20)
+script = ExtResource("3_stars")
+debris_min_distance = 70.0
+debris_max_distance = 160.0
+
+[node name="Moon" type="DirectionalLight3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 0.7071, 0.7071, 0, -0.7071, 0.7071, 0, 30, 0)
+light_color = Color(0.7, 0.72, 0.95, 1)
+light_energy = 0.35
+
+; THE TOP of the upside-down tower (x 0): a round stone floor (radius 7, top at y 0) with a
+; broken hole in the middle (radius 1.8). The tower hangs below it into the stars, hollow, so
+; Ren drops through the hole down its shaft into the Drop trigger (y -6).
+
+[node name="Top" type="CSGCombiner3D" parent="."]
+use_collision = true
+
+[node name="Floor" type="CSGCylinder3D" parent="Top"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.5, 0)
+radius = 7.0
+height = 1.0
+sides = 24
+material = SubResource("Mat_stone_round")
+
+[node name="Hole" type="CSGCylinder3D" parent="Top/Floor"]
+radius = 1.8
+height = 1.2
+sides = 12
+operation = 2
+material = SubResource("Mat_stone_round")
+
+[node name="Tower" type="CSGCylinder3D" parent="Top"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -9, 0)
+radius = 5.0
+height = 16.0
+sides = 16
+material = SubResource("Mat_dark_stone")
+
+[node name="Shaft" type="CSGCylinder3D" parent="Top/Tower"]
+radius = 2.6
+height = 16.4
+sides = 12
+operation = 2
+material = SubResource("Mat_dark_stone")
+
+[node name="Pillar1" type="CSGBox3D" parent="Top"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.0766, 1.1, 6.1058)
+size = Vector3(0.7, 2.2, 0.7)
+material = SubResource("Mat_stone")
+
+[node name="Pillar2" type="CSGBox3D" parent="Top"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5.445, 0.5, 2.9652)
+size = Vector3(0.7, 1, 0.7)
+material = SubResource("Mat_stone")
+
+[node name="Pillar3" type="CSGBox3D" parent="Top"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5.7132, 1.5, -2.4083)
+size = Vector3(0.7, 3, 0.7)
+material = SubResource("Mat_stone")
+
+[node name="Pillar4" type="CSGBox3D" parent="Top"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.6792, 0.3, -5.9683)
+size = Vector3(0.7, 0.6, 0.7)
+material = SubResource("Mat_stone")
+
+[node name="Pillar5" type="CSGBox3D" parent="Top"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -3.6192, 0.9, -5.034)
+size = Vector3(0.7, 1.8, 0.7)
+material = SubResource("Mat_stone")
+
+[node name="Pillar6" type="CSGBox3D" parent="Top"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6.1923, 1.3, -0.309)
+size = Vector3(0.7, 2.6, 0.7)
+material = SubResource("Mat_stone")
+
+[node name="Pillar7" type="CSGBox3D" parent="Top"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4.1025, 0.6, 4.6486)
+size = Vector3(0.7, 1.2, 0.7)
+material = SubResource("Mat_stone")
+
+[node name="HoleGlow" type="OmniLight3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -3, 0)
+light_color = Color(1, 0.85, 0.6, 1)
+light_energy = 1.5
+omni_range = 6.0
+
+[node name="TopLight" type="OmniLight3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 4, 3)
+light_color = Color(0.75, 0.75, 1, 1)
+light_energy = 1.0
+omni_range = 12.0
+
+; Far below: the faint soft light of the Throne.
+
+[node name="Throne" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -80, -200)
+mesh = SubResource("Mesh_throne")
+cast_shadow = 0
+
+; Pieces that break off when the tower shudders are spawned under here.
+
+[node name="Debris" type="Node3D" parent="."]
+
+; FLOOR OF DUSK (x 100, Ch. 1 remix): a pitch-black street, z 4 to -76, 12 m wide, between
+; dark house fronts. Dead lanterns line it (FadingLanterns): Dawnbreak lights the ones within
+; 14 m for a few seconds, then the dark puts them out again. Six Drowsers drift in the dark.
+; At the far end (z -74) the street has cracked (the glowing crack): stepping on it drops Ren
+; to the Floor of Loops. The Dusk street and the Loops hallway are both under the
+; NavigationRegion3D (the script bakes the Drowsers' and Echoes' navigation on load).
+
+[node name="NavigationRegion3D" type="NavigationRegion3D" parent="."]
+navigation_mesh = SubResource("NavMesh")
+
+[node name="Dusk" type="CSGCombiner3D" parent="NavigationRegion3D"]
+use_collision = true
+
+[node name="Ground" type="CSGBox3D" parent="NavigationRegion3D/Dusk"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 100, -0.5, -36)
+size = Vector3(12, 1, 80)
+material = SubResource("Mat_cobble")
+
+[node name="BackWall" type="CSGBox3D" parent="NavigationRegion3D/Dusk"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 100, 3, 4.5)
+size = Vector3(14, 6, 1)
+material = SubResource("Mat_house")
+
+[node name="HouseW1" type="CSGBox3D" parent="NavigationRegion3D/Dusk"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 93, 2.5, -4)
+size = Vector3(2, 5, 7.2)
+material = SubResource("Mat_house")
+
+[node name="HouseW2" type="CSGBox3D" parent="NavigationRegion3D/Dusk"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 93, 4, -12)
+size = Vector3(2, 8, 7.2)
+material = SubResource("Mat_house")
+
+[node name="HouseW3" type="CSGBox3D" parent="NavigationRegion3D/Dusk"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 93, 3.5, -20)
+size = Vector3(2, 7, 7.2)
+material = SubResource("Mat_house")
+
+[node name="HouseW4" type="CSGBox3D" parent="NavigationRegion3D/Dusk"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 93, 3, -28)
+size = Vector3(2, 6, 7.2)
+material = SubResource("Mat_house")
+
+[node name="HouseW5" type="CSGBox3D" parent="NavigationRegion3D/Dusk"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 93, 2.5, -36)
+size = Vector3(2, 5, 7.2)
+material = SubResource("Mat_house")
+
+[node name="HouseW6" type="CSGBox3D" parent="NavigationRegion3D/Dusk"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 93, 4, -44)
+size = Vector3(2, 8, 7.2)
+material = SubResource("Mat_house")
+
+[node name="HouseW7" type="CSGBox3D" parent="NavigationRegion3D/Dusk"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 93, 3.5, -52)
+size = Vector3(2, 7, 7.2)
+material = SubResource("Mat_house")
+
+[node name="HouseW8" type="CSGBox3D" parent="NavigationRegion3D/Dusk"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 93, 3, -60)
+size = Vector3(2, 6, 7.2)
+material = SubResource("Mat_house")
+
+[node name="HouseW9" type="CSGBox3D" parent="NavigationRegion3D/Dusk"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 93, 2.5, -68)
+size = Vector3(2, 5, 7.2)
+material = SubResource("Mat_house")
+
+[node name="HouseW10" type="CSGBox3D" parent="NavigationRegion3D/Dusk"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 93, 4, -76)
+size = Vector3(2, 8, 7.2)
+material = SubResource("Mat_house")
+
+[node name="HouseE1" type="CSGBox3D" parent="NavigationRegion3D/Dusk"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 107, 4, -4)
+size = Vector3(2, 8, 7.2)
+material = SubResource("Mat_house")
+
+[node name="HouseE2" type="CSGBox3D" parent="NavigationRegion3D/Dusk"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 107, 3.5, -12)
+size = Vector3(2, 7, 7.2)
+material = SubResource("Mat_house")
+
+[node name="HouseE3" type="CSGBox3D" parent="NavigationRegion3D/Dusk"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 107, 3, -20)
+size = Vector3(2, 6, 7.2)
+material = SubResource("Mat_house")
+
+[node name="HouseE4" type="CSGBox3D" parent="NavigationRegion3D/Dusk"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 107, 2.5, -28)
+size = Vector3(2, 5, 7.2)
+material = SubResource("Mat_house")
+
+[node name="HouseE5" type="CSGBox3D" parent="NavigationRegion3D/Dusk"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 107, 4, -36)
+size = Vector3(2, 8, 7.2)
+material = SubResource("Mat_house")
+
+[node name="HouseE6" type="CSGBox3D" parent="NavigationRegion3D/Dusk"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 107, 3.5, -44)
+size = Vector3(2, 7, 7.2)
+material = SubResource("Mat_house")
+
+[node name="HouseE7" type="CSGBox3D" parent="NavigationRegion3D/Dusk"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 107, 3, -52)
+size = Vector3(2, 6, 7.2)
+material = SubResource("Mat_house")
+
+[node name="HouseE8" type="CSGBox3D" parent="NavigationRegion3D/Dusk"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 107, 2.5, -60)
+size = Vector3(2, 5, 7.2)
+material = SubResource("Mat_house")
+
+[node name="HouseE9" type="CSGBox3D" parent="NavigationRegion3D/Dusk"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 107, 4, -68)
+size = Vector3(2, 8, 7.2)
+material = SubResource("Mat_house")
+
+[node name="HouseE10" type="CSGBox3D" parent="NavigationRegion3D/Dusk"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 107, 3.5, -76)
+size = Vector3(2, 7, 7.2)
+material = SubResource("Mat_house")
+
+; The glowing crack where the street gives way.
+
+[node name="DuskCrack" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 100, 0.02, -74)
+mesh = SubResource("Mesh_crack")
+
+[node name="Lanterns" type="Node3D" parent="."]
+
+[node name="Lantern1" parent="Lanterns" instance=ExtResource("4_lantern")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 96.8, 0, -6)
+
+[node name="Lantern2" parent="Lanterns" instance=ExtResource("4_lantern")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 103.2, 0, -14)
+
+[node name="Lantern3" parent="Lanterns" instance=ExtResource("4_lantern")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 96.8, 0, -22)
+
+[node name="Lantern4" parent="Lanterns" instance=ExtResource("4_lantern")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 103.2, 0, -30)
+
+[node name="Lantern5" parent="Lanterns" instance=ExtResource("4_lantern")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 96.8, 0, -38)
+
+[node name="Lantern6" parent="Lanterns" instance=ExtResource("4_lantern")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 103.2, 0, -46)
+
+[node name="Lantern7" parent="Lanterns" instance=ExtResource("4_lantern")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 96.8, 0, -54)
+
+[node name="Lantern8" parent="Lanterns" instance=ExtResource("4_lantern")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 103.2, 0, -62)
+
+[node name="Lantern9" parent="Lanterns" instance=ExtResource("4_lantern")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 96.8, 0, -70)
+
+[node name="Drowsers" type="Node3D" parent="."]
+
+[node name="Drowser1" parent="Drowsers" instance=ExtResource("5_drowser")]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 100, 0, -17)
+
+[node name="Drowser2" parent="Drowsers" instance=ExtResource("5_drowser")]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 98, 0, -27)
+
+[node name="Drowser3" parent="Drowsers" instance=ExtResource("5_drowser")]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 102, 0, -35)
+
+[node name="Drowser4" parent="Drowsers" instance=ExtResource("5_drowser")]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 100, 0, -45)
+
+[node name="Drowser5" parent="Drowsers" instance=ExtResource("5_drowser")]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 98, 0, -55)
+
+[node name="Drowser6" parent="Drowsers" instance=ExtResource("5_drowser")]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 102, 0, -64)
+
+; FLOOR OF LOOPS (x 200, Ch. 2 remix): five hallway slices (8 m each) from z 0 to -40,
+; doors 4-A to 4-E on the west wall. Each loop one thing is different (an ajar door, a wrong
+; room number, a slice whose light is out): go through THAT door. Walking into either end
+; (the black veils) or through another door is a wrong turn: another Echo wakes. Each loop
+; has a time limit before the floor falls away (the script counts it down).
+
+[node name="Hallway" type="Node3D" parent="NavigationRegion3D"]
+
+[node name="S0" parent="NavigationRegion3D/Hallway" instance=ExtResource("8_hall")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 200, 0, -4)
+door_label = "4-A"
+look_seed = 40
+
+[node name="S1" parent="NavigationRegion3D/Hallway" instance=ExtResource("8_hall")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 200, 0, -12)
+door_label = "4-B"
+look_seed = 41
+
+[node name="S2" parent="NavigationRegion3D/Hallway" instance=ExtResource("8_hall")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 200, 0, -20)
+door_label = "4-C"
+look_seed = 42
+
+[node name="S3" parent="NavigationRegion3D/Hallway" instance=ExtResource("8_hall")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 200, 0, -28)
+door_label = "4-D"
+look_seed = 43
+
+[node name="S4" parent="NavigationRegion3D/Hallway" instance=ExtResource("8_hall")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 200, 0, -36)
+door_label = "4-E"
+look_seed = 44
+
+[node name="Ends" type="CSGCombiner3D" parent="NavigationRegion3D"]
+use_collision = true
+
+[node name="EndSouth" type="CSGBox3D" parent="NavigationRegion3D/Ends"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 200, 1.6, 0.3)
+size = Vector3(4.4, 3.4, 0.6)
+material = SubResource("Mat_veil")
+
+[node name="EndNorth" type="CSGBox3D" parent="NavigationRegion3D/Ends"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 200, 1.6, -40.3)
+size = Vector3(4.4, 3.4, 0.6)
+material = SubResource("Mat_veil")
+
+[node name="Echoes" type="Node3D" parent="."]
+
+[node name="Echo1" parent="Echoes" instance=ExtResource("9_echo")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 201.2, 0, -9)
+
+[node name="Echo2" parent="Echoes" instance=ExtResource("9_echo")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 201.2, 0, -17)
+
+[node name="Echo3" parent="Echoes" instance=ExtResource("9_echo")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 198.9, 0, -25)
+
+[node name="Echo4" parent="Echoes" instance=ExtResource("9_echo")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 201.2, 0, -31)
+
+[node name="Echo5" parent="Echoes" instance=ExtResource("9_echo")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 201.2, 0, -37)
+
+[node name="Echo6" parent="Echoes" instance=ExtResource("9_echo")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 198.9, 0, -13)
+
+; FLOOR OF WATER (x 300, Ch. 3 remix): Ren lands in a small dry chamber (floor y 0,
+; z 4 to -2). Its north end drops into a flooded corridor (floor y -6, ceiling y 0, x 297 to
+; 303) that runs to z -46. The water rises and fills the chamber as soon as Ren lands.
+; Three walls to get past: over (z -14), under (z -24), around (z -34). Three rare Warm
+; Memories play Ren's own good moments. Memory Fragment #7 is in the east alcove at z -20.
+; The exit (to the Hall of Masks) glows at the end, z -45.
+
+[node name="WaterFloor" type="CSGCombiner3D" parent="."]
+use_collision = true
+
+[node name="ChamberFloor" type="CSGBox3D" parent="WaterFloor"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 300, -0.5, 1)
+size = Vector3(8, 1, 6)
+material = SubResource("Mat_water_wall")
+
+[node name="ChamberWest" type="CSGBox3D" parent="WaterFloor"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 295.5, 2.5, -1)
+size = Vector3(1, 7, 10)
+material = SubResource("Mat_water_wall")
+
+[node name="ChamberEast" type="CSGBox3D" parent="WaterFloor"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 304.5, 2.5, -1)
+size = Vector3(1, 7, 10)
+material = SubResource("Mat_water_wall")
+
+[node name="ChamberSouth" type="CSGBox3D" parent="WaterFloor"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 300, 2.5, 4.5)
+size = Vector3(10, 7, 1)
+material = SubResource("Mat_water_wall")
+
+[node name="ChamberCeiling" type="CSGBox3D" parent="WaterFloor"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 300, 6.5, -1)
+size = Vector3(10, 1, 12)
+material = SubResource("Mat_water_wall")
+
+[node name="ChamberNorth" type="CSGBox3D" parent="WaterFloor"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 300, 3.5, -6.5)
+size = Vector3(10, 7, 1)
+material = SubResource("Mat_water_wall")
+
+[node name="ShaftFloor" type="CSGBox3D" parent="WaterFloor"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 300, -6.5, -25.5)
+size = Vector3(8, 1, 47)
+material = SubResource("Mat_water_wall")
+
+[node name="ChamberBase" type="CSGBox3D" parent="WaterFloor"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 300, -3.75, 1.5)
+size = Vector3(8, 5.5, 7)
+material = SubResource("Mat_water_wall")
+
+[node name="CorridorWest" type="CSGBox3D" parent="WaterFloor"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 296.5, -3, -23.5)
+size = Vector3(1, 7, 51)
+material = SubResource("Mat_water_wall")
+
+[node name="CorridorEastA" type="CSGBox3D" parent="WaterFloor"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 303.5, -3, -7.5)
+size = Vector3(1, 7, 19)
+material = SubResource("Mat_water_wall")
+
+[node name="CorridorEastB" type="CSGBox3D" parent="WaterFloor"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 303.5, -3, -35.5)
+size = Vector3(1, 7, 27)
+material = SubResource("Mat_water_wall")
+
+[node name="CorridorCeiling" type="CSGBox3D" parent="WaterFloor"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 300, 0.5, -28)
+size = Vector3(8, 1, 42)
+material = SubResource("Mat_water_wall")
+
+[node name="CorridorEnd" type="CSGBox3D" parent="WaterFloor"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 300, -3, -49.5)
+size = Vector3(8, 7, 1)
+material = SubResource("Mat_water_wall")
+
+[node name="AlcoveFloor" type="CSGBox3D" parent="WaterFloor"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 305.5, -6.5, -20)
+size = Vector3(4, 1, 6)
+material = SubResource("Mat_water_wall")
+
+[node name="AlcoveEast" type="CSGBox3D" parent="WaterFloor"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 307.5, -3, -20)
+size = Vector3(1, 7, 6)
+material = SubResource("Mat_water_wall")
+
+[node name="AlcoveNorth" type="CSGBox3D" parent="WaterFloor"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 305.5, -3, -23.5)
+size = Vector3(4, 7, 1)
+material = SubResource("Mat_water_wall")
+
+[node name="AlcoveSouth" type="CSGBox3D" parent="WaterFloor"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 305.5, -3, -16.5)
+size = Vector3(4, 7, 1)
+material = SubResource("Mat_water_wall")
+
+[node name="AlcoveCeiling" type="CSGBox3D" parent="WaterFloor"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 305.5, 0.5, -20)
+size = Vector3(4, 1, 6)
+material = SubResource("Mat_water_wall")
+
+[node name="WallOver" type="CSGBox3D" parent="WaterFloor"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 300, -4.5, -14)
+size = Vector3(6, 3, 0.8)
+material = SubResource("Mat_water_wall")
+
+[node name="WallUnder" type="CSGBox3D" parent="WaterFloor"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 300, -1.75, -24)
+size = Vector3(6, 3.5, 0.8)
+material = SubResource("Mat_water_wall")
+
+[node name="WallAround" type="CSGBox3D" parent="WaterFloor"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 298.5, -3, -34)
+size = Vector3(3, 6, 0.8)
+material = SubResource("Mat_water_wall")
+
+[node name="Water" parent="." instance=ExtResource("10_water")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 300, -7.5, -21)
+size = Vector3(14, 14, 56)
+
+[node name="Bubble1" parent="." instance=ExtResource("11_bubble")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 299.2, -3, -9)
+memory_conversation = "ch4_memory_classmate"
+respawn_seconds = 25.0
+
+[node name="Bubble2" parent="." instance=ExtResource("11_bubble")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 301, -3, -21)
+memory_conversation = "ch4_memory_project"
+respawn_seconds = 25.0
+
+[node name="Bubble3" parent="." instance=ExtResource("11_bubble")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 299.2, -3, -31)
+memory_conversation = "ch4_memory_notes"
+respawn_seconds = 25.0
+
+[node name="Fragment7" parent="." instance=ExtResource("12_fragment")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 306, -6, -20)
+fragment_id = 7
+pickup_conversation = "ch4_voicemail"
+
+[node name="WaterLights" type="Node3D" parent="."]
+
+[node name="Light1" type="OmniLight3D" parent="WaterLights"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 300, 4, 0)
+light_color = Color(0.55, 0.75, 1, 1)
+light_energy = 1.2
+omni_range = 9.0
+
+[node name="Light2" type="OmniLight3D" parent="WaterLights"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 300, -1.5, -12)
+light_color = Color(0.55, 0.75, 1, 1)
+light_energy = 0.8
+omni_range = 9.0
+
+[node name="Light3" type="OmniLight3D" parent="WaterLights"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 300, -1.5, -28)
+light_color = Color(0.55, 0.75, 1, 1)
+light_energy = 0.8
+omni_range = 9.0
+
+[node name="Light4" type="OmniLight3D" parent="WaterLights"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 306, -2, -20)
+light_color = Color(0.55, 0.75, 1, 1)
+light_energy = 1.0
+omni_range = 9.0
+
+[node name="Light5" type="OmniLight3D" parent="WaterLights"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 300, -2, -43)
+light_color = Color(1, 0.9, 0.7, 1)
+light_energy = 2.0
+omni_range = 9.0
+
+[node name="WaterExit" parent="." instance=ExtResource("13_exit")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 300, -6, -45.5)
+next_area = "4-2"
+
+; Where Ren lands on each floor (facing the way to go).
+
+[node name="Markers" type="Node3D" parent="."]
+
+[node name="Dusk" type="Marker3D" parent="Markers"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 100, 0.1, 1)
+
+[node name="Loops" type="Marker3D" parent="Markers"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 200, 0.1, -3.5)
+
+[node name="Water" type="Marker3D" parent="Markers"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 300, 0.1, 2.5)
+
+[node name="Checkpoints" type="Node3D" parent="."]
+
+[node name="DuskMiddle" parent="Checkpoints" instance=ExtResource("6_checkpoint")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 100, 0, -38)
+
+[node name="WaterMiddle" parent="Checkpoints" instance=ExtResource("6_checkpoint")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 300, -6, -27)
+
+[node name="Triggers" type="Node3D" parent="."]
+
+[node name="Drop" parent="Triggers" instance=ExtResource("7_trigger")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -8, 0)
+size = Vector3(6, 3, 6)
+
+[node name="DuskEnd" parent="Triggers" instance=ExtResource("7_trigger")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 100, 0, -74.5)
+size = Vector3(12, 3, 3)
+
+[node name="LoopSouth" parent="Triggers" instance=ExtResource("7_trigger")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 200, 0, -0.6)
+size = Vector3(4, 3, 1.2)
+one_shot = false
+
+[node name="LoopNorth" parent="Triggers" instance=ExtResource("7_trigger")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 200, 0, -39.4)
+size = Vector3(4, 3, 1.2)
+one_shot = false
+
+[node name="WaterExitNear" parent="Triggers" instance=ExtResource("7_trigger")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 300, -6, -38)
+size = Vector3(6, 6, 2)
+ambient_conversation = "ch4_water_exit"
+
+; Ren starts near the north rim, looking out over the edge (the hole is behind).
+
+[node name="Player" parent="." instance=ExtResource("2_player")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.1, -3.5)

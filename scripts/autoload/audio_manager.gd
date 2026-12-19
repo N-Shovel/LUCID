@@ -77,6 +77,35 @@ const SOUND_FILES := {
 	"whisper": "res://assets/audio/sfx/whisper.ogg",
 	"crumble": "res://assets/audio/sfx/crumble.ogg",
 	"rise": "res://assets/audio/sfx/rise.ogg",
+	"echo_call": "res://assets/audio/sfx/echo_call.ogg",
+	"echo_return": "res://assets/audio/sfx/echo_return.ogg",
+	"examiner": "res://assets/audio/sfx/examiner.ogg",
+	"question": "res://assets/audio/sfx/question.ogg",
+	"splat": "res://assets/audio/sfx/splat.ogg",
+	"paper": "res://assets/audio/sfx/paper.ogg",
+	"collapse": "res://assets/audio/sfx/collapse.ogg",
+	"buzz": "res://assets/audio/sfx/buzz.ogg",
+	"water": "res://assets/audio/sfx/water.ogg",
+	"heal": "res://assets/audio/sfx/heal.ogg",
+	"lullaby": "res://assets/audio/sfx/lullaby.ogg",
+	"lullaby_minor": "res://assets/audio/sfx/lullaby_minor.ogg",
+	"memory": "res://assets/audio/sfx/memory.ogg",
+	"memory_end": "res://assets/audio/sfx/memory_end.ogg",
+	"cold": "res://assets/audio/sfx/cold.ogg",
+	"sob": "res://assets/audio/sfx/sob.ogg",
+	"soak": "res://assets/audio/sfx/soak.ogg",
+	"drain": "res://assets/audio/sfx/drain.ogg",
+	"current": "res://assets/audio/sfx/current.ogg",
+	"whale": "res://assets/audio/sfx/whale.ogg",
+	"rain_up": "res://assets/audio/sfx/rain_up.ogg",
+	"unlock": "res://assets/audio/sfx/unlock.ogg",
+	"dusk_orb": "res://assets/audio/sfx/dusk_orb.ogg",
+	"real_voice": "res://assets/audio/sfx/real_voice.ogg",
+	"fake_voice": "res://assets/audio/sfx/fake_voice.ogg",
+	"heartbeat": "res://assets/audio/sfx/heartbeat.ogg",
+	"key_jingle": "res://assets/audio/sfx/key_jingle.ogg",
+	"phone_ring": "res://assets/audio/sfx/phone_ring.ogg",
+	"typing": "res://assets/audio/sfx/typing.ogg",
 }
 
 
@@ -133,7 +162,7 @@ func play_sound_at(sound_name: String, position: Vector3, volume_db: float = 0.0
 	player.play()
 
 
-## volume is linear: 0.0 = silent, 1.0 = full. (Settings sliders use this in Phase 6.)
+## volume is linear: 0.0 = silent, 1.0 = full. (The settings screen uses this.)
 func set_bus_volume(bus: String, volume: float) -> void:
 	var index := AudioServer.get_bus_index(bus)
 	if index == -1:

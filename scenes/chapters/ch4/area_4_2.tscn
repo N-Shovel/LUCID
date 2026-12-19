@@ -1,0 +1,332 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scenes/chapters/ch4/area_4_2.gd" id="1_area"]
+[ext_resource type="PackedScene" path="res://scenes/player/player.tscn" id="2_player"]
+[ext_resource type="Script" path="res://scenes/props/starfield.gd" id="3_stars"]
+[ext_resource type="PackedScene" path="res://scenes/props/porcelain_mask.tscn" id="4_mask"]
+[ext_resource type="PackedScene" path="res://scenes/props/sleeping_doors.tscn" id="5_doors"]
+[ext_resource type="PackedScene" path="res://scenes/props/checkpoint.tscn" id="6_checkpoint"]
+[ext_resource type="PackedScene" path="res://scenes/props/story_trigger.tscn" id="7_trigger"]
+[ext_resource type="Shader" path="res://scenes/props/materials/surface.gdshader" id="surface_shader"]
+[ext_resource type="Texture2D" path="res://assets/textures/floor_tiles_02/floor_tiles_02_diff.jpg" id="tex_floor_tiles_02_diff"]
+[ext_resource type="Texture2D" path="res://assets/textures/floor_tiles_02/floor_tiles_02_nor_gl.jpg" id="tex_floor_tiles_02_nor_gl"]
+[ext_resource type="Texture2D" path="res://assets/textures/floor_tiles_02/floor_tiles_02_rough.jpg" id="tex_floor_tiles_02_rough"]
+[ext_resource type="Texture2D" path="res://assets/textures/stone_tile_wall/stone_tile_wall_diff.jpg" id="tex_stone_tile_wall_diff"]
+[ext_resource type="Texture2D" path="res://assets/textures/stone_tile_wall/stone_tile_wall_nor_gl.jpg" id="tex_stone_tile_wall_nor_gl"]
+[ext_resource type="Texture2D" path="res://assets/textures/stone_tile_wall/stone_tile_wall_rough.jpg" id="tex_stone_tile_wall_rough"]
+
+[sub_resource type="Environment" id="Env_hall"]
+background_mode = 1
+background_color = Color(0.01, 0.008, 0.03, 1)
+ambient_light_source = 2
+ambient_light_color = Color(0.6, 0.6, 0.78, 1)
+ambient_light_energy = 0.35
+tonemap_mode = 2
+glow_enabled = true
+fog_enabled = true
+fog_mode = 1
+fog_light_color = Color(0.06, 0.05, 0.1, 1)
+fog_density = 0.5
+fog_depth_begin = 12
+fog_depth_end = 90
+
+[sub_resource type="ShaderMaterial" id="Mat_floor"]
+shader = ExtResource("surface_shader")
+shader_parameter/floor_albedo = ExtResource("tex_floor_tiles_02_diff")
+shader_parameter/floor_normal = ExtResource("tex_floor_tiles_02_nor_gl")
+shader_parameter/floor_rough = ExtResource("tex_floor_tiles_02_rough")
+shader_parameter/floor_size = 4.0
+shader_parameter/floor_color = Color(0.86, 0.85, 0.88, 1)
+shader_parameter/floor_mean = Color(0.6226, 0.5674, 0.4957, 1)
+shader_parameter/wall_albedo = ExtResource("tex_stone_tile_wall_diff")
+shader_parameter/wall_normal = ExtResource("tex_stone_tile_wall_nor_gl")
+shader_parameter/wall_rough = ExtResource("tex_stone_tile_wall_rough")
+shader_parameter/wall_size = 2.0
+shader_parameter/wall_color = Color(0.86, 0.85, 0.88, 1)
+shader_parameter/wall_mean = Color(0.6665, 0.6477, 0.6288, 1)
+shader_parameter/ceil_albedo = ExtResource("tex_stone_tile_wall_diff")
+shader_parameter/ceil_normal = ExtResource("tex_stone_tile_wall_nor_gl")
+shader_parameter/ceil_rough = ExtResource("tex_stone_tile_wall_rough")
+shader_parameter/ceil_size = 2.0
+shader_parameter/ceil_color = Color(0.86, 0.85, 0.88, 1)
+shader_parameter/ceil_mean = Color(0.6665, 0.6477, 0.6288, 1)
+
+[sub_resource type="ShaderMaterial" id="Mat_wall"]
+shader = ExtResource("surface_shader")
+shader_parameter/floor_albedo = ExtResource("tex_stone_tile_wall_diff")
+shader_parameter/floor_normal = ExtResource("tex_stone_tile_wall_nor_gl")
+shader_parameter/floor_rough = ExtResource("tex_stone_tile_wall_rough")
+shader_parameter/floor_size = 2.0
+shader_parameter/floor_color = Color(0.22, 0.21, 0.28, 1)
+shader_parameter/floor_mean = Color(0.6665, 0.6477, 0.6288, 1)
+shader_parameter/wall_albedo = ExtResource("tex_stone_tile_wall_diff")
+shader_parameter/wall_normal = ExtResource("tex_stone_tile_wall_nor_gl")
+shader_parameter/wall_rough = ExtResource("tex_stone_tile_wall_rough")
+shader_parameter/wall_size = 2.0
+shader_parameter/wall_color = Color(0.22, 0.21, 0.28, 1)
+shader_parameter/wall_mean = Color(0.6665, 0.6477, 0.6288, 1)
+shader_parameter/ceil_albedo = ExtResource("tex_stone_tile_wall_diff")
+shader_parameter/ceil_normal = ExtResource("tex_stone_tile_wall_nor_gl")
+shader_parameter/ceil_rough = ExtResource("tex_stone_tile_wall_rough")
+shader_parameter/ceil_size = 2.0
+shader_parameter/ceil_color = Color(0.22, 0.21, 0.28, 1)
+shader_parameter/ceil_mean = Color(0.6665, 0.6477, 0.6288, 1)
+
+[sub_resource type="ShaderMaterial" id="Mat_frame"]
+shader = ExtResource("surface_shader")
+shader_parameter/floor_albedo = ExtResource("tex_stone_tile_wall_diff")
+shader_parameter/floor_normal = ExtResource("tex_stone_tile_wall_nor_gl")
+shader_parameter/floor_rough = ExtResource("tex_stone_tile_wall_rough")
+shader_parameter/floor_size = 2.0
+shader_parameter/floor_color = Color(0.12, 0.11, 0.16, 1)
+shader_parameter/floor_mean = Color(0.6665, 0.6477, 0.6288, 1)
+shader_parameter/wall_albedo = ExtResource("tex_stone_tile_wall_diff")
+shader_parameter/wall_normal = ExtResource("tex_stone_tile_wall_nor_gl")
+shader_parameter/wall_rough = ExtResource("tex_stone_tile_wall_rough")
+shader_parameter/wall_size = 2.0
+shader_parameter/wall_color = Color(0.12, 0.11, 0.16, 1)
+shader_parameter/wall_mean = Color(0.6665, 0.6477, 0.6288, 1)
+shader_parameter/ceil_albedo = ExtResource("tex_stone_tile_wall_diff")
+shader_parameter/ceil_normal = ExtResource("tex_stone_tile_wall_nor_gl")
+shader_parameter/ceil_rough = ExtResource("tex_stone_tile_wall_rough")
+shader_parameter/ceil_size = 2.0
+shader_parameter/ceil_color = Color(0.12, 0.11, 0.16, 1)
+shader_parameter/ceil_mean = Color(0.6665, 0.6477, 0.6288, 1)
+
+[sub_resource type="StandardMaterial3D" id="Mat_veil"]
+albedo_color = Color(0, 0, 0, 1)
+roughness = 1
+shading_mode = 0
+
+; Area 4-2: The Hall of Masks (Chapter 4). See area_4_2.gd for the story flow.
+; Generated once by a scratch script; this file is now the source of truth.
+[node name="Area_4_2" type="Node3D"]
+script = ExtResource("1_area")
+
+[node name="WorldEnvironment" type="WorldEnvironment" parent="."]
+environment = SubResource("Env_hall")
+
+; The hall has no roof: the starry void of the dream's center hangs above it.
+
+[node name="Starfield" type="Node3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -30)
+script = ExtResource("3_stars")
+debris_count = 18
+debris_min_distance = 40.0
+debris_max_distance = 110.0
+
+; THE HALL OF MASKS: a long, quiet hall (x -5..5, z 4 to -60) with a polished pale floor and
+; tall dark walls, open to the stars. Four porcelain masks on pedestals line it, alternating
+; walls and facing the middle. At the end (z -60) a wall with a 6 x 7 m doorway holds the
+; Sleeping Doors (the keyhole needs Unlock). Beyond them (z -60 to -67) a short dark passage
+; leads to the Throne (4-boss).
+
+[node name="Hall" type="CSGCombiner3D" parent="."]
+use_collision = true
+
+[node name="Floor" type="CSGBox3D" parent="Hall"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.5, -31.5)
+size = Vector3(10, 1, 71)
+material = SubResource("Mat_floor")
+
+[node name="WallWest" type="CSGBox3D" parent="Hall"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -5.5, 4.5, -31.5)
+size = Vector3(1, 9, 71)
+material = SubResource("Mat_wall")
+
+[node name="WallEast" type="CSGBox3D" parent="Hall"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5.5, 4.5, -31.5)
+size = Vector3(1, 9, 71)
+material = SubResource("Mat_wall")
+
+[node name="WallSouth" type="CSGBox3D" parent="Hall"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 4.5, 4.5)
+size = Vector3(12, 9, 1)
+material = SubResource("Mat_wall")
+
+[node name="EndWallWest" type="CSGBox3D" parent="Hall"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4, 4.5, -60.5)
+size = Vector3(2, 9, 1)
+material = SubResource("Mat_frame")
+
+[node name="EndWallEast" type="CSGBox3D" parent="Hall"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4, 4.5, -60.5)
+size = Vector3(2, 9, 1)
+material = SubResource("Mat_frame")
+
+[node name="EndWallTop" type="CSGBox3D" parent="Hall"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 8, -60.5)
+size = Vector3(6, 2, 1)
+material = SubResource("Mat_frame")
+
+[node name="PassageEnd" type="CSGBox3D" parent="Hall"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 4.5, -67.5)
+size = Vector3(10, 9, 1)
+material = SubResource("Mat_veil")
+
+[node name="ColumnW1" type="CSGBox3D" parent="Hall"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4.85, 4.5, -4)
+size = Vector3(0.5, 9, 0.6)
+material = SubResource("Mat_frame")
+
+[node name="ColumnE1" type="CSGBox3D" parent="Hall"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.85, 4.5, -4)
+size = Vector3(0.5, 9, 0.6)
+material = SubResource("Mat_frame")
+
+[node name="ColumnW2" type="CSGBox3D" parent="Hall"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4.85, 4.5, -12)
+size = Vector3(0.5, 9, 0.6)
+material = SubResource("Mat_frame")
+
+[node name="ColumnE2" type="CSGBox3D" parent="Hall"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.85, 4.5, -12)
+size = Vector3(0.5, 9, 0.6)
+material = SubResource("Mat_frame")
+
+[node name="ColumnW3" type="CSGBox3D" parent="Hall"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4.85, 4.5, -20)
+size = Vector3(0.5, 9, 0.6)
+material = SubResource("Mat_frame")
+
+[node name="ColumnE3" type="CSGBox3D" parent="Hall"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.85, 4.5, -20)
+size = Vector3(0.5, 9, 0.6)
+material = SubResource("Mat_frame")
+
+[node name="ColumnW4" type="CSGBox3D" parent="Hall"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4.85, 4.5, -28)
+size = Vector3(0.5, 9, 0.6)
+material = SubResource("Mat_frame")
+
+[node name="ColumnE4" type="CSGBox3D" parent="Hall"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.85, 4.5, -28)
+size = Vector3(0.5, 9, 0.6)
+material = SubResource("Mat_frame")
+
+[node name="ColumnW5" type="CSGBox3D" parent="Hall"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4.85, 4.5, -36)
+size = Vector3(0.5, 9, 0.6)
+material = SubResource("Mat_frame")
+
+[node name="ColumnE5" type="CSGBox3D" parent="Hall"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.85, 4.5, -36)
+size = Vector3(0.5, 9, 0.6)
+material = SubResource("Mat_frame")
+
+[node name="ColumnW6" type="CSGBox3D" parent="Hall"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4.85, 4.5, -44)
+size = Vector3(0.5, 9, 0.6)
+material = SubResource("Mat_frame")
+
+[node name="ColumnE6" type="CSGBox3D" parent="Hall"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.85, 4.5, -44)
+size = Vector3(0.5, 9, 0.6)
+material = SubResource("Mat_frame")
+
+[node name="ColumnW7" type="CSGBox3D" parent="Hall"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4.85, 4.5, -52)
+size = Vector3(0.5, 9, 0.6)
+material = SubResource("Mat_frame")
+
+[node name="ColumnE7" type="CSGBox3D" parent="Hall"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.85, 4.5, -52)
+size = Vector3(0.5, 9, 0.6)
+material = SubResource("Mat_frame")
+
+; The four masks (break all four for the True Ending's choice).
+
+[node name="Masks" type="Node3D" parent="."]
+
+[node name="MaskFailure" parent="Masks" instance=ExtResource("4_mask")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -3.6, 0, -10)
+mask_id = "failure"
+title = "REN THE FAILURE"
+doubt_conversation = "ch4_mask_failure_doubt"
+break_conversation = "ch4_mask_failure_break"
+tilt = -6
+
+[node name="MaskDisappointment" parent="Masks" instance=ExtResource("4_mask")]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 3.6, 0, -22)
+mask_id = "disappointment"
+title = "REN THE DISAPPOINTMENT"
+doubt_conversation = "ch4_mask_disappointment_doubt"
+break_conversation = "ch4_mask_disappointment_break"
+tilt = 5
+
+[node name="MaskCoward" parent="Masks" instance=ExtResource("4_mask")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -3.6, 0, -34)
+mask_id = "coward"
+title = "REN THE COWARD"
+doubt_conversation = "ch4_mask_coward_doubt"
+break_conversation = "ch4_mask_coward_break"
+tilt = 9
+
+[node name="MaskSibling" parent="Masks" instance=ExtResource("4_mask")]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 3.6, 0, -46)
+mask_id = "sibling"
+title = "REN THE LESSER SIBLING"
+doubt_conversation = "ch4_mask_sibling_doubt"
+break_conversation = "ch4_mask_sibling_break"
+tilt = -4
+
+[node name="Lights" type="Node3D" parent="."]
+
+[node name="Light1" type="OmniLight3D" parent="Lights"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 7, -4)
+light_color = Color(0.78, 0.8, 1, 1)
+light_energy = 0.7
+omni_range = 10.0
+
+[node name="Light2" type="OmniLight3D" parent="Lights"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 7, -16)
+light_color = Color(0.78, 0.8, 1, 1)
+light_energy = 0.7
+omni_range = 10.0
+
+[node name="Light3" type="OmniLight3D" parent="Lights"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 7, -28)
+light_color = Color(0.78, 0.8, 1, 1)
+light_energy = 0.7
+omni_range = 10.0
+
+[node name="Light4" type="OmniLight3D" parent="Lights"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 7, -40)
+light_color = Color(0.78, 0.8, 1, 1)
+light_energy = 0.7
+omni_range = 10.0
+
+[node name="Light5" type="OmniLight3D" parent="Lights"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 7, -52)
+light_color = Color(0.78, 0.8, 1, 1)
+light_energy = 0.7
+omni_range = 10.0
+
+[node name="DoorLight" type="OmniLight3D" parent="Lights"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 4, -56)
+light_color = Color(1, 0.85, 0.65, 1)
+light_energy = 1.0
+omni_range = 8.0
+
+[node name="Doors" parent="." instance=ExtResource("5_doors")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -60)
+next_area = "4-boss"
+
+[node name="Markers" type="Node3D" parent="."]
+
+[node name="Doors" type="Marker3D" parent="Markers"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.1, -53)
+
+[node name="Checkpoints" type="Node3D" parent="."]
+
+[node name="BeforeDoors" parent="Checkpoints" instance=ExtResource("6_checkpoint")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -51)
+
+[node name="Triggers" type="Node3D" parent="."]
+
+[node name="DoorsNear" parent="Triggers" instance=ExtResource("7_trigger")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -55)
+size = Vector3(10, 3, 2)
+
+[node name="Player" parent="." instance=ExtResource("2_player")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.1, 2)

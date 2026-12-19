@@ -1,0 +1,12 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://assets/throne/pillow_throne.glb" id="1_throne"]
+
+; The Somnarch's throne (4-boss): stacked pillows, cushions and blankets with stars tucked
+; between them (Tripo model, 4.9k triangles). Looks only: the area gives it simple
+; collision shapes of its own. Its front faces +Z; the seat cushion is at (0, 1.4, 0.2)
+; (where the Somnarch stands), the backrest rises to about 3.7 m behind it.
+[node name="PillowThrone" type="Node3D"]
+
+[node name="Model" parent="." instance=ExtResource("1_throne")]
+transform = Transform3D(3.7, 0, 0, 0, 3.7, 0, 0, 0, 3.7, 0, 0, -0.35)

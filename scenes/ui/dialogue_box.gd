@@ -11,6 +11,11 @@ const AMBIENT_SECONDS_PER_CHARACTER := 0.045
 ## Ignore advance presses this soon after a line appears (stops the key that
 ## started the conversation from skipping the first line).
 const INPUT_GRACE_SECONDS := 0.15
+## Typing waits this long after a comma-like mark, and after a sentence ends.
+const COMMA_PAUSE := 0.12
+const SENTENCE_PAUSE := 0.25
+## Ambient lines (Mote's comments, whispers) babble quieter than blocking dialogue.
+const AMBIENT_VOICE_DB := -6.0
 
 @onready var panel: PanelContainer = %Panel
 @onready var speaker_label: Label = %SpeakerLabel
@@ -21,10 +26,26 @@ var _blocking := false
 var _typing := false
 var _time_on_line := 0.0
 var _ambient_duration := 0.0
+## Typing progress in letters (a float, so slow frames still type smoothly).
+var _typed := 0.0
+var _pause_left := 0.0
+## The babble voice: this line's syllables (BabbleVoice.plan) and the next one to play.
+var _speaker := ""
+var _syllables: Array[Dictionary] = []
+var _next_syllable := 0
+## Syllables take turns on these players, so one can ring (or echo) into the next.
+## (Giving a playing player a new stream would cut it off.)
+var _voice_players: Array[AudioStreamPlayer] = []
+var _next_player := 0
 
 
 func _ready() -> void:
 	panel.visible = false
+	for i in 3:
+		var player := AudioStreamPlayer.new()
+		player.bus = "Voice"
+		add_child(player)
+		_voice_players.append(player)
 	DialogueManager.dialogue_started.connect(_on_dialogue_started)
 	DialogueManager.line_shown.connect(_on_line_shown)
 	DialogueManager.dialogue_finished.connect(_on_dialogue_finished)
@@ -43,6 +64,11 @@ func _on_line_shown(line: Dictionary) -> void:
 	text_label.visible_characters = 0
 	_typing = true
 	_time_on_line = 0.0
+	_typed = 0.0
+	_pause_left = 0.0
+	_speaker = speaker
+	_syllables = BabbleVoice.plan(speaker, text_label.text)
+	_next_syllable = 0
 	_ambient_duration = AMBIENT_BASE_SECONDS + text_label.text.length() * AMBIENT_SECONDS_PER_CHARACTER
 	continue_hint.visible = false
 
@@ -56,9 +82,7 @@ func _process(delta: float) -> void:
 		return
 	_time_on_line += delta
 	if _typing:
-		text_label.visible_characters = int(_time_on_line * CHARACTERS_PER_SECOND)
-		if text_label.visible_characters >= text_label.text.length():
-			_finish_typing()
+		_type(delta)
 	elif not _blocking and _time_on_line >= _ambient_duration:
 		DialogueManager.advance()
 
@@ -74,7 +98,46 @@ func _unhandled_input(event: InputEvent) -> void:
 			DialogueManager.advance()
 
 
+## Show more letters, one at a time, so each one can speak or pause.
+func _type(delta: float) -> void:
+	var text := text_label.text
+	if _pause_left > 0.0:
+		_pause_left -= delta
+		return
+	_typed += delta * CHARACTERS_PER_SECOND
+	while text_label.visible_characters < mini(int(_typed), text.length()):
+		var index := text_label.visible_characters
+		text_label.visible_characters += 1
+		_speak_at(index)
+		# Pause after punctuation that ends a word (not inside "3.5" or the middle of "...").
+		var next := text[index + 1] if index + 1 < text.length() else " "
+		if next == " " or next == "\n":
+			if text[index] in ".!?":
+				_pause_left = SENTENCE_PAUSE
+			elif text[index] in ",;:":
+				_pause_left = COMMA_PAUSE
+			if _pause_left > 0.0:
+				_typed = text_label.visible_characters  # resume from here after the pause
+				return
+	if text_label.visible_characters >= text.length():
+		_finish_typing()
+
+
+## Play the syllable planned for this letter, if there is one.
+func _speak_at(index: int) -> void:
+	while _next_syllable < _syllables.size() and _syllables[_next_syllable]["at"] <= index:
+		var s: Dictionary = _syllables[_next_syllable]
+		_next_syllable += 1
+		var player := _voice_players[_next_player]
+		_next_player = (_next_player + 1) % _voice_players.size()
+		player.stream = BabbleVoice.syllable(_speaker, s["semitone"], s["vowel"])
+		player.volume_db = s["volume_db"] + (0.0 if _blocking else AMBIENT_VOICE_DB)
+		player.play()
+
+
 func _finish_typing() -> void:
+	# Skipping the typing skips the rest of the babble too.
+	_next_syllable = _syllables.size()
 	_typing = false
 	text_label.visible_characters = -1  # -1 = show everything
 	continue_hint.visible = _blocking

@@ -1,0 +1,116 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scenes/props/swap_error.gd" id="1_swap"]
+[ext_resource type="Script" path="res://scripts/systems/dream_error.gd" id="2_error"]
+
+[sub_resource type="BoxShape3D" id="Shape_bowl"]
+size = Vector3(0.6, 0.6, 0.6)
+
+[sub_resource type="SphereMesh" id="Mesh_glass"]
+radius = 0.28
+height = 0.5
+
+[sub_resource type="StandardMaterial3D" id="Mat_glass"]
+transparency = 1
+albedo_color = Color(0.85, 0.95, 1, 0.25)
+roughness = 0.05
+metallic_specular = 0.9
+rim_enabled = true
+
+[sub_resource type="SphereMesh" id="Mesh_air"]
+radius = 0.24
+height = 0.36
+
+[sub_resource type="StandardMaterial3D" id="Mat_air"]
+transparency = 1
+albedo_color = Color(1, 1, 1, 0.35)
+emission_enabled = true
+emission = Color(0.9, 0.95, 1, 1)
+emission_energy_multiplier = 0.4
+
+[sub_resource type="SphereMesh" id="Mesh_water"]
+radius = 0.24
+height = 0.36
+
+[sub_resource type="StandardMaterial3D" id="Mat_water"]
+transparency = 1
+albedo_color = Color(0.2, 0.55, 0.75, 0.6)
+
+[sub_resource type="PrismMesh" id="Mesh_fish"]
+size = Vector3(0.12, 0.08, 0.04)
+
+[sub_resource type="StandardMaterial3D" id="Mat_fish"]
+albedo_color = Color(1, 0.5, 0.1, 1)
+emission_enabled = true
+emission = Color(1, 0.45, 0.1, 1)
+emission_energy_multiplier = 0.5
+
+[sub_resource type="CylinderMesh" id="Mesh_table"]
+top_radius = 0.35
+bottom_radius = 0.3
+height = 0.9
+
+[sub_resource type="StandardMaterial3D" id="Mat_table"]
+albedo_color = Color(0.42, 0.28, 0.18, 1)
+
+; Ch. 3 dream error, PLACEHOLDER: a goldfish bowl on a little round side table.
+; Wrong: in a flooded house, the bowl is the one DRY thing, a bubble of air with
+; a goldfish gasping on the bottom. Normal: it's water like everything else and
+; the fish swims. Origin at the table's foot. Layer 4 (interactable = 8) so the
+; aim ray can hit it.
+[node name="DryFishbowl" type="StaticBody3D" node_paths=PackedStringArray("wrong", "normal")]
+collision_layer = 8
+collision_mask = 0
+script = ExtResource("1_swap")
+wrong = [NodePath("Air"), NodePath("FishGasping")]
+normal = [NodePath("Water"), NodePath("FishSwimming")]
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.15, 0)
+shape = SubResource("Shape_bowl")
+
+[node name="Table" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.45, 0)
+mesh = SubResource("Mesh_table")
+surface_material_override/0 = SubResource("Mat_table")
+
+[node name="Glass" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.15, 0)
+cast_shadow = 0
+mesh = SubResource("Mesh_glass")
+surface_material_override/0 = SubResource("Mat_glass")
+
+[node name="Air" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.12, 0)
+cast_shadow = 0
+mesh = SubResource("Mesh_air")
+surface_material_override/0 = SubResource("Mat_air")
+
+[node name="Water" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.12, 0)
+cast_shadow = 0
+mesh = SubResource("Mesh_water")
+surface_material_override/0 = SubResource("Mat_water")
+
+; Lying on its side on the bottom of the dry bowl.
+[node name="FishGasping" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 0, -1, 0, 1, 0, 0, 0.98, 0)
+mesh = SubResource("Mesh_fish")
+surface_material_override/0 = SubResource("Mat_fish")
+
+[node name="FishSwimming" type="MeshInstance3D" parent="."]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 0.05, 1.15, 0)
+mesh = SubResource("Mesh_fish")
+surface_material_override/0 = SubResource("Mat_fish")
+
+[node name="DreamError" type="Node" parent="."]
+script = ExtResource("2_error")
+max_range = 12.0
+mote_line = "ch3_noticed_fishbowl"
+
+[node name="Label3D" type="Label3D" parent="." groups=["debug_label"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.7, 0)
+billboard = 1
+text = "Dry fishbowl (underwater)"
+font_size = 28
+outline_size = 6

@@ -1,0 +1,10 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://assets/dream_town/gear_lift_riding_platform.glb" id="1_model"]
+
+; Chapter 1 dream-town look (Tripo model). One gear lift platform (built by gear_lift.gd).
+; Scaled and turned to fill the old part's place.
+[node name="GearPlatform" type="Node3D"]
+
+[node name="Model" parent="." instance=ExtResource("1_model")]
+transform = Transform3D(2.2449, 0, 0, 0, 1.40187, 0, -0, 0, 2.13675, 0, -0.15, 0)

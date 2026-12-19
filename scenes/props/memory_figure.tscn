@@ -1,0 +1,48 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scenes/props/memory_figure.gd" id="1_figure"]
+
+; One glowing material per figure (local to scene), tinted by the script.
+; Transparent from the start, so changing the color never needs a new shader.
+[sub_resource type="StandardMaterial3D" id="Mat_ghost"]
+resource_local_to_scene = true
+transparency = 1
+depth_draw_mode = 1
+albedo_color = Color(1, 0.78, 0.5, 0.55)
+emission_enabled = true
+emission = Color(1, 0.78, 0.5, 1)
+emission_energy_multiplier = 0.8
+rim_enabled = true
+rim = 0.6
+
+[sub_resource type="CapsuleMesh" id="Mesh_body"]
+radius = 0.28
+height = 1.35
+
+[sub_resource type="SphereMesh" id="Mesh_head"]
+radius = 0.17
+height = 0.34
+
+; PLACEHOLDER memory figure (see memory_figure.gd). Faces -Z. Not solid: a
+; memory can't block the way.
+[node name="MemoryFigure" type="Node3D"]
+script = ExtResource("1_figure")
+
+[node name="Body" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.68, 0)
+cast_shadow = 0
+material_override = SubResource("Mat_ghost")
+mesh = SubResource("Mesh_body")
+
+[node name="Head" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.52, 0)
+cast_shadow = 0
+material_override = SubResource("Mat_ghost")
+mesh = SubResource("Mesh_head")
+
+[node name="Label3D" type="Label3D" parent="." groups=["debug_label"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.05, 0)
+billboard = 1
+text = "Memory"
+font_size = 28
+outline_size = 6

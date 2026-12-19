@@ -13,6 +13,7 @@ func _ready() -> void:
 	await _test_drowsiness_floor()
 	await _test_locked_means_safe()
 	await _test_1_3_puzzle_dialogue()
+	await _test_arena_anomalies()
 	await _test_boss_intro_and_phase_1()
 	await _test_boss_phase_2()
 	await _test_boss_phase_3()
@@ -163,7 +164,10 @@ func _test_drowsiness_floor() -> void:
 	var area := await _load_area("1-2")
 	var player: CharacterBody3D = area.player
 	await _place(player, Vector3(0, 0, -4), 0)
-	player.fall_asleep()
+	player.drowsiness.value = player.drowsiness.max_value - 0.0001
+	_check(not player._asleep, "Drowsiness just below full leaves Ren awake")
+	player.drowsiness.add(1.0)
+	_check(player._asleep, "a yawn that tops off a nearly full Drowsiness bar puts Ren to sleep")
 	_check(is_equal_approx(GameState.drowsiness_floor, 10.0), "falling asleep once: floor 10")
 	await _wait_for(200, func(): return not player._asleep)
 	_check(is_equal_approx(player.drowsiness.value, 10.0), "wake up at the floor (Drowsiness %.0f)" % player.drowsiness.value)
@@ -216,8 +220,11 @@ func _test_1_3_puzzle_dialogue() -> void:
 	# Ride a Gear C platform up through the landing's trigger.
 	var gear_c: Node3D = area.gear_c
 	if gear_c.is_backward():
+		var restored_height: float = gear_c.position.y + gear_c.rise_on_reverse
+		var maximum_jump: float = player.jump_velocity ** 2 / (2.0 * player._gravity * player.gravity_scale)
+		_check(gear_c.position.y + gear_c.radius + gear_c.platform_size.y / 2 + maximum_jump < 11.7, "neither rim of unrepaired Gear C reaches the upper landing")
 		gear_c.get_node("Bend").bend()
-	await _frames(90)
+		await _wait_for(180, func(): return is_equal_approx(gear_c.position.y, restored_height))
 	# Board a platform on the RISING side, level with the L3 ledge, like a player
 	# would (the bottom of Gear C is a grinder).
 	var platform: Node3D = null
@@ -254,6 +261,58 @@ func _test_1_3_puzzle_dialogue() -> void:
 
 
 # --- Part 2: the Lamplighter ---------------------------------------------------
+
+func _test_arena_anomalies() -> void:
+	print("\n[1-boss] Dream errors are visible before using the lens")
+	GameState.grant_abilities_for_chapter(1)
+	var area := await _load_area("1-boss")
+	var player: CharacterBody3D = area.player
+	area.fight.stop()
+	var candle: Node3D = area.get_node("DownwardFlame")
+	var cat: Node3D = area.get_node("WatchingStatue")
+	var sun: Node3D = area.sun_prop
+	var rope: MeshInstance3D = sun.get_node("Rope")
+	var head: Node3D = cat.get_node("Head")
+	var floating_wax: Node3D = candle.get_node("FloatingWax")
+	var eye_angle := head.rotation.y
+	await _place(player, Vector3(-4, 0, -10), 0)
+	await _frames(40)
+	_check(cat.get_node("Head/Eyes").visible and absf(angle_difference(eye_angle, head.rotation.y)) > 0.1,
+		"the cat watches Ren move with the lens down")
+	_check(rope.visible, "the sun hangs on a visible rope with the lens down")
+	_check(not candle.has_node("FlameUp") and not candle.has_node("FlameDown")
+		and not candle.has_node("Light") and candle.has_node("Wick"),
+		"the unlit candle has a wick and no flame or light")
+	# The entire holder should sit on the parapet, including its outer edge.
+	for offset in [Vector3.ZERO, Vector3(0.25, 0, 0.05), Vector3(-0.25, 0, -0.05)]:
+		var foot: Vector3 = candle.global_position + offset
+		var ray := PhysicsRayQueryParameters3D.create(foot + Vector3.UP * 0.1, foot - Vector3.UP * 0.1, 1)
+		var hit := candle.get_world_3d().direct_space_state.intersect_ray(ray)
+		_check(not hit.is_empty(), "the parapet supports the candle holder at %s" % offset)
+	_check(floating_wax.visible, "the candle's floating wax is visible with the lens down")
+	for setup in [
+		[candle, Vector3(10, 0, 3), Vector3.UP * 0.6],
+		[cat, Vector3(-4, 0, -10), Vector3.UP * 1.0],
+		[sun, Vector3(-8, 0, 5), Vector3.ZERO],
+	]:
+		var prop: Node3D = setup[0]
+		var error: DreamError = prop.get_node("DreamError")
+		await _place(player, setup[1], 0)
+		await Cutscene.look_at(player, prop.global_position + setup[2], 0.02)
+		await _frames(45)
+		_check(not error.is_noticed, "%s cannot be noticed without the lens" % prop.name)
+		Input.action_press("lens")
+		await _wait_for(90, func(): return error.is_noticed)
+		await _frames(15)
+		_check(error.is_noticed, "%s is noticed through the raised lens" % prop.name)
+		Input.action_release("lens")
+		await _frames(15)
+	_check(not rope.visible and not sun.get_node("SuspensionEye").visible,
+		"the restored sun has no rope or eyelet")
+	_check(cat.get_node("Head/Lids").visible and is_zero_approx(head.rotation.y),
+		"the restored cat closes its eyes and stops tracking")
+	_check(not floating_wax.visible, "the candle's floating wax is gone after noticing")
+
 
 func _test_boss_intro_and_phase_1() -> void:
 	print("\n[1-boss] Intro and phase 1: the lanterns burn")
@@ -310,6 +369,7 @@ func _test_boss_intro_and_phase_1() -> void:
 	Input.action_release("interact")
 	await _frames(5)
 	_check(not lantern.is_lit(), "holding E for 2.5 s puts it out, even with no Lucidity")
+	_check(lantern.get_node("Cage").is_visible_in_tree(), "snuffing the flame leaves its glass housing in place")
 	_check(GameState.objective.begins_with("Put out his lanterns (1/4)"), "objective counts it (got '%s')" % GameState.objective)
 	player.lucidity.value = 50.0
 	await Cutscene.look_at(player, area.get_node("Lanterns/SouthWest").global_position, 0.02)
@@ -321,6 +381,8 @@ func _test_boss_intro_and_phase_1() -> void:
 	_check(not area.lamplighter.shield.visible, "all four out: the shield drops")
 	await _frames(30)
 	_check(area.get_node("Summons").get_children().filter(func(n): return n.is_in_group("enemy")).is_empty(), "his Drowsers are dismissed")
+	_check(GameState.objective.ends_with("(0/3)"), "the objective says to Pulse him and counts the hits (got '%s')" % GameState.objective)
+	_check(fight._wisp_timer > 0.0 and fight._wisp_timer <= LamplighterFight.VULNERABLE_WISP_INTERVAL, "he keeps throwing wisps, slower")
 
 	# Real Pulses from 3 m away.
 	var lamplighter: Node3D = area.lamplighter
@@ -387,8 +449,11 @@ func _test_boss_phase_3() -> void:
 	var player: CharacterBody3D = area.player
 	var fight: LamplighterFight = area.fight
 	var lamplighter: Node3D = area.lamplighter
+	var panes: MeshInstance3D = lamplighter.get_node("Head/Cage/Panes")
+	var heart: MeshInstance3D = area.dusk_lantern.get_node("Globe").find_children("*", "MeshInstance3D", true, false)[0]
 	GameState.debug_invincible = true
 	_check(lamplighter.freeze_bend.enabled, "he can be frozen now")
+	_check(panes.get_instance_shader_parameter("fracture") == 1.0, "the head's glass fractures when phase 3 starts")
 	_check(player.hud.boss_name.text.begins_with("The Dusk Lantern"), "the bar tracks the Dusk Lantern")
 	await _wait_for(400, func(): return fight._state == "tending")
 	_check(fight._state == "tending", "he goes to tend the Dusk Lantern")
@@ -415,6 +480,15 @@ func _test_boss_phase_3() -> void:
 	_check(is_equal_approx(fight.dusk_progress, frozen_at), "no lighting while he's frozen")
 	await _pulse_base(player, area.dusk_lantern)
 	_check(fight.base_cracks == 1, "a real Pulse from beside the base cracks it while he's frozen")
+	_check(is_equal_approx(heart.get_instance_shader_parameter("fracture"), 0.2), "the heart's fracture reflects that Pulse")
+	Input.action_press("lens")
+	await _wait_for(30, func(): return player.lens.is_raised())
+	_check(panes.get_instance_shader_parameter("lens_raised") and heart.get_instance_shader_parameter("lens_raised"),
+		"the raised Dream Lens highlights fractures on the head and heart")
+	Input.action_release("lens")
+	await _frames(15)
+	_check(not panes.get_instance_shader_parameter("lens_raised") and not heart.get_instance_shader_parameter("lens_raised"),
+		"lowering the Dream Lens removes the fracture highlights")
 
 	# Letting it light fully puts you to sleep, and the lighting starts over.
 	await _wait_for(400, func(): return fight._state == "tending")
@@ -428,6 +502,7 @@ func _test_boss_phase_3() -> void:
 	_check(fight.phase == 3 and fight.dusk_progress < 0.1, "back at the checkpoint, the lighting starts over")
 	_check(GameState.drowsiness_floor > floor_before, "and the Drowsiness floor went up")
 	_check(fight.base_cracks == 1, "cracks already made are kept")
+	_check(is_equal_approx(heart.get_instance_shader_parameter("fracture"), 0.2), "the heart keeps its fracture after respawning")
 	GameState.set_drowsiness_floor(0.0)
 	GameState.debug_invincible = true
 
@@ -441,6 +516,7 @@ func _test_boss_phase_3() -> void:
 	await _wait_for(120, func(): return GameState.has_flag("1-boss:defeated"))
 	_check(area.dusk_lantern.shattered, "five cracks shatter the Dusk Lantern")
 	_check(GameState.has_flag("1-boss:defeated"), "the Lamplighter is defeated")
+	_check(not panes.is_visible_in_tree(), "the glass panes are gone once the head shatters")
 	_check(not player.hud.boss_bar.visible, "the boss bar goes away")
 
 
@@ -490,14 +566,18 @@ func _test_anchor_and_fall() -> void:
 	await _wait_for(120, func(): return GameState.objective == "Take the alarm clock")
 	_check(area.alarm_clock.visible and area.alarm_clock.interactable.enabled, "the alarm clock appears in the middle of the clock face")
 	_check(area.world_environment.environment.ambient_light_energy > 0.9, "morning light")
+	_check(not area.sun_prop.get_node("Rope").visible, "the sun rises without its rope")
 	_check(area.townsfolk[0].walk_radius == 0.0, "the townsfolk below stop walking in circles")
+	_check(area.townsfolk[0].anim.current_animation == "idle", "and switch to their idle animation")
 	GameState.set_drowsiness_floor(20.0)
 	_check(not GameState.has_ability("dawnbreak"), "no Dawnbreak yet")
 	await _place(player, Vector3(0, 0, 2), 0)
 	await Cutscene.look_at(player, area.alarm_clock.global_position + Vector3.UP * 1.2, 0.02)
-	await _frames(3)
+	await _frames(10)
 	_check(player.aim.target.get("interactable") == area.alarm_clock.interactable, "aim at the clock: [E] Take the alarm clock")
-	player.aim.target["interactable"].interact(player)
+	# Missed aim = one failed check above, not a script error that wrecks the rest.
+	if player.aim.target.has("interactable"):
+		player.aim.target["interactable"].interact(player)
 	await _frames(25)
 	_check(GameState.has_ability("dawnbreak") and 1 in GameState.anchors_collected, "ANCHOR 1 acquired: Dawnbreak unlocked")
 	_check(is_zero_approx(GameState.drowsiness_floor), "the Anchor resets the Drowsiness floor")
@@ -545,7 +625,7 @@ func _test_debug_starts_and_cutscenes() -> void:
 	area = await _load_area("1-boss")
 	await _pump_dialogue(3000, func(): return GameState.objective == "Take the alarm clock")
 	_check(GameState.objective == "Take the alarm clock", "the full closing cutscene ends at the alarm clock")
-	_check(area.lamplighter.position.y < -0.5, "the Lamplighter is kneeling")
+	_check(not area.lamplighter.visible, "the Lamplighter has burned away into embers")
 	# The fall, in full.
 	area.alarm_clock.interactable.interact(area.player)
 	await _pump_dialogue(3000, func(): return GameState.current_area == "2-1")

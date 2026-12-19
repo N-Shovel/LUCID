@@ -35,7 +35,13 @@ const WISP_INTERVAL := 3.5
 const MAX_WISPS := 4
 const SUMMON_INTERVAL := 11.0
 const MAX_DROWSERS := 2
+## The throw and summon animations start this many seconds before the wisp or
+## Drowser appears, so the release / slam lines up with it.
+const THROW_LEAD := 0.4
+const SUMMON_LEAD := 0.45
 const DRIFT_INTERVAL := 4.0
+## With his lanterns out he keeps fighting, but weaker: a wisp this often (s).
+const VULNERABLE_WISP_INTERVAL := 6.0
 
 # Phase 2
 const TELEPORT_DISTANCE := 3.5
@@ -83,6 +89,9 @@ var _vulnerable := false
 var _state := ""
 var _wisp_timer := 0.0
 var _summon_timer := 0.0
+## The throw / summon animation for the next wisp / Drowser has started.
+var _throw_wound := false
+var _summon_wound := false
 var _drift_timer := 0.0
 var _frozen_left := 0.0
 ## Changing this cancels any running phase-2 loop or return glide (they check it
@@ -121,6 +130,8 @@ func start_phase(new_phase: int) -> void:
 	_active = true
 	_run_id += 1
 	_state = ""
+	_throw_wound = false
+	_summon_wound = false
 	lamplighter.visible = true
 	lamplighter.scale = Vector3.ONE
 	lamplighter.threatening = true
@@ -134,6 +145,7 @@ func start_phase(new_phase: int) -> void:
 			_update_phase1_objective()
 		2:
 			lamplighter.set_shielded(false)
+			lamplighter.set_glass_cracked(true)
 			GameState.set_objective("Dodge his swings. Pulse him while he catches his breath")
 			_phase2_loop(_run_id)
 		3:
@@ -141,7 +153,7 @@ func start_phase(new_phase: int) -> void:
 			lamplighter.set_cracked(true)
 			lamplighter.freeze_bend.enabled = true
 			dusk_progress = 0.0
-			dusk_lantern.set_cracks(base_cracks)
+			dusk_lantern.set_fracture(float(base_cracks) / BASE_HITS_NEEDED)
 			_wisp_timer = PHASE3_WISP_INTERVAL
 			GameState.set_objective("Stop him lighting the Dusk Lantern: knock him away, hit its base")
 			_return_to_lantern(_run_id)
@@ -206,16 +218,41 @@ func _phase1_tick(delta: float) -> void:
 		_drift_timer = DRIFT_INTERVAL * (1.5 if _vulnerable else 1.0)
 		var spot := _random_spot(5.0, 8.5, 4.0)
 		lamplighter.glide_to(spot, 2.2 if not _vulnerable else 3.5, false)
+	_tick_wisps(delta, VULNERABLE_WISP_INTERVAL if _vulnerable else WISP_INTERVAL)
 	if _vulnerable:
-		return
-	_wisp_timer -= delta
-	if _wisp_timer <= 0.0:
-		_wisp_timer = WISP_INTERVAL
-		_throw_wisp()
+		return  # no more Drowsers once his lanterns are out
 	_summon_timer -= delta
+	# The summon animation starts early so his hands hit the ground as the
+	# Drowser appears (the Drowser still comes at the same moment as before).
+	if not _summon_wound and _summon_timer <= SUMMON_LEAD and _drowser_count() < MAX_DROWSERS:
+		_summon_wound = true
+		lamplighter.summon_gesture(maxf(_summon_timer, 0.05))
 	if _summon_timer <= 0.0:
 		_summon_timer = SUMMON_INTERVAL
+		_summon_wound = false
 		_summon_drowser()
+
+
+## Count down to the next ember wisp. The throw animation starts THROW_LEAD
+## seconds early, so the wisp leaves his hand as he flings it (the wisp still
+## comes at the same moment as before).
+func _tick_wisps(delta: float, interval: float) -> void:
+	_wisp_timer -= delta
+	if not _throw_wound and _wisp_timer <= THROW_LEAD and _wisp_count() < MAX_WISPS:
+		_throw_wound = true
+		lamplighter.throw_ember(maxf(_wisp_timer, 0.05))
+	if _wisp_timer <= 0.0:
+		_wisp_timer = interval
+		_throw_wound = false
+		_throw_wisp()
+
+
+func _wisp_count() -> int:
+	return summons_root.get_children().filter(func(n): return n.has_method("burn_out")).size()
+
+
+func _drowser_count() -> int:
+	return summons_root.get_children().filter(func(n): return n.is_in_group("enemy")).size()
 
 
 func _on_lantern_snuffed() -> void:
@@ -233,18 +270,29 @@ func _set_vulnerable(on: bool) -> void:
 	lamplighter.set_shielded(not on)
 	lamplighter.set_flicker(on)
 	if on:
-		GameState.set_objective("His light is failing: Pulse him!")
+		_update_phase1_objective()
+		_wisp_timer = VULNERABLE_WISP_INTERVAL
+		_throw_wound = false
+		# The cue: he reels back clutching his flickering head, then fights on.
+		_reel(_run_id)
+
+
+func _reel(id: int) -> void:
+	await lamplighter.reel_back(0.8)
+	if id == _run_id:
+		lamplighter.rest_pose(0.5)
 
 
 func _update_phase1_objective() -> void:
 	if not _vulnerable:
 		GameState.set_objective("Put out his lanterns (%d/4): hold E on each" % (4 - lit_lantern_count()))
+	else:
+		GameState.set_objective("His light is failing: Pulse him! (%d/%d)" % [hits, HITS_PER_PHASE])
 
 
 func _throw_wisp() -> void:
-	if summons_root.get_children().filter(func(n): return n.has_method("burn_out")).size() >= MAX_WISPS:
+	if _wisp_count() >= MAX_WISPS:
 		return
-	lamplighter.reach(0.6)
 	AudioManager.play_sound_at("ember", lamplighter.head.global_position, 2.0)
 	var wisp := WISP_SCENE.instantiate()
 	# summons_root sits at the origin, so its local position is the world position.
@@ -253,10 +301,8 @@ func _throw_wisp() -> void:
 
 
 func _summon_drowser() -> void:
-	var drowsers := summons_root.get_children().filter(func(n): return n.is_in_group("enemy"))
-	if drowsers.size() >= MAX_DROWSERS:
+	if _drowser_count() >= MAX_DROWSERS:
 		return
-	lamplighter.reach(0.8)
 	var spot := _random_spot(7.0, 10.0, 6.0)
 	# Not inside a lantern's light (they couldn't move out of it).
 	for attempt in 8:
@@ -361,10 +407,7 @@ func _phase3_tick(delta: float) -> void:
 				lamplighter.set_frozen_look(false)
 				_return_to_lantern(_run_id)
 	if _state != "frozen":
-		_wisp_timer -= delta
-		if _wisp_timer <= 0.0:
-			_wisp_timer = PHASE3_WISP_INTERVAL
-			_throw_wisp()
+		_tick_wisps(delta, PHASE3_WISP_INTERVAL)
 
 
 func _tend_spot() -> Vector3:
@@ -380,7 +423,7 @@ func _return_to_lantern(id: int) -> void:
 	var arrived: bool = await lamplighter.glide_to(target, seconds)
 	if id != _run_id or _state != "returning" or not arrived:
 		return
-	lamplighter.rotation.y = _yaw_toward(dusk_lantern.global_position)
+	lamplighter.face(dusk_lantern.global_position, 0.3)
 	lamplighter.raise_arm(true)
 	_state = "tending"
 
@@ -400,7 +443,7 @@ func _on_dusk_lantern_pulsed() -> void:
 		_tip_once("ch1_boss_phase3_tip")
 		return
 	base_cracks += 1
-	dusk_lantern.set_cracks(base_cracks)
+	dusk_lantern.set_fracture(float(base_cracks) / BASE_HITS_NEEDED)
 	AudioManager.play_sound_at("crack", dusk_lantern.global_position + Vector3.UP, 4.0)
 	if base_cracks >= BASE_HITS_NEEDED:
 		_win(3)
@@ -428,6 +471,8 @@ func _on_lamplighter_pulsed(impulse: Vector3) -> void:
 			_land_hit(push * 2.5)
 			if hits >= HITS_PER_PHASE:
 				_win(1)
+			else:
+				_update_phase1_objective()
 		2:
 			if _state != "pant":
 				AudioManager.play_sound_at("clink", lamplighter.global_position + Vector3.UP * 2.0, 2.0)
@@ -447,6 +492,8 @@ func _on_lamplighter_pulsed(impulse: Vector3) -> void:
 
 func _land_hit(offset: Vector3) -> void:
 	hits += 1
+	# A crack level per 25% of his health lost (6 hits = 100%).
+	lamplighter.set_crack_level(maxi(lamplighter._crack_level, hits * 4 / (HITS_PER_PHASE * 2)))
 	lamplighter.flash_hit()
 	lamplighter.stagger(_clamped_offset(offset), 0.5)
 	AudioManager.play_sound_at("boss_hit", lamplighter.global_position + Vector3.UP * 2.0, 4.0)
@@ -509,10 +556,15 @@ func _tip_once(conversation: String) -> void:
 	DialogueManager.start(conversation, false)
 
 
-## Turn to face the player (smoothly), used while he drifts in phase 1.
+## Phase 1 facing: while he walks to a new spot he faces where he's going;
+## when he stops, or throws or summons, he turns back to Ren. Always a
+## smooth turn (lamplighter.turn_toward), never a snap.
 func _face_player(delta: float) -> void:
 	var yaw := _yaw_toward(player.global_position)
-	lamplighter.rotation.y = lerp_angle(lamplighter.rotation.y, yaw, 1.0 - exp(-5.0 * delta))
+	var heading: Vector3 = lamplighter.heading()
+	if heading != Vector3.ZERO and not lamplighter.is_attacking():
+		yaw = atan2(-heading.x, -heading.z)
+	lamplighter.turn_toward(yaw, delta)
 
 
 func _yaw_toward(point: Vector3) -> float:

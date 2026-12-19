@@ -1,5 +1,6 @@
 [gd_scene format=3]
 
+[ext_resource type="PackedScene" path="res://assets/town/broken_alarm.glb" id="alarm_fragment"]
 [ext_resource type="Script" path="res://scenes/chapters/ch1/area_1_2.gd" id="1_area_1_2"]
 [ext_resource type="Environment" path="res://scenes/chapters/ch1/ch1_dusk_environment.tres" id="2_ch1_dusk_e"]
 [ext_resource type="PackedScene" path="res://scenes/player/player.tscn" id="3_player"]
@@ -16,33 +17,76 @@
 [ext_resource type="PackedScene" path="res://scenes/props/area_exit.tscn" id="14_area_exit"]
 [ext_resource type="PackedScene" path="res://scenes/props/story_trigger.tscn" id="15_story_trig"]
 [ext_resource type="Script" path="res://scripts/systems/hint_marker.gd" id="16_hint_marke"]
-[ext_resource type="Shader" path="res://scenes/props/materials/placeholder_grid.gdshader" id="17_placeholde"]
+
+[ext_resource type="Shader" path="res://scenes/props/materials/surface.gdshader" id="surface_shader"]
+[ext_resource type="Texture2D" path="res://assets/textures/cobblestone_floor_08/cobblestone_floor_08_diff.jpg" id="tex_cobblestone_floor_08_diff"]
+[ext_resource type="Texture2D" path="res://assets/textures/cobblestone_floor_08/cobblestone_floor_08_nor_gl.jpg" id="tex_cobblestone_floor_08_nor_gl"]
+[ext_resource type="Texture2D" path="res://assets/textures/cobblestone_floor_08/cobblestone_floor_08_rough.jpg" id="tex_cobblestone_floor_08_rough"]
+[ext_resource type="Texture2D" path="res://assets/textures/stone_wall_05/stone_wall_05_diff.jpg" id="tex_stone_wall_05_diff"]
+[ext_resource type="Texture2D" path="res://assets/textures/stone_wall_05/stone_wall_05_nor_gl.jpg" id="tex_stone_wall_05_nor_gl"]
+[ext_resource type="Texture2D" path="res://assets/textures/stone_wall_05/stone_wall_05_rough.jpg" id="tex_stone_wall_05_rough"]
+[ext_resource type="PackedScene" path="res://scenes/props/mist.tscn" id="mist"]
 
 [sub_resource type="ShaderMaterial" id="Mat_cobble"]
-render_priority = 0
-shader = ExtResource("17_placeholde")
-shader_parameter/base_color = Color(0.36, 0.31, 0.38, 1)
-shader_parameter/line_color = Color(0.45, 0.39, 0.47, 1)
-shader_parameter/cell_size = 1
-shader_parameter/line_width = 0.03
-
+shader = ExtResource("surface_shader")
+shader_parameter/floor_albedo = ExtResource("tex_cobblestone_floor_08_diff")
+shader_parameter/floor_normal = ExtResource("tex_cobblestone_floor_08_nor_gl")
+shader_parameter/floor_rough = ExtResource("tex_cobblestone_floor_08_rough")
+shader_parameter/floor_size = 2.0
+shader_parameter/floor_color = Color(0.59, 0.54, 0.53, 1)
+shader_parameter/floor_mean = Color(0.5805, 0.556, 0.5124, 1)
+shader_parameter/wall_albedo = ExtResource("tex_stone_wall_05_diff")
+shader_parameter/wall_normal = ExtResource("tex_stone_wall_05_nor_gl")
+shader_parameter/wall_rough = ExtResource("tex_stone_wall_05_rough")
+shader_parameter/wall_size = 2.055
+shader_parameter/wall_color = Color(0.59, 0.54, 0.53, 1)
+shader_parameter/wall_mean = Color(0.3093, 0.2775, 0.2328, 1)
+shader_parameter/ceil_albedo = ExtResource("tex_stone_wall_05_diff")
+shader_parameter/ceil_normal = ExtResource("tex_stone_wall_05_nor_gl")
+shader_parameter/ceil_rough = ExtResource("tex_stone_wall_05_rough")
+shader_parameter/ceil_size = 2.055
+shader_parameter/ceil_color = Color(0.59, 0.54, 0.53, 1)
+shader_parameter/ceil_mean = Color(0.3093, 0.2775, 0.2328, 1)
 [sub_resource type="ShaderMaterial" id="Mat_wall"]
-render_priority = 0
-shader = ExtResource("17_placeholde")
-shader_parameter/base_color = Color(0.44, 0.36, 0.42, 1)
-shader_parameter/line_color = Color(0.52, 0.43, 0.5, 1)
-shader_parameter/cell_size = 1
-shader_parameter/line_width = 0.03
-
+shader = ExtResource("surface_shader")
+shader_parameter/floor_albedo = ExtResource("tex_stone_wall_05_diff")
+shader_parameter/floor_normal = ExtResource("tex_stone_wall_05_nor_gl")
+shader_parameter/floor_rough = ExtResource("tex_stone_wall_05_rough")
+shader_parameter/floor_size = 2.055
+shader_parameter/floor_color = Color(0.6, 0.49, 0.49, 1)
+shader_parameter/floor_mean = Color(0.3093, 0.2775, 0.2328, 1)
+shader_parameter/wall_albedo = ExtResource("tex_stone_wall_05_diff")
+shader_parameter/wall_normal = ExtResource("tex_stone_wall_05_nor_gl")
+shader_parameter/wall_rough = ExtResource("tex_stone_wall_05_rough")
+shader_parameter/wall_size = 2.055
+shader_parameter/wall_color = Color(0.6, 0.49, 0.49, 1)
+shader_parameter/wall_mean = Color(0.3093, 0.2775, 0.2328, 1)
+shader_parameter/ceil_albedo = ExtResource("tex_stone_wall_05_diff")
+shader_parameter/ceil_normal = ExtResource("tex_stone_wall_05_nor_gl")
+shader_parameter/ceil_rough = ExtResource("tex_stone_wall_05_rough")
+shader_parameter/ceil_size = 2.055
+shader_parameter/ceil_color = Color(0.6, 0.49, 0.49, 1)
+shader_parameter/ceil_mean = Color(0.3093, 0.2775, 0.2328, 1)
 [sub_resource type="ShaderMaterial" id="Mat_alley"]
-render_priority = 0
-shader = ExtResource("17_placeholde")
-shader_parameter/base_color = Color(0.32, 0.27, 0.34, 1)
-shader_parameter/line_color = Color(0.4, 0.34, 0.42, 1)
-shader_parameter/cell_size = 1
-shader_parameter/line_width = 0.03
-
-; Baked when the area loads by NavBaker (scripts/systems/nav_baker.gd) from the level's boxes and the houses.
+shader = ExtResource("surface_shader")
+shader_parameter/floor_albedo = ExtResource("tex_stone_wall_05_diff")
+shader_parameter/floor_normal = ExtResource("tex_stone_wall_05_nor_gl")
+shader_parameter/floor_rough = ExtResource("tex_stone_wall_05_rough")
+shader_parameter/floor_size = 2.055
+shader_parameter/floor_color = Color(0.39, 0.37, 0.43, 1)
+shader_parameter/floor_mean = Color(0.3093, 0.2775, 0.2328, 1)
+shader_parameter/wall_albedo = ExtResource("tex_stone_wall_05_diff")
+shader_parameter/wall_normal = ExtResource("tex_stone_wall_05_nor_gl")
+shader_parameter/wall_rough = ExtResource("tex_stone_wall_05_rough")
+shader_parameter/wall_size = 2.055
+shader_parameter/wall_color = Color(0.39, 0.37, 0.43, 1)
+shader_parameter/wall_mean = Color(0.3093, 0.2775, 0.2328, 1)
+shader_parameter/ceil_albedo = ExtResource("tex_stone_wall_05_diff")
+shader_parameter/ceil_normal = ExtResource("tex_stone_wall_05_nor_gl")
+shader_parameter/ceil_rough = ExtResource("tex_stone_wall_05_rough")
+shader_parameter/ceil_size = 2.055
+shader_parameter/ceil_color = Color(0.39, 0.37, 0.43, 1)
+shader_parameter/ceil_mean = Color(0.3093, 0.2775, 0.2328, 1)
 [sub_resource type="NavigationMesh" id="NavMesh"]
 geometry_parsed_geometry_type = 1
 geometry_collision_mask = 1
@@ -56,8 +100,8 @@ agent_max_climb = 0.25
 ; Layout (meters, -Z is north). Walk north the whole way:
 ;   z 0 to -44     LANTERN STREET, 10 m wide. Floating lanterns down the middle; dark
 ;                  alcoves between the houses hide three Drowsers. Three dream errors:
-;                  a mailbox shadow that points at its lamp (lens-only: looks normal
-;                  without the Dream Lens), stairs hanging off a wall, a scrambling sign.
+;                  a mailbox shadow that points at its lamp, stairs hanging off a
+;                  wall, and a scrambling sign.
 ;   z -44 to -64   PLAZA. On the rooftops across it (8 m up) the Lamplighter lights
 ;                  lanterns. Walking into the plaza triggers the sighting cutscene.
 ;   z -64 to -105  DARK ALLEY, 8 m wide, between the two tall houses. Four lantern posts
@@ -76,7 +120,7 @@ environment = ExtResource("2_ch1_dusk_e")
 [node name="Sun" type="DirectionalLight3D" parent="."]
 transform = Transform3D(0, 0.04362, -0.99905, 0, 0.99905, 0.04362, 1, 0, 0, 0, 20, 0)
 light_color = Color(1, 0.62, 0.42, 1)
-light_energy = 1
+light_energy = 0.32
 shadow_enabled = true
 directional_shadow_max_distance = 80
 
@@ -368,6 +412,7 @@ transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 5, 0, -89.5)
 
 [node name="WrongShadow" parent="." instance=ExtResource("9_wrong_shad")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3.8, 0, -19)
+rotation = Vector3(0, -1.23, 0)
 
 [node name="DreamError" parent="WrongShadow"]
 mote_line = "ch1_noticed_shadow"
@@ -395,11 +440,14 @@ text = "MORNING COMES AT SIX,\nIF YOU LET IT."
 font_size = 72
 outline_size = 10
 
-; Fragment #2: the broken alarm clock, in the dead-end nook.
+; Fragment #2: a shard carrying the memory of the broken alarm in the nook.
 [node name="MemoryFragment2" parent="." instance=ExtResource("12_memory_fra")]
 transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 6.8, 0, -90)
 fragment_id = 2
 pickup_conversation = "ch1_fragment2_voice"
+
+[node name="BrokenAlarm" parent="." instance=ExtResource("alarm_fragment")]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 7.2, 0.28, -90.6)
 
 [node name="CheckpointStreetEnd" parent="." instance=ExtResource("13_checkpoint")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -42)
@@ -429,7 +477,7 @@ script = ExtResource("16_hint_marke")
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -6)
 size = Vector3(10, 3, 2)
 
-; Near the mailbox: Mote hints at the first lens-only dream error.
+; Near the mailbox: Mote hints at the shadow dream error.
 [node name="LensHint" parent="Triggers" instance=ExtResource("15_story_trig")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -16)
 size = Vector3(10, 3, 4)
@@ -446,3 +494,25 @@ ambient_conversation = "ch1_graffiti"
 
 [node name="Player" parent="." instance=ExtResource("3_player")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 3)
+
+[editable path="WrongShadow"]
+[editable path="UpsideDownStairs"]
+[editable path="ScrambleSign"]
+
+; Mist wisps drifting along the Lantern Street (z 0 to -44), from the cobbles up past the
+; rooftops (y 0.2 to 9.2). More wisps per square metre than the default, since the box is tall.
+; The plaza and the dark alley stay clear.
+[node name="StreetMist" parent="." instance=ExtResource("mist")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 4.7, -21)
+size = Vector3(16, 9, 46)
+density = 40.0
+
+; Mist over the plaza and the dark alley (z -44 to -106). It waits (emitting off) until the
+; Lamplighter blows the lanterns out; then area_1_2.gd's _go_dark() rolls it in. Darker than the
+; street mist, so it doesn't light up the alley (its darkness is the puzzle).
+[node name="AlleyMist" parent="." instance=ExtResource("mist")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 4.7, -75)
+emitting = false
+size = Vector3(18, 9, 62)
+density = 25.0
+tint = Color(0.42, 0.38, 0.55, 1)

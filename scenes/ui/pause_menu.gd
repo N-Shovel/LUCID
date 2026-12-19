@@ -5,21 +5,31 @@ extends CanvasLayer
 
 @onready var root: Control = %Root
 @onready var resume_button: Button = %ResumeButton
+@onready var settings_button: Button = %SettingsButton
+@onready var settings_menu: Control = %SettingsMenu
 @onready var main_menu_button: Button = %MainMenuButton
 @onready var quit_button: Button = %QuitButton
+
+# Restored on close, so a pause/mouse state set before opening (e.g. the F1 debug menu) isn't lost.
+var _was_paused := false
+var _old_mouse_mode := Input.MOUSE_MODE_CAPTURED
 
 
 func _ready() -> void:
 	root.visible = false
 	resume_button.pressed.connect(close)
+	settings_button.pressed.connect(settings_menu.open)
+	settings_menu.closed.connect(settings_button.grab_focus)
 	main_menu_button.pressed.connect(func():
 		close()
+		get_tree().paused = false
 		GameState.go_to_main_menu())
 	quit_button.pressed.connect(get_tree().quit)
 
 
 func _unhandled_input(event: InputEvent) -> void:
-	if event.is_action_pressed("pause"):
+	# While the settings screen is open, its own Esc handler closes just it.
+	if event.is_action_pressed("pause") and not settings_menu.visible:
 		get_viewport().set_input_as_handled()
 		if root.visible:
 			close()
@@ -29,6 +39,8 @@ func _unhandled_input(event: InputEvent) -> void:
 
 func open() -> void:
 	root.visible = true
+	_was_paused = get_tree().paused
+	_old_mouse_mode = Input.mouse_mode
 	get_tree().paused = true
 	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
 	resume_button.grab_focus()
@@ -36,5 +48,6 @@ func open() -> void:
 
 func close() -> void:
 	root.visible = false
-	get_tree().paused = false
-	Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
+	settings_menu.visible = false
+	get_tree().paused = _was_paused
+	Input.mouse_mode = _old_mouse_mode

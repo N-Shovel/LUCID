@@ -1,0 +1,76 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scenes/props/phone_anchor.gd" id="1_phone"]
+[ext_resource type="Script" path="res://scripts/systems/interactable.gd" id="2_interact"]
+
+[sub_resource type="BoxShape3D" id="Shape_dig"]
+size = Vector3(1.2, 0.8, 1.2)
+
+[sub_resource type="BoxMesh" id="Mesh_body"]
+size = Vector3(0.09, 0.012, 0.18)
+
+[sub_resource type="StandardMaterial3D" id="Mat_body"]
+albedo_color = Color(0.08, 0.08, 0.1, 1)
+metallic = 0.4
+roughness = 0.3
+
+[sub_resource type="BoxMesh" id="Mesh_screen"]
+size = Vector3(0.08, 0.002, 0.165)
+
+[sub_resource type="StandardMaterial3D" id="Mat_screen"]
+albedo_color = Color(0.75, 0.85, 1, 1)
+emission_enabled = true
+emission = Color(0.6, 0.75, 1, 1)
+emission_energy_multiplier = 1.5
+
+; PLACEHOLDER Anchor 2: Ren's phone, lying in the rubble, screen up. The dig
+; collider is big (layer 4, "interactable" = 8) so it's easy to aim at.
+[node name="PhoneAnchor" type="StaticBody3D"]
+collision_layer = 8
+collision_mask = 0
+script = ExtResource("1_phone")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.4, 0)
+shape = SubResource("Shape_dig")
+
+[node name="Model" type="Node3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.1, 0)
+
+[node name="Body" type="MeshInstance3D" parent="Model"]
+mesh = SubResource("Mesh_body")
+surface_material_override/0 = SubResource("Mat_body")
+
+[node name="Screen" type="MeshInstance3D" parent="Model"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.007, 0)
+mesh = SubResource("Mesh_screen")
+surface_material_override/0 = SubResource("Mat_screen")
+
+; Text on the screen, lying flat on it (turned to face up, +Y).
+[node name="Text" type="Label3D" parent="Model"]
+transform = Transform3D(1, 0, 0, 0, 0, 1, 0, -1, 0, 0, 0.009, 0)
+pixel_size = 0.0004
+modulate = Color(0.05, 0.08, 0.18, 1)
+text = "3 UNREAD MESSAGES
+FROM MARA"
+font_size = 32
+outline_size = 0
+width = 180.0
+autowrap_mode = 2
+
+[node name="Light" type="OmniLight3D" parent="Model"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.2, 0)
+light_color = Color(0.6, 0.75, 1, 1)
+light_energy = 1.2
+omni_range = 2.5
+
+[node name="Interactable" type="Node" parent="."]
+script = ExtResource("2_interact")
+prompt = "Dig out the phone"
+
+[node name="Label3D" type="Label3D" parent="." groups=["debug_label"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.2, 0)
+billboard = 1
+text = "Anchor 2: The Phone"
+font_size = 36
+outline_size = 8

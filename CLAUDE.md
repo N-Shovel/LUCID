@@ -9,21 +9,83 @@ first-person, propose an adaptation and wait for my approval.
 I'm new to game development. When something has to be done in the editor (not in code),
 give me exact click-by-click steps.
 
-## Current status (updated 2026-09-26)
+## Current status (updated 2026-11-27)
 - **Done and approved: all of Chapter 1.** Phase 0, Phase 1, Phase 2a (areas 1-1 to 1-3) plus its
   feedback fixes, Phase 2a.5 (Dream Lens), the pre-2b changes (noticed errors return to normal,
   the Drowsiness floor penalty, the movement-lock safety rule, the 1-3 gear fix), Phase 2b (the
   Lamplighter boss in `1-boss`, closing cutscene, Anchor 1 + Dawnbreak) and the Pulse fix for the
   Dusk Lantern base.
 - **Built, waiting for approval: Phase 3a** (areas `2-1` The Loop, `2-2` The Silent Classroom,
-  `2-3` The Stairwell of Grades, with the Echoes). `2-3` leads to `2-boss` (still the placeholder).
-- **Next (after approval):** Phase 3b, the Examiner boss (`2-boss`), closing cutscene, Anchor 2
-  and Echo Call.
+  `2-3` The Stairwell of Grades, with the Echoes) **and Phase 3b** (the Examiner in `2-boss`:
+  3 phases with the Mara-Echo and the Yes/No trap, closing cutscene, Anchor 2 (the phone),
+  Echo Call, and the flood that leads to `3-1`).
+- **Built, waiting for approval: Phase 4a** (Chapter 3 areas `3-1` The Living Room, `3-2` The
+  Hallway of Doors, `3-3` Mote's Confession) **and Phase 4b** (the Tide Keeper in `3-boss`: the
+  warm current and the drains, the pleading with the memory illusions, letting go; the closing,
+  Anchor 3 (the front door key), Unlock, Mote dissolving, and the door to `4-1`).
+- **Built, waiting for approval: Phase 5a** (Chapter 4 areas `4-1` The Collapsing Descent: the
+  top of the upside-down tower, the Floor of Dusk, the Floor of Loops, the Floor of Water with
+  Fragment #7; and `4-2` The Hall of Masks: four masks and the sleeping doors).
+- **Built, waiting for approval: Phase 5b** (the Somnarch in `4-boss`: the unmasking, Phase 1
+  the endless dusk, Phase 2 the three copies, Phase 3 the flood and the whirlpool; the final
+  choice; Anchor 4 (the heartbeat); and `4-end` with the Normal and True Endings and the
+  post-credits paper fox).
+- **Next (after approval):** Phase 6 (wrap-up).
+- **Done: photo-real surfaces** (asked for on 2026-11-29; design
+  `docs/superpowers/specs/2026-11-29-photoreal-surfaces-design.md`, one plan per chapter in
+  `docs/superpowers/plans/`). Chapter 1 (areas 1-1 to 1-boss and the town houses) is done and
+  approved (2026-11-29). Chapter 2 (areas 2-1 to 2-boss, the hallway slices, and the round-wall
+  fix for the 1-boss parapet) is done and approved (2026-11-29). Chapter 3 (areas 3-1 to
+  3-boss) is done and approved (2026-11-29). Chapter 4 and the ending (areas 4-1 to 4-end) are
+  done and approved (2026-11-29): every area now has photo-real surfaces.
+- **Phase 5b adaptations to confirm:**
+  - (Asked for on 2026-11-27) The Somnarch keeps the porcelain mask on through Phase 1 (the Bible
+    unmasks it in the pre-fight talk). It takes the mask off when Phase 2 begins, with NEW lines
+    (`ch4_boss_same_before`, `ch4_boss_same`: "You and I are the same... part of you wants this
+    too"), and the three Phase 2 copies are Ren too.
+  - The throne stands in the middle of the platform. In Phase 3 the Somnarch floats high above
+    it and the whirlpool pulls Ren DOWN into the pillows (they fill Drowsiness): "swim against
+    the current" = swim up to it. A ceiling under the water's surface keeps Ren from breathing
+    there; the four anchor bubbles refill Air and each weakens the current.
+  - Phase 1: Dawnbreak stuns it for 5 s (7.5 s at full power); 3 Pulse hits, then the four moon
+    lanterns (Bend, 1.4 s each instead of the Lamplighter's 2.5 s).
+  - Phase 2: three rounds; each round the copies move and the real one is picked again at
+    random. Pulse the real one to win the round.
+  - The final choice is two glowing panels ("DESTROY IT." / "HOLD IT.") like the Examiner's.
+    Without all four masks broken, "HOLD IT." doesn't appear at all (the Bible: "only available
+    if").
+  - Anchor 4 (the heartbeat) is collected in both endings, right before the white light.
+  - Normal Ending: no post-credits scene (the Bible lists it under the True Ending). Each ending
+    ends on a "THE END" card and goes back to the main menu; real credits come with Phase 6.
+  - The unmasked Somnarch is the Ren model scaled to 2.4 m in a robe of blankets (placeholder).
+- **Phase 5a adaptations to confirm:**
+  - The Bible's "lanterns relight themselves" on the Floor of Dusk: Dawnbreak lights every dead
+    lantern in reach, but the dark puts each one out again after about 9 s (15 s at full power),
+    so Ren hurries from light to light.
+  - The tower's floors sit side by side in the scene; each drop is a short fade to black.
+  - Floor of Loops: each loop has ONE difference (an ajar door, a "4-?" room number, a dark slice
+    of hallway); its door leads on. 45 s per loop, then the floor falls away (Ren falls asleep
+    deeper and the loop starts over). Wrong doors and the black ends of the hall loop back and
+    wake one more Echo.
+  - Mote is gone, so Ren says the hint lines.
+  - Hall of Masks: there's a fourth mask, Ren the Lesser Sibling, with its own break line (NEW);
+    all four masks' doubts are NEW lines. Breaking masks is optional; all four in
+    `GameState.masks_broken` is the True Ending requirement (4-boss will read it).
+  - Mask "doubts" are ambient lines (Ren keeps walking).
+- **Adaptation to confirm:** the Bible has Ren use the key "on the attic ceiling"; here a glowing
+  keyhole appears in the attic's end wall and the door grows out of it (a door in the ceiling
+  couldn't be walked through once the water is gone).
 - **Open decisions:** New tutorial/connective lines are marked `"NEW"` in the notes of
-  `data/dialogue/ch1.json` and `ch2.json` for my review.
+  `data/dialogue/ch1.json`, `ch2.json`, `ch3.json` and `ch4.json` for my review (in `ch3.json`, Mara's
+  after-echo in her room, `ch3_echo_mara_room`, is new: the Bible only gives the kitchen and porch ones).
 - **Tests:** `tests/load_all.gd`, `tests/phase2a_test.gd` (covers 2a and 2a.5),
-  `tests/phase2b_test.gd` (the pre-2b changes and 2b) and `tests/phase3a_test.gd` must pass
-  before each commit (`phase3a_test` can run one area: add `-- 2-1`, `-- 2-2` or `-- 2-3`). The level
+  `tests/phase2b_test.gd` (the pre-2b changes and 2b), `tests/phase3a_test.gd` and
+  `tests/phase3b_test.gd` (the Examiner, closing, Anchor 2 and Echo Call) and `tests/phase4a_test.gd`
+  (areas 3-1 to 3-3; add `-- 3-1`, `-- 3-2` or `-- 3-3` for one area) and `tests/phase4b_test.gd`
+  (the Tide Keeper, closing, Anchor 3 and Unlock) and `tests/phase5a_test.gd` (areas 4-1 and 4-2;
+  add `-- 4-1` or `-- 4-2` for one area) and `tests/surfaces_test.gd` (the photo-real surfaces)
+  and `tests/freefly_test.gd` (debug free-fly) and `tests/voices_test.gd` (babble voices) and
+  `tests/settings_test.gd` (the settings screen) must pass before each commit (`phase3a_test` can run one area: add `-- 2-1`, `-- 2-2` or `-- 2-3`). The level
   `.tscn` files are the source of truth: edit them directly (the scripts that first generated
   them no longer exist). After adding a new `class_name`, run Godot once with `--import` so the
   class cache knows it.
@@ -82,8 +144,7 @@ res://
 
 ## Code conventions (added in Phase 2a)
 - **Dream Lens:** `DreamLens` node on the player (`player.lens`): `amount` (0..1), `is_raised()`,
-  `is_in_use()`. Things that react to it join the group `lens_reveal` and get
-  `set_lens_amount(amount)` calls (DreamError does this for lens-only errors).
+  `is_in_use()`. Dream errors stay visible with the lens down. The raised lens lets Ren notice them.
 - **More components:** `LightZone` (pool of lantern light, group `light_zone`: Drowsers can't enter
   it), `LanternGlow` (lantern on/off), `HintMarker` (a Marker3D Mote's arrow points at while `active`).
   Continuous Bends (`continuous = true`, e.g. `BendSpin` for clock hands) run while E is held;
@@ -101,6 +162,13 @@ res://
   Reusable pieces: `story_trigger.tscn` (fires `triggered` once), `area_exit.tscn` (next area).
 - **Enemy navigation:** put the level's solid boxes under a `NavigationRegion3D` and call
   `NavBaker.bake(region)` when the area loads (no manual baking).
+- **NPC animations** (added 2026-11-30): `npc_placeholder.tscn` has an AnimationPlayer with
+  keyframed `idle` (breathing, sway) and `walk` (step bob, waddle) clips that move its `Rig`
+  node (the capsule or model). The script plays `walk` while walking (sped up to match
+  `walk_speed`) and `idle` otherwise (talking, standing, `walk_radius = 0`).
+  `wander_area` (a Rect2 in world x/z) = wander mode: walk straight to a random spot whose
+  path is clear (a sphere cast against layers 1 and 4), idle for `idle_seconds`, repeat.
+  Without it, `walk_radius` circles (1-boss). Tests park wanderers (`wander_area = Rect2()`).
 - **Tests (headless):** `tests/load_all.gd` (every script/scene loads) and one play-through test per
   phase, e.g. `--headless --fixed-fps 60 --path . -s res://tests/phase2a_test.gd`.
   `tests/screenshots.gd` (needs a window) renders views of the Chapter 1 areas.
@@ -115,8 +183,7 @@ res://
   `fall_asleep()` is ignored (only falling out of the world, `fall_asleep(true)`, still counts).
   Bosses clear their hazards (`fight.stop()`) before any between-phase cutscene.
 - **Noticed dream errors return to normal:** the prop gets a `restore_normal()` method that
-  DreamError calls at the peak of its light-green flash (lens-only props instead get
-  `lens_amount_changed(0.0)` for good). Props without the method just flash.
+  DreamError calls at the peak of its light-green flash. Props without the method just flash.
 - **Drowsiness floor:** `GameState.drowsiness_floor` (0-50). `player.fall_asleep()` raises it by 10;
   `GameState.collect_anchor(chapter)` resets it (and grants the chapter's ability, and shows the
   HUD's Anchor banner). The HUD draws it as a line on the Drowsiness bar.
@@ -149,21 +216,245 @@ res://
   the 14 m range check (Echoes: every one in view, any distance).
 - **School pieces:** `hallway_module.tscn` (an 8 m hallway slice built in code; `look_seed`
   and `distortion`), `classroom_door.tscn` (tap E opens; `entered` signal; `locked`,
-  `next_area` = walking in leaves the area), `lens_text.gd` (lens-only error that swaps two
+  `next_area` = walking in leaves the area), `lens_text.gd` (dream error that swaps two
   Label3Ds: trophy case, calendar, report card), `grade_step.tscn` (`grade` A-F).
 - **Rotations in `.tscn` files:** the 9 numbers of a `Transform3D` are the basis ROWS.
   Facing +X (turned +90 degrees): `Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, x, y, z)`; facing -X:
   `Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, x, y, z)`.
 
+## Code conventions (added in Phase 3b)
+- **Echo Call:** `player.echo_call` (F, 4 s cooldown, 30 m range). Nodes in the group
+  `echo_call_target` with `on_echo_call(origin)` are reached when the ring gets to them
+  (distance / `ring_speed`). `EchoCall.spawn_ring(parent, origin, radius, seconds, color)` draws
+  a ripple anyone can reuse. `hidden_platform.tscn` is always solid but only visible for 10 s
+  after a call (there's a station in the test room).
+- **The Examiner fight** (`examiner_fight.gd`): phase 1 answer sheets (Pulse a sheet = it flies
+  at the face), "?" projectiles and ink marks; phase 2 the Mara-Echo (`mara_echo.gd`: it mirrors
+  while Ren moves or attacks, and fades if Ren stands still and lets it come close); phase 3 the
+  question storm, the YES/NO panels (choosing one heals it: the trap) and the floating question
+  (a `dream_error` that refills Lucidity for a full-power Dawnbreak).
+- **DreamError.reset()** makes a noticed error noticeable again (the Examiner's question is
+  asked again after every answer).
+- **Prop helpers:** `phone_anchor.tscn` (`start_buzzing()`, `taken`, `hold_in_front(camera)`),
+  `answer_panel.tscn` (`chosen(answer)`).
+
+## Code conventions (added in Phase 4a)
+- **Calm water:** `player.calm_water = true` (Ch. 3 house) makes swimming in still water count as
+  safe ground, so cutscenes may start while Ren floats. A current pulling at Ren makes it unsafe.
+- **Currents:** `player.set_flow(source, velocity)` / `player.clear_flow(source)` add a pull while
+  swimming (never while movement is locked). `ComfortZone` (`comfort_zone.tscn`, `size`) uses it:
+  inside, Air refills, Drowsiness rises, Ren drifts to its middle; signals `rested_first_time`,
+  `getting_drowsy`.
+- **Air per area:** `player.air.drain_rate` (0 = Ren can breathe, 3 = about 33 s of breath).
+- **Soggy Mote:** `player.mote.set_soggy(amount, seconds)` (0 = crisp paper, 1 = dissolving).
+  `GameState.mote_hud_strength` (0..1) dims the hint arrow and enemy warnings (after the confession).
+- **Memory rooms:** `memory_figure.tscn` (a glowing see-through person; `appearance` = a model
+  drawn in the glow, `fade_to(amount, seconds)`, `set_tint(color, seconds)`, WARM/ECHO/COLD).
+  `EchoMemory` (a Marker3D, group `echo_call_target`): while `listening`, an Echo Call within
+  `hear_range` fires `heard` (the part of a memory Ren never heard).
+- **Other props:** `swap_error.gd` (a dream error that swaps `wrong` nodes for `normal` ones:
+  the dry fishbowl, the underwater candle), `swing_door.gd` (a hinge that `open()`s),
+  `drift.gd` (gentle floating bob/sway for decor and loose furniture).
+
+## Code conventions (added in Phase 4b)
+- **The Tide Keeper fight** (`tide_keeper_fight.gd`, non-violent): the water level IS its health
+  (`WATER_LEVELS` per open drain; the fight moves the WaterVolume node). Phase 1 comfort currents
+  (a `set_flow` toward the nearest comfort zone + Drowsiness, with a glowing streak); phase 2 heavy
+  controls (`player.speed_multiplier`), memory illusions that pull and, if reached, re-seal the
+  last drain, and illusion drain copies. `set_progress(n)` for debug starts.
+- **Drains** (`drain.tscn`, class `Drain`): `kind` (bathtub, sink, grate, gutter), hold E to open
+  (`opened`), `reseal()`, `real = false` = an illusion copy (Bending it or an Echo Call pops it).
+- **Unlock** (Anchor 3): `sealed_door.tscn` (class `SealedDoor`): tap E opens it only with the
+  `unlock` ability (`unlock()`, `unlocked`). `appears_on_unlock` = only a glowing keyhole until
+  then (a patch fills the wall opening), and the door grows in. `next_area` and a starry void
+  behind it. Test-room station in the south-west.
+- **Mote after Ch. 3:** `player.mote.dissolve()` (paper scraps, then hidden) and
+  `GameState.mote_hud_strength = 0`. The flag `3-boss:mote_gone` is set; Chapter 4 decides how
+  Mote returns (if at all) before the ending.
+- **Other:** `tide_keeper.tscn` (`set_sadness`, `heal_pulse`, `lie_down`, `close_eyes`,
+  `dissolve` into upward rain, `goodbye` signal), `front_door_key.tscn` (`appear()`, `taken`).
+
+## Code conventions (added in Phase 5a)
+- **Chapter 4 has no Mote:** areas call `player.mote.hide_instantly()` and set
+  `GameState.mote_hud_strength = 0` in `_ready()`.
+- **Void scenery:** `scenes/props/starfield.gd` (a Node3D: `star_count`, `star_radius`,
+  `debris_count`, `debris_min_distance`/`debris_max_distance`, `random_seed`) draws stars and
+  slowly turning dream debris around its position. Stars ignore fog.
+- **Collapse effects:** `CollapseDebris.burst(parent, origin, count, spread, color, fall)` (falling
+  chunks that free themselves), `await CollapseDebris.drop(piece, shake_seconds, fall)` (shake,
+  lose collision, fall) and `CollapseDebris.restore(piece, start)`.
+- **`fading_lantern.tscn`** (class `FadingLantern`, group `dawnbreak_target`): `on_dawnbreak()`
+  lights it for `burn_seconds` (full power: `full_power_burn_seconds`), it sputters for the last
+  `warning_seconds`, then goes out. `light_now(seconds)`, `put_out()`, `lit`, signal `lit_changed(on)`.
+  Its LightZone keeps Drowsers out while lit.
+- **`porcelain_mask.tscn`** (class `PorcelainMask`): `mask_id`, `title`, `doubt_conversation`
+  (ambient, once, within `speak_range`), `break_conversation`, `tilt`. Tap E = `break_mask()`
+  (adds `mask_id` to `GameState.masks_broken`; `break_mask(true)` = no line, for debug starts).
+  Signals `approached`, `broken`. It faces +Z.
+- **`sleeping_doors.tscn`** (class `SleepingDoors`): a 6 x 7 m double door; the keyhole needs the
+  `unlock` ability (`unlock()`, `is_open`, signals `unlocked`, `entered`). Walking through goes
+  to `next_area`. Ren's side is +Z.
+- **Area 4-1 floors** (`area_4_1.gd`): `Floor` TOP/DUSK/LOOPS/WATER; `_fall_to(floor)` (fade +
+  land), `_arrive(floor)` (no fade, used by the debug starts). Loop settings are the constants at
+  the top (`LOOP_SECONDS`, `LOOP_SLICES`, `LOOP_CHANGES`, `FIRST_ECHOES`). A dark hallway slice
+  uses `set_process(false)` (not `process_mode`, which would also switch off its door).
+
+## Code conventions (added in Phase 5b)
+- **The Somnarch fight** (`somnarch_fight.gd`, class `SomnarchFight`; story in `area_4_boss.gd`):
+  `health()` is the boss bar (a third per phase); `set_progress(n)` for debug starts;
+  `set_dark(on, s)` dims the arena's environment and lamps; `set_flooded(on, s)` raises the water
+  and makes the ceiling solid. Phase 3 constants (`PULL_SPEED`, `SWIRL_SPEED`, `BUBBLE_WEAKEN`,
+  `REACH_RANGE`, `AIR_DRAIN`) are at the top.
+- **`somnarch.tscn`** (class `Somnarch`): `unmask()`, `set_unmasked(on)`, `set_dark(on)` (only
+  the eyes glow), `stun(s)`, `flash_hit()`, `vanish()`, `appear_at(point)`, `shatter()`,
+  `soften_into_light(point)`; signals `pulsed`, `dawnbroken`, `echo_called`. With `is_copy` on it
+  answers Echo Call: `is_real` = its voice echoes back (gold ripple), a fake answers flat (grey).
+- **`dusk_orb.tscn`**: the question-mark projectile script with bigger numbers (+30 Drowsiness).
+- **Endings:** `GameState.ending` ("normal"/"true") is set by 4-boss; area `4-end`
+  (`ending.tscn`) plays it with its own Camera3D (no player), then goes to the main menu.
+  Debug starts 1 = Normal, 2 = True. `GameState.ANCHORS[4]` is the heartbeat.
+- **Never `await` a tween or signal that may already be over** (with cutscenes skipped, a 0.05 s
+  tween can finish during an earlier wait): check `tween.is_running()` first.
+
+## Code conventions (boss body language, added 2026-11-27)
+- **`BonePoser`** (`scripts/systems/bone_poser.gd`): poses a rigged model in code. `setup(skeleton,
+  frame, names)`, `pose_to({"LeftArm": Vector3(pitch, roll, yaw)}, s)` in degrees in the frame's
+  axes (+ pitch swings a limb forward and leans an upward bone back; + roll lifts the right arm
+  out; yaw swings a raised arm across the body), `rest()`, and `cycle` (radians, refilled each
+  frame by the owner for breathing/walking/swimming). Used by the Somnarch (Ren rig) and the Tide
+  Keeper (whale bones).
+- **Pose check:** `tools/pose_preview.gd -- <somnarch|tide_keeper|examiner> <folder>` (needs a
+  window) renders every pose into one contact sheet.
+- **Boss spec:** `docs/boss_mechanics.md` lists each boss's moves, phases, death and the
+  model/rig/animation work still needed (for hand-made animation later).
+- **Examiner:** starts the intro as a heap and `rise()`s; `collapse(s, with_paper)`,
+  `boom()` (nods its question), `collapsed`.
+
+## Code conventions (photo-real surfaces, added 2026-11-29)
+- **`surface.gdshader`** (`scenes/props/materials/`): CC0 photo textures projected in world
+  space (level boxes need no UVs). Three slots, picked by face direction: `floor` (up), `ceil`
+  (down), `wall` (the rest). Each slot has `_albedo`, `_normal`, `_rough`, `_size` (metres per
+  repeat), `_color` (the colour the surface has ON AVERAGE: levels keep their old flat colour
+  here) and `_mean` (the albedo texture's real average, from `tools/texture_means.gd`). The
+  photo is scaled by color / mean, so a surface is never darker than its colour asks for.
+  Set `_color` = `_mean` for the photo's own look.
+- **Checker mode** (floor slot, the Ch. 2 school floors): `checker_size` (metres per square,
+  0 = off), `checker_offset` (lines the squares up with the photo's grout), `checker_dark` (the
+  dark squares; light ones use `floor_color`). `floor_size` must be a whole number of squares.
+- **Round walls** (wall slot): `wall_round = true` and `round_center` (the cylinder's world x, z)
+  wrap the wall texture around a round tower, ring or tier with a whole number of repeats. Every
+  `CSGCylinder3D` with a radius of 1 m or more needs it (a flat projection smears into stripes).
+  Give flat cut-outs into a round piece their own flat copy of the material.
+- **The Loop rule:** every texture repeat in `hallway_module.gd` (each `_size` and
+  `checker_size`) must divide `area_2_1.gd`'s `LOOP_LENGTH` (48 m), or the floor and walls jump
+  when the loop moves Ren back.
+- **Shared materials:** `scenes/props/materials/surfaces/*.tres` (cobble_ground, stone_wall,
+  stone_brick, wood_floor, plaster, roof_tiles, stone_tiles, timber, school, school_checker,
+  lake_bed, house_siding, wallpaper_room, plaster_room, brick, marble_hall, hall_stone, city). A
+  level uses one directly or a
+  local copy with its own `_color`s; code duplicates them (`town_house.gd` and
+  `hallway_module.gd` `_surface()`).
+- **Nothing textured may move:** the textures are laid in world space, so they would slide across
+  a moving object. Keep surface materials off anything that runs `drift.gd` or `swing_door.gd`,
+  has a Bend (a `Bendable` child), or sits under such a node; furniture and decor keep their
+  own materials (a material shared with a moving prop stays as it is, like 3-1's `Mat_wood`).
+- **Textures:** `assets/textures/<polyhaven_id>/<id>_diff.jpg`, `_nor_gl.jpg`, `_rough.jpg`, from
+  Poly Haven via the Blender MCP, 1k (2k for big ground). Their `.import` files need
+  `compress/mode=2`, `mipmaps/generate=true` and, for normals, `compress/normal_map=1` (a
+  headless `--import` makes them 2D textures otherwise). Credit each set in `ASSETS.md`.
+- **CSG cut-outs** (`operation = 2`) give their material to the faces they cut: give them the
+  wall's material, or those faces show Godot's plain default.
+- **Too dark?** `tools/brightness.gd -- <before> <after>` compares screenshot folders and flags
+  any shot more than 15% darker. Fix areas that are meant to be lit with decoration lights
+  (torches, lanterns, sconces: an emissive mesh plus an `OmniLight3D`, shadows off), never with
+  a `LightZone` or `dawnbreak_target`, and never where darkness is the gameplay.
+- **Screenshots of a scene with no player** (the ending): a `SHOTS` entry whose 6th value is
+  `true` is a still shot (`_still_shot` in `tests/screenshots_shots.gd`). Its first value is
+  the scene's path; the scene's root script is taken off (it would play the ending and leave
+  for the menu), its CanvasLayers are hidden, and a camera of its own takes the picture. Still
+  shots run last.
+- **Test:** `tests/surfaces_test.gd` (headless): textures credited and imported right, every
+  surface material complete with correct means, textured areas (`TEXTURED_AREAS`) have no old
+  placeholder shaders or untextured boxes, each uses surface materials, round pieces use
+  round walls, nothing textured moves (`check_static_surfaces`), town houses and hallway slices
+  textured (with the Loop rule).
+
+## Code conventions (debug free-fly, added 2026-11-29)
+- **Free-fly** (debug builds only): `player.set_freefly(on)` / `player.freefly` (N or the F1 box):
+  no gravity, `collision_mask = 0` (the layer stays, so triggers still fire), WASD flies where the
+  camera looks, Space/Ctrl up/down, Shift faster. `player.is_protected()` (= movement locked or
+  free-fly) is what Drowsiness, Air and knockback check; `fall_asleep()` is ignored, even forced.
+  Test: `tests/freefly_test.gd`.
+
+## Code conventions (babble voices, added 2026-12-04)
+- **Babble voices** (`scripts/systems/babble_voice.gd`, class `BabbleVoice`): no voice acting;
+  while a line types out, the speaker "talks" in synthesized gibberish syllables. Each speaker
+  in `data/dialogue/*.json` needs an entry in `BabbleVoice.VOICES` (pitch, harmonics, pace,
+  noise, echo...; the comment above it explains every field). `plan(speaker, text)` picks the
+  syllables (seeded by the line, so a line always sounds the same; questions rise, "." falls,
+  "!" louder, "..." quieter); `syllable(speaker, semitone, vowel)` builds and caches one.
+- The dialogue box plays them on the `Voice` bus (ambient lines 6 dB quieter) and pauses
+  typing after punctuation (`COMMA_PAUSE`, `SENTENCE_PAUSE`). Skipping the typing skips the rest.
+- **Listen without playing:** `tools/voice_preview.gd -- <folder>` writes one WAV per speaker
+  saying the same line (`voice_preview/` is git-ignored).
+- Test: `tests/voices_test.gd`.
+
+## Code conventions (settings screen, added 2026-12-06, ahead of Phase 6)
+- **Settings** (`scenes/ui/settings_menu.tscn`, opened from the main menu and the pause menu):
+  volume per bus (Master, Music, Sound Effects, Voices), mouse sensitivity (percent of
+  `GameState.DEFAULT_MOUSE_SENSITIVITY`) and the Dream Lens hold/toggle. Values live in
+  `GameState` (`volumes`, `mouse_sensitivity`, `lens_toggle`); every change is applied and
+  saved at once to `user://settings.cfg` (`save_settings()`, `load_settings()` at startup).
+- **Master volume starts at 20% on purpose** (asked for on 2026-12-06); the other buses
+  start at 100% (of Master). A new setting = one more row in `settings_menu.gd` `_ready()`
+  plus a key in `save_settings()`/`load_settings()`.
+- Esc closes the settings screen only (the menu under it stays open).
+
+## Code conventions (Chapter 1 dream-town look, added 2026-12-05)
+- **Tripo Studio models** (`assets/dream_town/`, baked by `tools/tripo_bake.py`) face **+X** in
+  Godot (not +Z like the older API exports). Each is used through a wrapper scene in
+  `scenes/props/dream_town/` that scales and turns it to fill the old part's place, so the
+  prop scripts keep their node names (`$Base`, `$Cage`, `$Globe`, `$Body`, `$Head`).
+- (2026-12-06) Only five are in the game: the 1-3 stepping stones (`clock_face.frame`, an opt-in
+  model around the dial, default off), the 1-boss arena lanterns (also the 4-boss moon lanterns),
+  the Dusk Lantern, the cat statue and the candle. The rest of `assets/dream_town/` and the rigged
+  townsfolk (`assets/characters/npc_*.glb`, `scenes/characters/npc_*.tscn`) are kept but not placed.
+- The cat statue was cut in two in Blender so the head turns; its `Head` pivot sits under the
+  model's off-centre head, with the glowing eyes moved onto the face.
+- NPC rigs: `tools/rig_npc.py` (Mixamo bones from the mesh shape, distance weights) and
+  `scenes/characters/townsfolk_model.gd` (lowers the T-pose arms at load).
+
 ## Assets
 - All assets live in `assets/` and are listed in `assets/ASSETS.md` with their license.
 - Read `assets/ASSETS.md` before using anything, and pick assets by file name.
-- Only use assets that are already in the folder. Don't download anything.
+- Only use assets that are already in the folder. Don't download anything. **Exception (allowed
+  2026-11-21):** models and textures may be imported through my Blender (Blender MCP: Poly Haven,
+  Sketchfab, Poly Pizza), exported as `.glb` into `assets/`, with the license in `ASSETS.md`.
+  Prefer CC0; CC-BY needs the author credited; never use NonCommercial/NoDerivs models.
 - If a needed asset is missing, build a **placeholder** (CSG shapes or primitive meshes with a
   distinct color and a Label3D name) and add a line to `assets/NEEDED.md` describing what I
   should find (e.g. "Lantern-head character, low-poly, 3D").
 - Keep placeholders easy to swap: one scene per character or prop, so replacing the mesh
   doesn't break scripts.
+
+## Character models (Tripo, added 2026-11-27)
+- Rigged character models live in `assets/characters/` (Tripo exports, kept low poly: about
+  4k triangles). They face **+Z** on import, so every scene turns them 180 degrees to face -Z.
+- In use: `mote_fox.glb` (Mote, `mote.tscn`), `lamplighter.glb` (Body of `lamplighter.tscn`),
+  `tide_keeper_whale.glb` (Model of `tide_keeper.tscn`), `ren.glb` via
+  `scenes/characters/ren.tscn` (memory figures Ren 14 and 19), `mara.glb` via
+  `scenes/characters/mara.tscn` (Mara memory figures, the 3-boss illusion, and the Mara-Echo,
+  whose `ArmLeft`/`ArmRight` pivots drive the arm bones).
+- **Posing the Lamplighter in code** (no animation clips): `pose_to({"LeftArm": Vector2(pitch, roll)}, s)`
+  in degrees (pitch = swing forward, roll = out to the side, + for the right arm), `rest_pose()`.
+  `glide_to` walks (leg cycle), `leap_to` jumps a gap, `point_at_player`, `spread_arms`,
+  `cup_to_head`; `ArmRight.rotation.x` still raises the right arm (reach, raise_arm, kneel).
+  `set_glass_cracked(true)` shows the cracked lantern glass (fight phase 2 on).
+- The Lamplighter's coat was moved off the arm bones (only the sleeves follow the arms). If his
+  model is re-exported, redo it with `tools/reweight_coat.py` (vertices far from the arm's bone line
+  blend to the torso bones).
+- Waiting for a place: `robot.glb`, `cloaked_figure.glb` (`scenes/characters/cloaked_figure.tscn`,
+  likely the Somnarch in Phase 5).
 
 ## First-person adaptation of the mechanics
 - **Noticing dream errors (Lucidity):** Raycast from the camera center. Looking at an object in the
@@ -186,7 +477,7 @@ res://
 ## Controls
 WASD move · Mouse look · Space jump/swim up · Ctrl crouch/swim down · Shift sprint ·
 E interact/Bend · Left Click Pulse · Right Click (hold) Dream Lens · Q Dawnbreak · F Echo Call · Tab journal (fragments) ·
-L journal (dialogue log) · Esc pause
+L journal (dialogue log) · Esc pause · Debug builds only: F1 debug menu · N free-fly
 
 ## Build phases
 Work **one phase at a time**. At the end of each phase:
@@ -204,7 +495,7 @@ Work **one phase at a time**. At the end of each phase:
 - **Phase 2 — Chapter 1: The Drifting Town** (split in two):
   - **2a:** Areas 1-1 to 1-3, Drowsers, cutscenes as simple camera moves plus dialogue
     (opening, Lamplighter sighting), light puzzle, gears, pendulums, clock-face time puzzle.
-  - **2a.5:** the Dream Lens (see Approved adaptations): lens item, 1-1 hand-over, lens-only errors.
+  - **2a.5:** the Dream Lens (see Approved adaptations): lens item, 1-1 hand-over, noticing through the lens.
   - **2b:** the Lamplighter boss (3 phases), closing cutscene, Anchor 1 and Dawnbreak.
 - **Phase 3 — Chapter 2: The Endless Hallway** (split in two):
   - **3a:** Areas 2-1 to 2-3: the Loop, the Silent Classroom with Echoes, the Stairwell of Grades.
@@ -223,6 +514,7 @@ Work **one phase at a time**. At the end of each phase:
   (`OS.is_debug_build()`), so it deletes itself in release exports.
 - Lets me jump to any chapter/area and toggle abilities on/off, so I can test later chapters
   without replaying. Jumping can auto-set abilities to what the player has at that chapter.
+- "Free-fly (N)" box: fly through walls with no gravity and no harm (same as pressing N).
 - The area list is read from `data/areas.json`. **Every phase:** when an area is built, set its
   `"scene"` path there (empty = placeholder scene). If a phase adds something worth jumping to or
   toggling (a boss phase, a checkpoint, fragments collected, all masks broken, an ending),
@@ -251,8 +543,8 @@ These first-person changes to the Story Bible are approved. Follow them when bui
   a little (FOV 75 -> 55) and a folded-paper lens frame covers the screen edges.
 - Dream errors can **only** be noticed through the raised lens (~0.6 s). Without it, the aim ray
   and crosshair ignore them.
-- **Lens-only errors** (`DreamError.lens_only`) look normal to the naked eye; through the lens they
-  shimmer and show what's wrong. First one: the mailbox shadow in 1-2.
+- **Anomalies are visible with the lens down.** Hold the lens on one until the noticing ring
+  fills to restore its normal appearance.
 - **Noticed errors return to normal** (replaces "stays wrong once noticed"): the whole object
   flashes light green for about a second and turns into its normal version (the clock gets 12
   hours, the fountain flows down, the signpost stops scrambling, the mailbox shadow points away
@@ -292,6 +584,11 @@ These first-person changes to the Story Bible are approved. Follow them when bui
 - **Cutscenes:** camera stays in Ren's eyes, turned by scripted moves (look up at the clock, lower to
   kneel). Only the True Ending's "pull back out the window" is a free camera shot, never showing Ren's
   face. The Somnarch's unmasking is the first time the player sees Ren's face.
+
+**Townsfolk**
+- (Asked for on 2026-11-30) The 1-1 townsfolk wander the whole square (walk to a random spot,
+  stand idle a few seconds, repeat) instead of the Bible's "walk in slow circles". The 1-boss
+  townsfolk far below still walk in circles.
 
 **Text changes**
 - Tide Keeper, Phase 3: Ren's line is "I know. That's the problem. It doesn't feel like anything."

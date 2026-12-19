@@ -14,6 +14,7 @@ extends Node3D
 
 ## How far you can drop before it counts as falling asleep.
 const MAX_FALL := 5.0
+const CLOCKS_SOLVED := "1-3:clocks_solved"
 
 @onready var player: CharacterBody3D = $Player
 @onready var gear_b: Node3D = $Gears/GearB
@@ -37,6 +38,10 @@ func _ready() -> void:
 	$Triggers/GearB.triggered.connect(_on_backward_gear_reached.bind(gear_b))
 	$Triggers/GearC.triggered.connect(_on_backward_gear_reached.bind(gear_c))
 	$Triggers/Puzzle.triggered.connect(_on_puzzle_reached)
+	if GameState.has_flag(CLOCKS_SOLVED):
+		# A freshly loaded scene already has its planks at their final positions.
+		_lock_clocks_and_show_exit()
+		return
 	_hide_planks()
 	await Cutscene.wait(self, 1.0)
 	DialogueManager.start("ch1_tower_enter", false)
@@ -55,7 +60,7 @@ func _on_backward_gear_reached(_player: Node3D, gear: Node3D) -> void:
 
 func _on_gear_reversed() -> void:
 	gear_hint.active = false
-	GameState.set_objective("Climb the clock tower")
+	GameState.set_objective("Climb to the top of the tower" if GameState.has_flag(CLOCKS_SOLVED) else "Climb the clock tower")
 	DialogueManager.start("ch1_gear_fixed", false)
 
 
@@ -65,7 +70,7 @@ func _on_gear_reversed() -> void:
 ## the player may still be on a moving platform here. (This used to be blocking
 ## dialogue, which froze the player on the gear.)
 func _on_puzzle_reached(_player: Node3D) -> void:
-	if GameState.has_flag("1-3:clocks_solved"):
+	if GameState.has_flag(CLOCKS_SOLVED):
 		return
 	GameState.set_objective("Set all three clocks to six (hold E on a clock)")
 	DialogueManager.start("ch1_time_puzzle", false)
@@ -79,17 +84,23 @@ func _on_clock_settled(_hour: int) -> void:
 
 
 func _solve_puzzle() -> void:
-	if GameState.has_flag("1-3:clocks_solved"):
+	if GameState.has_flag(CLOCKS_SOLVED):
 		return
-	GameState.set_flag("1-3:clocks_solved")
-	# The clocks stay at six: remove their Bend so they can't be turned again.
-	for clock in clocks:
-		clock.get_node("Spin").queue_free()
+	GameState.set_flag(CLOCKS_SOLVED)
+	_lock_clocks_and_show_exit()
 	AudioManager.play_sound("door")
 	DialogueManager.start("ch1_time_puzzle_solved", false)
+	_raise_planks()
+
+
+func _lock_clocks_and_show_exit() -> void:
+	# Keep the Bend nodes so the aim ray can clear their prompt and highlight.
+	for clock in clocks:
+		clock.shown_time = clock.target_hour
+		var spin: Bendable = clock.get_node("Spin")
+		spin.enabled = false
 	GameState.set_objective("Climb to the top of the tower")
 	exit_hint.active = true
-	_raise_planks()
 
 
 ## The planks wait out of sight below their final spots until the puzzle is solved.

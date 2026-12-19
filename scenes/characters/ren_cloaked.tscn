@@ -1,0 +1,14 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://assets/characters/ren_cloaked.glb" id="1_ren"]
+
+; Ren in the quilted blanket cloak (Tripo cloak, decimated, fitted and skinned to Ren's
+; Mixamo rig in Blender). 1.75 m tall, faces -Z like ren.tscn. Two meshes: "Ren" (the body)
+; and "Cloak", so the cloak can be hidden on its own.
+; The extra bone "Hood" (child of Head) lowers the hood: rotate it about its local Z by about
+; +125 degrees and the hood folds down onto the back, showing the face.
+; Not placed anywhere yet.
+[node name="RenCloaked" type="Node3D"]
+
+[node name="Model" parent="." instance=ExtResource("1_ren")]
+transform = Transform3D(-1.75, 0, 0, 0, 1.75, 0, 0, 0, -1.75, 0, 0, 0)

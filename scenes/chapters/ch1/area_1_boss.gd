@@ -45,6 +45,8 @@ func _ready() -> void:
 	world_environment.environment = world_environment.environment.duplicate(true)
 	NavBaker.bake(navigation)
 	player.max_fall_height = MAX_FALL
+	player.lens.raised_changed.connect(lamplighter.set_lens_raised)
+	player.lens.raised_changed.connect(dusk_lantern.set_lens_raised)
 	alarm_clock.taken.connect(_on_alarm_clock_taken)
 	GameState.set_objective("")
 	var start := GameState.debug_boss_start
@@ -95,7 +97,7 @@ func _run_fight(from_phase: int) -> void:
 	await _closing()
 
 
-## Not much Lucidity a little while into phase 1? Point at the lens-only errors.
+## Not much Lucidity a little while into phase 1? Point out the dream errors.
 func _lens_hint_later() -> void:
 	await Cutscene.wait(self, 10.0)
 	if fight.phase == 1 and fight.is_active() and player.lucidity.value < 30.0:
@@ -115,6 +117,10 @@ func _transition_to(phase: int) -> void:
 			await lamplighter.reach(1.2)
 			AudioManager.play_sound("blow_out")
 		await _go_dark(0.0 if skip else 2.0)
+		# In the dark, his lantern-head glass cracks.
+		if not skip:
+			AudioManager.play_sound_at("crack", lamplighter.head.global_position, 6.0)
+		lamplighter.set_glass_cracked(true)
 	else:
 		# His head-lantern cracks; the Dusk Lantern stirs.
 		if not skip:
@@ -139,12 +145,15 @@ func _defeat() -> void:
 	Cutscene.begin(player)
 	await Cutscene.look_at(player, lamplighter.head.global_position, 1.0)
 	await Cutscene.wait(self, 0.5)
-	# His head-lantern shatters. He kneels.
+	# He reels back clutching his head; the head-lantern shatters. He kneels.
+	await lamplighter.reel_back(0.8)
 	AudioManager.play_sound_at("shatter", lamplighter.head.global_position, 6.0)
 	lamplighter.shatter_head()
-	await lamplighter.kneel(1.4)
+	await lamplighter.kneel(1.8)
 	await Cutscene.look_at(player, lamplighter.head.global_position, 0.6)
 	await Cutscene.say("ch1_boss_defeat")
+	# Then he slumps forward and burns away into embers.
+	await lamplighter.die(3.0)
 	await Cutscene.look_level(player, 0.6)
 	Cutscene.end(player)
 
@@ -247,6 +256,7 @@ func _last_light(seconds: float) -> void:
 ## The closing: morning. The sun rises, and the light turns gold.
 func _apply_morning(seconds: float) -> void:
 	_set_sun_prop_shown(true)
+	sun_prop.restore_normal()
 	var duration := maxf(seconds, 0.001)
 	var rise := create_tween().set_parallel().set_trans(Tween.TRANS_SINE)
 	rise.tween_property(sun_prop, "position", sun_prop.position + Vector3(8, 24, 0), duration)
@@ -255,6 +265,12 @@ func _apply_morning(seconds: float) -> void:
 	var to_basis := Basis.looking_at(Vector3(1.0, -0.6, 0.25))
 	rise.tween_method(func(t: float): sun.basis = from_basis.slerp(to_basis, t), 0.0, 1.0, duration)
 	rise.tween_property(sun, "light_color", Color(1, 0.88, 0.65), duration)
+	var environment := world_environment.environment
+	rise.tween_property(environment, "ambient_light_color", Color(0.94, 0.88, 0.78), duration)
+	var sky := environment.sky.sky_material as ProceduralSkyMaterial
+	rise.tween_property(sky, "sky_cover_modulate:r", 1.0, duration)
+	rise.tween_property(sky, "sky_cover_modulate:g", 0.94, duration)
+	rise.tween_property(sky, "sky_cover_modulate:b", 0.86, duration)
 	await _light_the_sky({
 		"ambient": 1.1, "fog": Color(0.95, 0.8, 0.62), "sun": 1.5,
 		"top": Color(0.35, 0.55, 0.85), "horizon": Color(1.0, 0.82, 0.55), "ground": Color(0.7, 0.55, 0.42),
@@ -269,13 +285,15 @@ func _light_the_sky(look: Dictionary, seconds: float) -> void:
 	tween.tween_property(environment, "ambient_light_energy", look["ambient"], duration)
 	tween.tween_property(environment, "fog_light_color", look["fog"], duration)
 	tween.tween_property(sun, "light_energy", look["sun"], duration)
+	# Fade the painted cloud layer with the sky as the lamps go out.
+	tween.tween_property(sky, "sky_cover_modulate:a", clampf(look["sun"], 0.0, 1.0), duration)
 	tween.tween_property(sky, "sky_top_color", look["top"], duration)
 	tween.tween_property(sky, "sky_horizon_color", look["horizon"], duration)
 	tween.tween_property(sky, "ground_horizon_color", look["ground"], duration)
 	await tween.finished
 
 
-## The sun disc (and its lens-only dream error) disappears with the sky in phase 2.
+## The sun disc and its rope disappear with the sky in phase 2.
 func _set_sun_prop_shown(shown: bool) -> void:
 	sun_prop.visible = shown
 	sun_prop.collision_layer = 128 if shown else 0
@@ -288,6 +306,7 @@ func _setup_for_phase(phase: int) -> void:
 			lantern.set_state(false)
 		fight.hits = LamplighterFight.HITS_PER_PHASE * (phase - 1)
 		_go_dark(0.0)
+		lamplighter.set_glass_cracked(true)
 	if phase >= 3:
 		fight.hits = LamplighterFight.HITS_PER_PHASE * 2
 		lamplighter.set_cracked(true)
@@ -303,8 +322,7 @@ func _setup_defeated() -> void:
 	dusk_lantern.shatter()
 	lamplighter.global_position = Vector3(0, 0, -4)
 	lamplighter.shatter_head()
-	lamplighter.position.y = -0.9
-	lamplighter.rotation.x = deg_to_rad(-18.0)
+	lamplighter.visible = false
 	_last_light(0.0)
 	GameState.set_flag("1-boss:intro")
 

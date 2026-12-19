@@ -26,7 +26,7 @@ const OPEN_ANGLE := 88.0
 	set(value):
 		label = value
 		if is_node_ready():
-			$Plate.text = value
+			_set_plate_text(value)
 @export var locked := false
 ## Shown on screen when E is pressed on a locked door.
 @export var locked_message := "It's locked."
@@ -48,10 +48,12 @@ var _tween: Tween
 
 
 func _ready() -> void:
-	$Plate.text = label
+	_set_plate_text(label)
 	$Room.visible = dark_room
 	if Engine.is_editor_hint():
 		return
+	if not next_area.is_empty():
+		GameState.preload_area(next_area)  # load it in the background
 	if not dark_room:
 		$Room.process_mode = Node.PROCESS_MODE_DISABLED
 		for body in $Room.find_children("*", "StaticBody3D"):
@@ -132,3 +134,14 @@ func _leave(player: Node3D) -> void:
 	player.set_cutscene_mode(true)
 	await player.hud.fade_to(1.0, 0.6).finished
 	GameState.go_to_area(next_area)
+
+
+## Long names ("KITCHEN") would spill off the small plate: shrink the text to fit it.
+func _set_plate_text(text: String) -> void:
+	var plate: Label3D = $Plate
+	plate.text = text
+	var font: Font = plate.font if plate.font else ThemeDB.fallback_font
+	var width := font.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, plate.font_size).x * plate.pixel_size
+	var room: float = $PlateBack.mesh.size.x - 0.04
+	var fit := minf(1.0, room / maxf(width, 0.001))
+	plate.scale = Vector3(fit, fit, 1.0)

@@ -1,0 +1,468 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scenes/chapters/ch3/area_3_boss.gd" id="1_area"]
+[ext_resource type="PackedScene" path="res://scenes/player/player.tscn" id="2_player"]
+[ext_resource type="PackedScene" path="res://scenes/props/water_volume.tscn" id="3_water"]
+[ext_resource type="PackedScene" path="res://scenes/props/memory_bubble.tscn" id="4_bubble"]
+[ext_resource type="PackedScene" path="res://scenes/props/comfort_zone.tscn" id="5_comfort"]
+[ext_resource type="PackedScene" path="res://scenes/props/drain.tscn" id="6_drain"]
+[ext_resource type="PackedScene" path="res://scenes/bosses/tide_keeper.tscn" id="7_keeper"]
+[ext_resource type="Script" path="res://scenes/bosses/tide_keeper_fight.gd" id="8_fight"]
+[ext_resource type="PackedScene" path="res://scenes/props/memory_figure.tscn" id="9_figure"]
+[ext_resource type="PackedScene" path="res://scenes/props/front_door_key.tscn" id="10_key"]
+[ext_resource type="PackedScene" path="res://scenes/props/sealed_door.tscn" id="11_door"]
+[ext_resource type="Script" path="res://scripts/systems/hint_marker.gd" id="12_hint"]
+[ext_resource type="PackedScene" path="res://scenes/props/checkpoint.tscn" id="13_checkpoint"]
+[ext_resource type="PackedScene" path="res://assets/town/old_woman.glb" id="14_grandma"]
+[ext_resource type="PackedScene" path="res://scenes/characters/mara.tscn" id="18_mara"]
+[ext_resource type="Script" path="res://scenes/props/drift.gd" id="16_drift"]
+[ext_resource type="Shader" path="res://scenes/props/materials/vortex.gdshader" id="19_vortex"]
+[ext_resource type="PackedScene" path="res://assets/house/cozy_armchair.glb" id="20_armchair"]
+[ext_resource type="PackedScene" path="res://assets/house/quilt_nest.glb" id="21_nest"]
+[ext_resource type="Shader" path="res://scenes/props/materials/surface.gdshader" id="surface_shader"]
+[ext_resource type="Texture2D" path="res://assets/textures/wood_planks/wood_planks_diff.jpg" id="tex_wood_planks_diff"]
+[ext_resource type="Texture2D" path="res://assets/textures/wood_planks/wood_planks_nor_gl.jpg" id="tex_wood_planks_nor_gl"]
+[ext_resource type="Texture2D" path="res://assets/textures/wood_planks/wood_planks_rough.jpg" id="tex_wood_planks_rough"]
+
+[sub_resource type="Environment" id="Env_attic"]
+background_mode = 1
+background_color = Color(0.02, 0.05, 0.08, 1)
+ambient_light_source = 2
+ambient_light_color = Color(0.45, 0.55, 0.65, 1)
+ambient_light_energy = 0.5
+tonemap_mode = 2
+glow_enabled = true
+fog_enabled = true
+fog_mode = 1
+fog_light_color = Color(0.05, 0.12, 0.17, 1)
+fog_density = 0.6
+fog_depth_begin = 6
+fog_depth_end = 40
+
+[sub_resource type="ShaderMaterial" id="Mat_boards"]
+shader = ExtResource("surface_shader")
+shader_parameter/floor_albedo = ExtResource("tex_wood_planks_diff")
+shader_parameter/floor_normal = ExtResource("tex_wood_planks_nor_gl")
+shader_parameter/floor_rough = ExtResource("tex_wood_planks_rough")
+shader_parameter/floor_size = 1.5
+shader_parameter/floor_color = Color(0.42, 0.32, 0.22, 1)
+shader_parameter/floor_mean = Color(0.4743, 0.3477, 0.2244, 1)
+shader_parameter/wall_albedo = ExtResource("tex_wood_planks_diff")
+shader_parameter/wall_normal = ExtResource("tex_wood_planks_nor_gl")
+shader_parameter/wall_rough = ExtResource("tex_wood_planks_rough")
+shader_parameter/wall_size = 1.5
+shader_parameter/wall_color = Color(0.42, 0.32, 0.22, 1)
+shader_parameter/wall_mean = Color(0.4743, 0.3477, 0.2244, 1)
+shader_parameter/ceil_albedo = ExtResource("tex_wood_planks_diff")
+shader_parameter/ceil_normal = ExtResource("tex_wood_planks_nor_gl")
+shader_parameter/ceil_rough = ExtResource("tex_wood_planks_rough")
+shader_parameter/ceil_size = 1.5
+shader_parameter/ceil_color = Color(0.42, 0.32, 0.22, 1)
+shader_parameter/ceil_mean = Color(0.4743, 0.3477, 0.2244, 1)
+
+[sub_resource type="ShaderMaterial" id="Mat_beam"]
+shader = ExtResource("surface_shader")
+shader_parameter/floor_albedo = ExtResource("tex_wood_planks_diff")
+shader_parameter/floor_normal = ExtResource("tex_wood_planks_nor_gl")
+shader_parameter/floor_rough = ExtResource("tex_wood_planks_rough")
+shader_parameter/floor_size = 1.5
+shader_parameter/floor_color = Color(0.32, 0.22, 0.14, 1)
+shader_parameter/floor_mean = Color(0.4743, 0.3477, 0.2244, 1)
+shader_parameter/wall_albedo = ExtResource("tex_wood_planks_diff")
+shader_parameter/wall_normal = ExtResource("tex_wood_planks_nor_gl")
+shader_parameter/wall_rough = ExtResource("tex_wood_planks_rough")
+shader_parameter/wall_size = 1.5
+shader_parameter/wall_color = Color(0.32, 0.22, 0.14, 1)
+shader_parameter/wall_mean = Color(0.4743, 0.3477, 0.2244, 1)
+shader_parameter/ceil_albedo = ExtResource("tex_wood_planks_diff")
+shader_parameter/ceil_normal = ExtResource("tex_wood_planks_nor_gl")
+shader_parameter/ceil_rough = ExtResource("tex_wood_planks_rough")
+shader_parameter/ceil_size = 1.5
+shader_parameter/ceil_color = Color(0.32, 0.22, 0.14, 1)
+shader_parameter/ceil_mean = Color(0.4743, 0.3477, 0.2244, 1)
+
+[sub_resource type="ShaderMaterial" id="Mat_wall"]
+shader = ExtResource("surface_shader")
+shader_parameter/floor_albedo = ExtResource("tex_wood_planks_diff")
+shader_parameter/floor_normal = ExtResource("tex_wood_planks_nor_gl")
+shader_parameter/floor_rough = ExtResource("tex_wood_planks_rough")
+shader_parameter/floor_size = 1.5
+shader_parameter/floor_color = Color(0.45, 0.38, 0.32, 1)
+shader_parameter/floor_mean = Color(0.4743, 0.3477, 0.2244, 1)
+shader_parameter/wall_albedo = ExtResource("tex_wood_planks_diff")
+shader_parameter/wall_normal = ExtResource("tex_wood_planks_nor_gl")
+shader_parameter/wall_rough = ExtResource("tex_wood_planks_rough")
+shader_parameter/wall_size = 1.5
+shader_parameter/wall_color = Color(0.45, 0.38, 0.32, 1)
+shader_parameter/wall_mean = Color(0.4743, 0.3477, 0.2244, 1)
+shader_parameter/ceil_albedo = ExtResource("tex_wood_planks_diff")
+shader_parameter/ceil_normal = ExtResource("tex_wood_planks_nor_gl")
+shader_parameter/ceil_rough = ExtResource("tex_wood_planks_rough")
+shader_parameter/ceil_size = 1.5
+shader_parameter/ceil_color = Color(0.45, 0.38, 0.32, 1)
+shader_parameter/ceil_mean = Color(0.4743, 0.3477, 0.2244, 1)
+
+[sub_resource type="StandardMaterial3D" id="Mat_cloth"]
+albedo_color = Color(0.6, 0.55, 0.48, 1)
+roughness = 0.85
+
+[sub_resource type="StandardMaterial3D" id="Mat_window"]
+albedo_color = Color(0.7, 0.8, 1, 1)
+roughness = 0.85
+emission_enabled = true
+emission = Color(0.5, 0.65, 0.9, 1)
+emission_energy_multiplier = 1
+
+[sub_resource type="ShaderMaterial" id="Mat_current"]
+render_priority = 1
+shader = ExtResource("19_vortex")
+shader_parameter/strength = 0.45
+shader_parameter/lines = 3.0
+shader_parameter/twist = 2.0
+shader_parameter/speed = 1.6
+
+[sub_resource type="ShaderMaterial" id="Mat_funnel"]
+render_priority = 1
+shader = ExtResource("19_vortex")
+shader_parameter/strength = 0.6
+shader_parameter/lines = 5.0
+shader_parameter/twist = 1.5
+shader_parameter/speed = 1.0
+shader_parameter/fade_in = 0.35
+shader_parameter/fade_out = 0.15
+
+[sub_resource type="CylinderMesh" id="Mesh_window"]
+top_radius = 0.9
+bottom_radius = 0.9
+height = 0.05
+material = SubResource("Mat_window")
+
+[sub_resource type="CylinderMesh" id="Mesh_current"]
+top_radius = 0.7
+bottom_radius = 0.7
+height = 1
+radial_segments = 16
+rings = 1
+cap_top = false
+cap_bottom = false
+material = SubResource("Mat_current")
+
+[sub_resource type="CylinderMesh" id="Mesh_funnel"]
+top_radius = 1.6
+bottom_radius = 0.15
+height = 2.6
+radial_segments = 16
+rings = 4
+cap_top = false
+cap_bottom = false
+material = SubResource("Mat_funnel")
+
+; Area 3-boss: the flooded attic, the Tide Keeper (Chapter 3). Built from placeholders (see
+; assets/NEEDED.md). Layout (meters, -Z is north):
+;   Attic      x -10 to 10, z -10 to 10, floor y 0; walls 4 m high, a gable roof rising to y 12
+;              along the middle (ridge north-south). The water starts at y 9 (an air pocket under
+;              the roof) and drops with every drain (TideKeeperFight.WATER_LEVELS).
+;   Ren        enters through the floor hatch at the south end (0, 7).
+;   Keeper     floats in the middle facing Ren; lies down at LieSpot (phase 3).
+;   Drains     bathtub (west) and kitchen sink (east) for phase 1; the basement grate (north-west)
+;              and the rain gutter (west wall) in phase 2, with illusion copies of both (north-east
+;              and east wall). Cozy spots: an armchair (west) and a pile of quilts (east).
+;   ExitDoor   a sealed door in the north gable wall (only a glowing keyhole until Unlock) -> 4-1.
+
+[sub_resource type="BoxShape3D" id="Shape_chair_seat"]
+size = Vector3(1.3, 0.6, 1.2)
+
+[sub_resource type="BoxShape3D" id="Shape_chair_back"]
+size = Vector3(1.3, 1.4, 0.3)
+
+[sub_resource type="CylinderShape3D" id="Shape_nest"]
+height = 0.5
+radius = 1.2
+
+[node name="Area_3_Boss" type="Node3D"]
+script = ExtResource("1_area")
+
+[node name="WorldEnvironment" type="WorldEnvironment" parent="."]
+environment = SubResource("Env_attic")
+
+[node name="Water" parent="." instance=ExtResource("3_water")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -1, 0)
+size = Vector3(20.6, 20, 20.6)
+
+[node name="Shell" type="CSGCombiner3D" parent="."]
+use_collision = true
+
+[node name="Block" type="CSGBox3D" parent="Shell"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 6.1, 0)
+size = Vector3(20.8, 13, 20.8)
+material = SubResource("Mat_wall")
+
+[node name="Inside" type="CSGBox3D" parent="Shell"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 6.1, 0)
+size = Vector3(20, 12.2, 20)
+operation = 2
+material = SubResource("Mat_wall")
+
+[node name="ExitOpening" type="CSGBox3D" parent="Shell"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.15, -10.2)
+size = Vector3(1.2, 2.3, 0.6)
+operation = 2
+material = SubResource("Mat_wall")
+
+[node name="Boards" type="CSGBox3D" parent="Shell"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.02, 0)
+size = Vector3(20, 0.04, 20)
+material = SubResource("Mat_boards")
+
+[node name="RoofWest" type="CSGBox3D" parent="Shell"]
+transform = Transform3D(0.7809, -0.6247, 0, 0.6247, 0.7809, 0, 0, 0, 1, -5, 8.1, 0)
+size = Vector3(12.9, 0.3, 20.4)
+material = SubResource("Mat_beam")
+
+[node name="RoofEast" type="CSGBox3D" parent="Shell"]
+transform = Transform3D(0.7809, 0.6247, 0, -0.6247, 0.7809, 0, 0, 0, 1, 5, 8.1, 0)
+size = Vector3(12.9, 0.3, 20.4)
+material = SubResource("Mat_beam")
+
+[node name="Rafter1" type="CSGBox3D" parent="Shell"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 7, -7)
+size = Vector3(14, 0.25, 0.25)
+material = SubResource("Mat_beam")
+
+[node name="Rafter2" type="CSGBox3D" parent="Shell"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 7, -2.5)
+size = Vector3(14, 0.25, 0.25)
+material = SubResource("Mat_beam")
+
+[node name="Rafter3" type="CSGBox3D" parent="Shell"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 7, 2.5)
+size = Vector3(14, 0.25, 0.25)
+material = SubResource("Mat_beam")
+
+[node name="Rafter4" type="CSGBox3D" parent="Shell"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 7, 7)
+size = Vector3(14, 0.25, 0.25)
+material = SubResource("Mat_beam")
+
+[node name="RoundWindow" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 0, -1, 0, 1, 0, 0, 8, 9.95)
+mesh = SubResource("Mesh_window")
+
+[node name="Moonlight" type="OmniLight3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 8, 8.5)
+light_color = Color(0.6, 0.75, 1, 1)
+light_energy = 1.5
+omni_range = 12
+
+[node name="Lamp1" type="OmniLight3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6, 3, 3)
+light_color = Color(1, 0.8, 0.55, 1)
+light_energy = 1.2
+omni_range = 9
+
+[node name="Lamp2" type="OmniLight3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6, 3, -4)
+light_color = Color(1, 0.8, 0.55, 1)
+light_energy = 1.2
+omni_range = 9
+
+[node name="Lamp3" type="OmniLight3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 9.5, 0)
+light_color = Color(1, 0.85, 0.6, 1)
+light_energy = 1
+omni_range = 10
+
+; Attic clutter: sheeted furniture, boxes (solid).
+
+[node name="Clutter" type="CSGCombiner3D" parent="."]
+use_collision = true
+
+[node name="Box1" type="CSGBox3D" parent="Clutter"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -8.5, 0.5, 8.5)
+size = Vector3(1.4, 1, 1.2)
+material = SubResource("Mat_cloth")
+
+[node name="Box2" type="CSGBox3D" parent="Clutter"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 8.6, 0.7, 8.4)
+size = Vector3(1.2, 1.4, 1.2)
+material = SubResource("Mat_cloth")
+
+[node name="Box3" type="CSGBox3D" parent="Clutter"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -8.6, 0.6, -8.6)
+size = Vector3(1.2, 1.2, 1.2)
+material = SubResource("Mat_cloth")
+
+[node name="Box4" type="CSGBox3D" parent="Clutter"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3.5, 0.4, 8.8)
+size = Vector3(2, 0.8, 1)
+material = SubResource("Mat_cloth")
+
+[node name="Box5" type="CSGBox3D" parent="Clutter"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 8.6, 0.35, -8.8)
+size = Vector3(1, 0.7, 1)
+material = SubResource("Mat_cloth")
+
+; The two cozy spots (low-poly Blender models; solid boxes/cylinder for walking on).
+
+[node name="Armchair" type="StaticBody3D" parent="."]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -8.3, 0, -1)
+
+[node name="Seat" type="CollisionShape3D" parent="Armchair"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.3, 0)
+shape = SubResource("Shape_chair_seat")
+
+[node name="Back" type="CollisionShape3D" parent="Armchair"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.7, -0.5)
+shape = SubResource("Shape_chair_back")
+
+[node name="Model" parent="Armchair" instance=ExtResource("20_armchair")]
+
+[node name="QuiltNest" type="StaticBody3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 8, 0, 0)
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="QuiltNest"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.25, 0)
+shape = SubResource("Shape_nest")
+
+[node name="Model" parent="QuiltNest" instance=ExtResource("21_nest")]
+
+[node name="ComfortZones" type="Node3D" parent="."]
+
+[node name="Armchair" parent="ComfortZones" instance=ExtResource("5_comfort")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -8, 0, -1)
+size = Vector3(2.6, 2.4, 2.6)
+
+[node name="Quilts" parent="ComfortZones" instance=ExtResource("5_comfort")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 7.8, 0, 0)
+size = Vector3(2.8, 2.2, 2.8)
+
+; The drains (drain.tscn). Kinds: 0 bathtub, 1 sink, 2 grate, 3 gutter.
+
+[node name="Drains" type="Node3D" parent="."]
+
+[node name="Bathtub" parent="Drains" instance=ExtResource("6_drain")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -8.6, 0, 5)
+kind = 0
+display_name = "Bathtub drain"
+
+[node name="Sink" parent="Drains" instance=ExtResource("6_drain")]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 9.4, 0, 4)
+kind = 1
+display_name = "Kitchen sink drain"
+
+[node name="Grate" parent="Drains" instance=ExtResource("6_drain")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6, 0, -7)
+kind = 2
+display_name = "Basement grate"
+
+[node name="Gutter" parent="Drains" instance=ExtResource("6_drain")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -9.75, 0, -4.5)
+kind = 3
+display_name = "Rain gutter"
+
+[node name="Fakes" type="Node3D" parent="."]
+
+[node name="Grate" parent="Fakes" instance=ExtResource("6_drain")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6, 0, -7)
+kind = 2
+real = false
+display_name = "Basement grate"
+
+[node name="Gutter" parent="Fakes" instance=ExtResource("6_drain")]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 9.75, 0, -4.5)
+kind = 3
+real = false
+display_name = "Rain gutter"
+
+; The memory illusions (phase 2): Grandma calling Ren to dinner, Mara (16) asking to play.
+
+[node name="Illusions" type="Node3D" parent="."]
+
+[node name="Grandma" parent="Illusions" instance=ExtResource("9_figure")]
+transform = Transform3D(-0.6428, 0, -0.766, 0, 1, 0, 0.766, 0, -0.6428, 3.5, 0, 2)
+appearance = ExtResource("14_grandma")
+display_name = "Grandma (illusion)"
+
+[node name="Mara" parent="Illusions" instance=ExtResource("9_figure")]
+transform = Transform3D(0.866, 0, -0.5, 0, 1, 0, 0.5, 0, 0.866, -3.2, 0, -2.4)
+appearance = ExtResource("18_mara")
+display_name = "Mara (illusion)"
+
+; The comfort current, drawn as an underwater vortex: a spiral tube from a little ahead of Ren
+; to the cozy spot (the fight stretches Tube along -Z) and a whirlpool funnel standing on the
+; spot. Thin additive streaks only, so it never hides the view.
+
+[node name="Current" type="Node3D" parent="."]
+
+[node name="Tube" type="Node3D" parent="Current"]
+
+[node name="Mesh" type="MeshInstance3D" parent="Current/Tube"]
+transform = Transform3D(1, 0, 0, 0, 0, -1, 0, 1, 0, 0, 0, 0)
+cast_shadow = 0
+mesh = SubResource("Mesh_current")
+
+[node name="Funnel" type="MeshInstance3D" parent="Current"]
+top_level = true
+cast_shadow = 0
+mesh = SubResource("Mesh_funnel")
+
+[node name="TideKeeper" parent="." instance=ExtResource("7_keeper")]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 0, 4.8, -3)
+
+[node name="LieSpot" type="Marker3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.5, -3.5)
+
+[node name="FrontDoorKey" parent="." instance=ExtResource("10_key")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.05, 0.6)
+
+[node name="ExitDoor" parent="." instance=ExtResource("11_door")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -10)
+appears_on_unlock = true
+next_area = "4-1"
+patch_material = SubResource("Mat_wall")
+
+[node name="Bubbles" type="Node3D" parent="."]
+
+[node name="Bubble1" parent="Bubbles" instance=ExtResource("4_bubble")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4, 2, 5)
+respawn_seconds = 10
+
+[node name="Bubble2" parent="Bubbles" instance=ExtResource("4_bubble")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4, 2, 5.5)
+respawn_seconds = 10
+
+[node name="Bubble3" parent="Bubbles" instance=ExtResource("4_bubble")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6.5, 1.5, -4.5)
+respawn_seconds = 10
+
+[node name="Bubble4" parent="Bubbles" instance=ExtResource("4_bubble")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6.5, 1.5, -4.5)
+respawn_seconds = 10
+
+[node name="Bubble5" parent="Bubbles" instance=ExtResource("4_bubble")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.5, 4)
+respawn_seconds = 10
+
+[node name="Checkpoint" parent="." instance=ExtResource("13_checkpoint")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 7)
+
+[node name="Hints" type="Node3D" parent="."]
+
+[node name="Keeper" type="Marker3D" parent="Hints"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.5, -3)
+script = ExtResource("12_hint")
+
+[node name="Player" parent="." instance=ExtResource("2_player")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.3, 7)
+
+[node name="Fight" type="Node" parent="." node_paths=PackedStringArray("player", "water", "keeper", "drains", "fakes", "illusions", "cozy_spots", "current_visual")]
+script = ExtResource("8_fight")
+player = NodePath("../Player")
+water = NodePath("../Water")
+keeper = NodePath("../TideKeeper")
+drains = [NodePath("../Drains/Bathtub"), NodePath("../Drains/Sink"), NodePath("../Drains/Grate"), NodePath("../Drains/Gutter")]
+fakes = [NodePath("../Fakes/Grate"), NodePath("../Fakes/Gutter")]
+illusions = [NodePath("../Illusions/Grandma"), NodePath("../Illusions/Mara")]
+illusion_lines = PackedStringArray("ch3_illusion_grandma", "ch3_illusion_mara")
+cozy_spots = [NodePath("../ComfortZones/Armchair"), NodePath("../ComfortZones/Quilts")]
+current_visual = NodePath("../Current")

@@ -1,4 +1,4 @@
-[gd_scene load_steps=21 format=3]
+[gd_scene format=3]
 
 [ext_resource type="Script" path="res://scenes/player/hud.gd" id="1_hud"]
 [ext_resource type="Shader" path="res://scenes/player/shaders/drowsy.gdshader" id="2_drowsy"]
@@ -29,6 +29,13 @@ border_width_top = 1
 border_width_right = 1
 border_width_bottom = 1
 border_color = Color(1, 1, 1, 0.25)
+corner_radius_top_left = 6
+corner_radius_top_right = 6
+corner_radius_bottom_right = 6
+corner_radius_bottom_left = 6
+
+[sub_resource type="StyleBoxFlat" id="Style_echo"]
+bg_color = Color(0.55, 0.8, 1, 1)
 corner_radius_top_left = 6
 corner_radius_top_right = 6
 corner_radius_bottom_right = 6
@@ -331,6 +338,30 @@ size_flags_vertical = 4
 mouse_filter = 2
 theme_override_styles/background = SubResource("Style_bar_bg")
 theme_override_styles/fill = SubResource("Style_dawn")
+max_value = 1.0
+value = 1.0
+show_percentage = false
+
+; Only shown once the player has Echo Call. Fills up as its cooldown runs out.
+[node name="EchoCallRow" type="HBoxContainer" parent="Bars"]
+unique_name_in_owner = true
+layout_mode = 2
+mouse_filter = 2
+
+[node name="Label" type="Label" parent="Bars/EchoCallRow"]
+custom_minimum_size = Vector2(150, 0)
+layout_mode = 2
+text = "Echo Call [F]"
+label_settings = SubResource("Label_bar")
+
+[node name="EchoCallBar" type="ProgressBar" parent="Bars/EchoCallRow"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(300, 12)
+layout_mode = 2
+size_flags_vertical = 4
+mouse_filter = 2
+theme_override_styles/background = SubResource("Style_bar_bg")
+theme_override_styles/fill = SubResource("Style_echo")
 max_value = 1.0
 value = 1.0
 show_percentage = false

@@ -14,10 +14,15 @@ extends Node3D
 ## 1 = as bad as it gets. Lights dim and flicker, lockers and the door lean. The
 ## result depends only on `look_seed`, so two modules with the same seed always
 ## look identical (the loop's seamless wrap-around relies on that).
-## PLACEHOLDER look: boxes with a checker floor, see assets/NEEDED.md.
+## Walls, ceiling and the checkered floor are photo-real (surface.gdshader, school*.tres);
+## lockers, the board and the door are still simple shapes (see assets/NEEDED.md).
+## Every texture repeat must divide area_2_1.gd's LOOP_LENGTH (48 m), or the floor and walls
+## would visibly jump when the loop moves Ren back (tests/surfaces_test.gd checks it).
 
+const LOCKER_DOOR_SHADER := preload("res://scenes/props/materials/locker_door.gdshader")
 const DOOR_SCENE := preload("res://scenes/props/classroom_door.tscn")
-const CHECKER_SHADER := preload("res://scenes/props/materials/checker.gdshader")
+const SCHOOL := preload("res://scenes/props/materials/surfaces/school.tres")
+const SCHOOL_CHECKER := preload("res://scenes/props/materials/surfaces/school_checker.tres")
 
 enum WestFeature { WALL, DOOR, BOARD }
 
@@ -35,6 +40,9 @@ const LIGHT_ENERGY := 1.3
 
 const WALL_COLOR := Color(0.62, 0.66, 0.56)
 const CEILING_COLOR := Color(0.78, 0.78, 0.74)
+## The checkered floor's light and dark squares.
+const FLOOR_LIGHT := Color(0.82, 0.8, 0.74)
+const FLOOR_DARK := Color(0.16, 0.16, 0.18)
 const LOCKER_COLOR := Color(0.24, 0.38, 0.46)
 const PANEL_COLOR := Color(0.92, 0.96, 1.0)
 
@@ -128,11 +136,11 @@ func _rebuild() -> void:
 	_built.name = "Built"
 	add_child(_built)
 
-	var wall := _material(WALL_COLOR, 0.9)
-	var floor_material := ShaderMaterial.new()
-	floor_material.shader = CHECKER_SHADER
+	var wall := _surface(SCHOOL, WALL_COLOR)
+	var floor_material := _surface(SCHOOL_CHECKER, FLOOR_LIGHT)
+	floor_material.set_shader_parameter("checker_dark", FLOOR_DARK)
 	_add_box(Vector3(0, -0.15, 0), Vector3(HALF_WIDTH * 2 + WALL_THICKNESS * 2, 0.3, LENGTH), floor_material, true)
-	_add_box(Vector3(0, HEIGHT + 0.1, 0), Vector3(HALF_WIDTH * 2 + WALL_THICKNESS * 2, 0.2, LENGTH), _material(CEILING_COLOR, 0.9), true)
+	_add_box(Vector3(0, HEIGHT + 0.1, 0), Vector3(HALF_WIDTH * 2 + WALL_THICKNESS * 2, 0.2, LENGTH), _surface(SCHOOL, CEILING_COLOR), true)
 	# East wall (lockers stand against it).
 	_add_box(Vector3(HALF_WIDTH + WALL_THICKNESS / 2, HEIGHT / 2, 0), Vector3(WALL_THICKNESS, HEIGHT, LENGTH), wall, true)
 	_build_west_wall(wall)
@@ -184,12 +192,13 @@ func _build_board() -> void:
 		board.add_child(sheet)
 		var text := Label3D.new()
 		text.text = paper[1]
-		text.font_size = 36
+		text.font_size = 40
+		text.pixel_size = 0.0022
 		text.outline_size = 0
 		text.modulate = Color(0.12, 0.1, 0.15)
-		text.position = paper[0] + Vector3(0.04, 0, 0)
+		text.position.x = 0.009
 		text.rotation.y = PI / 2
-		board.add_child(text)
+		sheet.add_child(text)
 
 
 func _build_lockers() -> void:
@@ -199,9 +208,11 @@ func _build_lockers() -> void:
 	var body := BoxMesh.new()
 	body.size = Vector3(LOCKER_DEPTH, LOCKER_HEIGHT, LOCKER_WIDTH - 0.03)
 	body.material = _material(LOCKER_COLOR, 0.5, 0.4)
-	var vent := BoxMesh.new()
-	vent.size = Vector3(0.01, 0.2, LOCKER_WIDTH * 0.5)
-	vent.material = _material(Color(0.08, 0.1, 0.12), 1.0)
+	var door_face := QuadMesh.new()
+	door_face.size = Vector2(LOCKER_WIDTH - 0.04, LOCKER_HEIGHT - 0.04)
+	var enamel := ShaderMaterial.new()
+	enamel.shader = LOCKER_DOOR_SHADER
+	door_face.material = enamel
 	var x := HALF_WIDTH - LOCKER_DEPTH / 2
 	var first_z := -LOCKER_COUNT * LOCKER_WIDTH / 2 + LOCKER_WIDTH / 2
 	# Solid collision per run of lockers (split where a locker is left out).
@@ -222,10 +233,11 @@ func _build_lockers() -> void:
 		locker.mesh = body
 		locker.position = Vector3(x, LOCKER_HEIGHT / 2, z)
 		_locker_root.add_child(locker)
-		var slats := MeshInstance3D.new()
-		slats.mesh = vent
-		slats.position = Vector3(-LOCKER_DEPTH / 2 - 0.005, 0.6, 0)
-		locker.add_child(slats)
+		var face := MeshInstance3D.new()
+		face.mesh = door_face
+		face.rotation.y = -PI / 2.0
+		face.position.x = -LOCKER_DEPTH / 2 - 0.003
+		locker.add_child(face)
 
 
 func _build_light() -> void:
@@ -288,6 +300,15 @@ func _material(color: Color, roughness: float, metallic: float = 0.0) -> Standar
 	material.albedo_color = color
 	material.roughness = roughness
 	material.metallic = metallic
+	return material
+
+
+## A copy of a shared surface material whose floor, wall and ceiling slots all average to
+## `color` (the photo adds detail; the hallway keeps its colours and brightness).
+func _surface(base: ShaderMaterial, color: Color) -> ShaderMaterial:
+	var material := base.duplicate() as ShaderMaterial
+	for slot: String in ["floor", "wall", "ceil"]:
+		material.set_shader_parameter(slot + "_color", color)
 	return material
 
 

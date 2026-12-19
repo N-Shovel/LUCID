@@ -16,7 +16,8 @@ var value: float = 0.0:
 	set(new_value):
 		var old := value
 		value = clampf(new_value, 0.0, max_value)
-		if is_equal_approx(old, value):
+		# Even a tiny change can cross the full or empty threshold.
+		if old == value:
 			return
 		changed.emit(value, max_value)
 		if value <= 0.0 and old > 0.0:

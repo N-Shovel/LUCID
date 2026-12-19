@@ -1,22 +1,17 @@
 extends StaticBody3D
-## A lens-only dream error for the Lamplighter's arena: a candle on the parapet.
-## To the naked eye its flame burns up, like any flame. Through the Dream Lens the
-## flame hangs DOWN from the wick. Noticed: it burns upward again, for good.
+## Wax drips float above the unlit candle until Ren notices the error.
 
-@onready var up_flame: MeshInstance3D = $FlameUp
-@onready var down_flame: MeshInstance3D = $FlameDown
-@onready var _up_material: StandardMaterial3D = up_flame.get_active_material(0)
-@onready var _down_material: StandardMaterial3D = down_flame.get_active_material(0)
+@onready var floating_wax: Node3D = $FloatingWax
 
 
-func _ready() -> void:
-	$DreamError.lens_amount_changed.connect(_show_wrongness)
+var _wax_time := 0.0
 
 
-## 0 = burning up (normal), 1 = burning down.
-func _show_wrongness(amount: float) -> void:
-	_up_material.albedo_color.a = 1.0 - amount
-	_down_material.albedo_color.a = amount
-	# Hide a fully faded flame, or the lens shimmer (drawn on top) would show it.
-	up_flame.visible = amount < 0.99
-	down_flame.visible = amount > 0.01
+func _process(delta: float) -> void:
+	_wax_time += delta
+	floating_wax.position.y = 0.065 * sin(_wax_time * 2.0)
+
+
+func restore_normal() -> void:
+	set_process(false)
+	floating_wax.hide()

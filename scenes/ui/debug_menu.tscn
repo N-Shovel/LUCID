@@ -122,6 +122,11 @@ unique_name_in_owner = true
 layout_mode = 2
 text = "No Drowsiness / Air loss"
 
+[node name="FreeflyCheck" type="CheckBox" parent="Panel/Margin/Column/PlayerTools"]
+unique_name_in_owner = true
+layout_mode = 2
+text = "Free-fly (N)"
+
 [node name="CheckpointsHeader" type="Label" parent="Panel/Margin/Column"]
 layout_mode = 2
 theme_override_colors/font_color = Color(0.6, 0.55, 0.7, 1)

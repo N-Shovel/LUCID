@@ -20,7 +20,7 @@ extends CharacterBody3D
 ##   The others walk on the navigation mesh (the classroom).
 ## Every time one moves it strikes a new pose (arms, head tilt). It only moves
 ## unseen, so you never see it change: it's just different when you look back.
-## PLACEHOLDER look: a grey-blue school uniform, smooth skin, no face.
+## The uniform, blank face and articulated limbs share one model in both areas.
 
 ## The first time this Echo moves (Mote's "It moved!" line).
 signal started_moving
@@ -28,6 +28,8 @@ signal started_moving
 @export var active := false
 ## Sitting at a desk at the start (it stands up the first time it moves).
 @export var seated := false
+## Individual students hold their starting pose until Ren looks away.
+@export_range(-90.0, 90.0) var resting_head_turn := 0.0
 @export var move_speed := 3.6
 ## Glide straight at the player in 3D, ignoring walls and navigation.
 @export var direct_chase := false
@@ -69,9 +71,9 @@ var _skin := StandardMaterial3D.new()
 
 @onready var agent: NavigationAgent3D = $NavigationAgent3D
 @onready var body: Node3D = $Body
-@onready var head: Node3D = $Body/Head
-@onready var arm_left: Node3D = $Body/ArmLeft
-@onready var arm_right: Node3D = $Body/ArmRight
+@onready var head: Node3D = $Body/BlankFace
+@onready var arm_left: Node3D = $Body/SleeveL
+@onready var arm_right: Node3D = $Body/SleeveR
 
 
 func _ready() -> void:
@@ -80,8 +82,8 @@ func _ready() -> void:
 	add_to_group("dawnbreak_target")
 	_home = global_transform
 	_skin.albedo_color = SKIN_COLOR
-	_skin.roughness = 0.35
-	for mesh in [$Body/Head/Skull, $Body/ArmLeft/Hand, $Body/ArmRight/Hand]:
+	_skin.roughness = 0.62
+	for mesh in [$Body/BlankFace, $Body/SleeveL/FingersL, $Body/SleeveR/FingersR]:
 		mesh.material_override = _skin
 	if direct_chase:
 		# It glides through the air and through the steps.
@@ -103,8 +105,8 @@ func reset() -> void:
 	velocity = Vector3.ZERO
 	_knockback = Vector3.ZERO
 	_stun_left = 0.0
-	_set_sitting(seated)
 	_set_pose(0.0, 0.0, 0.0)
+	_set_sitting(seated)
 	state = State.STILL if active else State.DORMANT
 
 
@@ -149,7 +151,8 @@ func _physics_process(delta: float) -> void:
 	_update_state(player, delta)
 
 	var move := Vector3.ZERO
-	if _knockback.length() > 0.2:
+	# Echoes never move while movement is locked, knockback included.
+	if _knockback.length() > 0.2 and not player.is_movement_locked():
 		move = _knockback
 		_knockback = _knockback.move_toward(Vector3.ZERO, 25.0 * delta)
 	elif state == State.MOVING:
@@ -263,15 +266,20 @@ func _points() -> Array[Vector3]:
 func _set_sitting(on: bool) -> void:
 	_sitting = on
 	body.position.y = -SEAT_DROP if on else 0.0
-	# Seated: hands resting forward on the desk.
+	# Fold at the hips and knees so shoes stay below the desk when seated.
+	for thigh: Node3D in [$Body/ThighL, $Body/ThighR]:
+		thigh.rotation_degrees.x = 85.0 if on else 0.0
+	for shin: Node3D in [$Body/ThighL/ShinL, $Body/ThighR/ShinR]:
+		shin.rotation_degrees.x = -85.0 if on else 0.0
+	head.rotation_degrees.y = resting_head_turn if on else 0.0
 	if on:
-		_set_pose(-70.0, -70.0, 0.0)
+		_set_pose(-73.0, -74.0, 4.0)
 
 
 ## Arm angles (degrees, forward is negative) and head tilt.
 func _set_pose(left: float, right: float, tilt: float) -> void:
-	arm_left.rotation_degrees.x = left
-	arm_right.rotation_degrees.x = right
+	arm_left.rotation_degrees.x = -left
+	arm_right.rotation_degrees.x = -right
 	head.rotation_degrees.z = tilt
 
 

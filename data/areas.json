@@ -29,26 +29,36 @@
 				  "debug_starts": ["Key in hand (the way out)"] },
 				{ "id": "2-3", "name": "The Stairwell of Grades", "scene": "res://scenes/chapters/ch2/area_2_3.tscn", "phase": 3,
 				  "debug_starts": ["Halfway landing: the Echo swarm"] },
-				{ "id": "2-boss", "name": "Boss: The Examiner", "scene": "", "phase": 3 }
+				{ "id": "2-boss", "name": "Boss: The Examiner", "scene": "res://scenes/chapters/ch2/area_2_boss.tscn", "phase": 3,
+				  "debug_starts": ["Phase 1: the pop quiz", "Phase 2: comparison (the Mara-Echo)", "Phase 3: the final question", "Defeated: closing, Anchor 2 + Echo Call"] }
 			]
 		},
 		{
 			"number": 3,
 			"title": "The Drowned House",
 			"areas": [
-				{ "id": "3-1", "name": "The Living Room", "scene": "", "phase": 4 },
-				{ "id": "3-2", "name": "The Hallway of Doors", "scene": "", "phase": 4 },
-				{ "id": "3-3", "name": "Mote's Confession", "scene": "", "phase": 4 },
-				{ "id": "3-boss", "name": "Boss: The Tide Keeper", "scene": "", "phase": 4 }
+				{ "id": "3-1", "name": "The Living Room", "scene": "res://scenes/chapters/ch3/area_3_1.tscn", "phase": 4,
+				  "debug_starts": ["Inside the house (the opening seen)", "At the jammed stairs"] },
+				{ "id": "3-2", "name": "The Hallway of Doors", "scene": "res://scenes/chapters/ch3/area_3_2.tscn", "phase": 4,
+				  "debug_starts": ["Mara's room done (kitchen open)", "Kitchen done (porch open)", "All memories done (attic open, letter)"] },
+				{ "id": "3-3", "name": "Mote's Confession", "scene": "res://scenes/chapters/ch3/area_3_3.tscn", "phase": 4,
+				  "debug_starts": ["After the confession (Mote's HUD dimmed)"] },
+				{ "id": "3-boss", "name": "Boss: The Tide Keeper", "scene": "res://scenes/chapters/ch3/area_3_boss.tscn", "phase": 4,
+				  "debug_starts": ["Phase 1: the warm current", "Phase 2: the pleading (illusions)", "Phase 3: letting go", "Defeated: closing, Anchor 3 + Unlock"] }
 			]
 		},
 		{
 			"number": 4,
 			"title": "The Throne of Sleep",
 			"areas": [
-				{ "id": "4-1", "name": "The Collapsing Descent", "scene": "", "phase": 5 },
-				{ "id": "4-2", "name": "The Hall of Masks", "scene": "", "phase": 5 },
-				{ "id": "4-boss", "name": "Final Boss: The Somnarch", "scene": "", "phase": 5 }
+				{ "id": "4-1", "name": "The Collapsing Descent", "scene": "res://scenes/chapters/ch4/area_4_1.tscn", "phase": 5,
+				  "debug_starts": ["Floor of Dusk (lanterns)", "Floor of Loops", "Floor of Water (Fragment #7)"] },
+				{ "id": "4-2", "name": "The Hall of Masks", "scene": "res://scenes/chapters/ch4/area_4_2.tscn", "phase": 5,
+				  "debug_starts": ["All masks broken (True Ending unlocked)", "At the sleeping doors"] },
+				{ "id": "4-boss", "name": "Final Boss: The Somnarch", "scene": "res://scenes/chapters/ch4/area_4_boss.tscn", "phase": 5,
+				  "debug_starts": ["Phase 1: the endless dusk", "Phase 2: the endless test (three copies)", "Phase 3: the endless sleep (the flood)", "The final choice (all masks broken: both choices)", "The final choice (a mask unbroken: Destroy only)"] },
+				{ "id": "4-end", "name": "Waking Up (the ending)", "scene": "res://scenes/chapters/ch4/ending.tscn", "phase": 5,
+				  "debug_starts": ["Normal Ending", "True Ending (with the post-credits scene)"] }
 			]
 		}
 	]

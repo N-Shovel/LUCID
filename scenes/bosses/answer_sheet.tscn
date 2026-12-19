@@ -1,0 +1,62 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scenes/bosses/answer_sheet.gd" id="1_sheet"]
+
+[sub_resource type="QuadMesh" id="Mesh_sheet"]
+size = Vector2(0.8, 1.05)
+
+[sub_resource type="StandardMaterial3D" id="Mat_sheet"]
+cull_mode = 2
+albedo_color = Color(0.97, 0.96, 0.9, 1)
+emission_enabled = true
+emission = Color(0.9, 0.92, 1, 1)
+emission_energy_multiplier = 0.6
+
+[sub_resource type="BoxMesh" id="Mesh_line"]
+size = Vector3(0.6, 0.012, 0.002)
+
+[sub_resource type="StandardMaterial3D" id="Mat_line"]
+shading_mode = 0
+albedo_color = Color(0.45, 0.6, 0.85, 1)
+
+; PLACEHOLDER answer sheet: a big glowing sheet of paper (0.8 x 1.05 m) with ruled
+; lines, centered on its origin. No collision: Pulse finds it by group.
+[node name="AnswerSheet" type="Node3D"]
+script = ExtResource("1_sheet")
+
+[node name="Paper" type="MeshInstance3D" parent="."]
+mesh = SubResource("Mesh_sheet")
+surface_material_override/0 = SubResource("Mat_sheet")
+
+[node name="Title" type="Label3D" parent="Paper"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.4, 0.005)
+double_sided = true
+modulate = Color(0.15, 0.15, 0.25, 1)
+text = "ANSWERS"
+font_size = 28
+outline_size = 0
+
+[node name="Line1" type="MeshInstance3D" parent="Paper"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.2, 0.004)
+mesh = SubResource("Mesh_line")
+surface_material_override/0 = SubResource("Mat_line")
+
+[node name="Line2" type="MeshInstance3D" parent="Paper"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.05, 0.004)
+mesh = SubResource("Mesh_line")
+surface_material_override/0 = SubResource("Mat_line")
+
+[node name="Line3" type="MeshInstance3D" parent="Paper"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.1, 0.004)
+mesh = SubResource("Mesh_line")
+surface_material_override/0 = SubResource("Mat_line")
+
+[node name="Line4" type="MeshInstance3D" parent="Paper"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.25, 0.004)
+mesh = SubResource("Mesh_line")
+surface_material_override/0 = SubResource("Mat_line")
+
+[node name="Glow" type="OmniLight3D" parent="."]
+light_color = Color(0.85, 0.9, 1, 1)
+light_energy = 0.8
+omni_range = 2.0

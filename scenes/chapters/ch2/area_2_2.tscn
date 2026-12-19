@@ -13,7 +13,16 @@
 [ext_resource type="PackedScene" path="res://scenes/props/memory_fragment.tscn" id="11_fragment"]
 [ext_resource type="PackedScene" path="res://scenes/props/checkpoint.tscn" id="12_checkpoint"]
 [ext_resource type="Script" path="res://scripts/systems/hint_marker.gd" id="13_hint"]
-[ext_resource type="Shader" path="res://scenes/props/materials/checker.gdshader" id="14_checker"]
+[ext_resource type="Shader" path="res://scenes/props/materials/surface.gdshader" id="surface_shader"]
+[ext_resource type="Texture2D" path="res://assets/textures/floor_tiles_08/floor_tiles_08_diff.jpg" id="tex_floor_tiles_08_diff"]
+[ext_resource type="Texture2D" path="res://assets/textures/floor_tiles_08/floor_tiles_08_nor_gl.jpg" id="tex_floor_tiles_08_nor_gl"]
+[ext_resource type="Texture2D" path="res://assets/textures/floor_tiles_08/floor_tiles_08_rough.jpg" id="tex_floor_tiles_08_rough"]
+[ext_resource type="Texture2D" path="res://assets/textures/concrete_wall_004/concrete_wall_004_diff.jpg" id="tex_concrete_wall_004_diff"]
+[ext_resource type="Texture2D" path="res://assets/textures/concrete_wall_004/concrete_wall_004_nor_gl.jpg" id="tex_concrete_wall_004_nor_gl"]
+[ext_resource type="Texture2D" path="res://assets/textures/concrete_wall_004/concrete_wall_004_rough.jpg" id="tex_concrete_wall_004_rough"]
+[ext_resource type="Texture2D" path="res://assets/textures/painted_plaster_wall/painted_plaster_wall_diff.jpg" id="tex_painted_plaster_wall_diff"]
+[ext_resource type="Texture2D" path="res://assets/textures/painted_plaster_wall/painted_plaster_wall_nor_gl.jpg" id="tex_painted_plaster_wall_nor_gl"]
+[ext_resource type="Texture2D" path="res://assets/textures/painted_plaster_wall/painted_plaster_wall_rough.jpg" id="tex_painted_plaster_wall_rough"]
 
 [sub_resource type="Environment" id="Env_classroom"]
 background_mode = 1
@@ -31,21 +40,81 @@ fog_depth_begin = 10.0
 fog_depth_end = 40.0
 
 [sub_resource type="ShaderMaterial" id="Mat_floor"]
-render_priority = 0
-shader = ExtResource("14_checker")
-shader_parameter/color_a = Color(0.78, 0.76, 0.7, 1)
-shader_parameter/color_b = Color(0.3, 0.32, 0.3, 1)
+shader = ExtResource("surface_shader")
+shader_parameter/floor_albedo = ExtResource("tex_floor_tiles_08_diff")
+shader_parameter/floor_normal = ExtResource("tex_floor_tiles_08_nor_gl")
+shader_parameter/floor_rough = ExtResource("tex_floor_tiles_08_rough")
+shader_parameter/floor_size = 2.4
+shader_parameter/floor_color = Color(0.78, 0.76, 0.7, 1)
+shader_parameter/floor_mean = Color(0.534, 0.4633, 0.394, 1)
+shader_parameter/wall_albedo = ExtResource("tex_concrete_wall_004_diff")
+shader_parameter/wall_normal = ExtResource("tex_concrete_wall_004_nor_gl")
+shader_parameter/wall_rough = ExtResource("tex_concrete_wall_004_rough")
+shader_parameter/wall_size = 2.0
+shader_parameter/wall_color = Color(0.78, 0.76, 0.7, 1)
+shader_parameter/wall_mean = Color(0.4625, 0.45, 0.3898, 1)
+shader_parameter/ceil_albedo = ExtResource("tex_painted_plaster_wall_diff")
+shader_parameter/ceil_normal = ExtResource("tex_painted_plaster_wall_nor_gl")
+shader_parameter/ceil_rough = ExtResource("tex_painted_plaster_wall_rough")
+shader_parameter/ceil_size = 2.0
+shader_parameter/ceil_color = Color(0.78, 0.76, 0.7, 1)
+shader_parameter/ceil_mean = Color(0.6702, 0.6386, 0.6266, 1)
+shader_parameter/checker_size = 0.48
+shader_parameter/checker_offset = Vector2(0.019, 0.007)
+shader_parameter/checker_dark = Color(0.3, 0.32, 0.3, 1)
 
-[sub_resource type="StandardMaterial3D" id="Mat_wall"]
-albedo_color = Color(0.7, 0.68, 0.58, 1)
-roughness = 0.9
+[sub_resource type="ShaderMaterial" id="Mat_wall"]
+shader = ExtResource("surface_shader")
+shader_parameter/floor_albedo = ExtResource("tex_floor_tiles_08_diff")
+shader_parameter/floor_normal = ExtResource("tex_floor_tiles_08_nor_gl")
+shader_parameter/floor_rough = ExtResource("tex_floor_tiles_08_rough")
+shader_parameter/floor_size = 2.4
+shader_parameter/floor_color = Color(0.7, 0.68, 0.58, 1)
+shader_parameter/floor_mean = Color(0.534, 0.4633, 0.394, 1)
+shader_parameter/wall_albedo = ExtResource("tex_concrete_wall_004_diff")
+shader_parameter/wall_normal = ExtResource("tex_concrete_wall_004_nor_gl")
+shader_parameter/wall_rough = ExtResource("tex_concrete_wall_004_rough")
+shader_parameter/wall_size = 2.0
+shader_parameter/wall_color = Color(0.7, 0.68, 0.58, 1)
+shader_parameter/wall_mean = Color(0.4625, 0.45, 0.3898, 1)
+shader_parameter/ceil_albedo = ExtResource("tex_painted_plaster_wall_diff")
+shader_parameter/ceil_normal = ExtResource("tex_painted_plaster_wall_nor_gl")
+shader_parameter/ceil_rough = ExtResource("tex_painted_plaster_wall_rough")
+shader_parameter/ceil_size = 2.0
+shader_parameter/ceil_color = Color(0.7, 0.68, 0.58, 1)
+shader_parameter/ceil_mean = Color(0.6702, 0.6386, 0.6266, 1)
 
-[sub_resource type="StandardMaterial3D" id="Mat_ceiling"]
-albedo_color = Color(0.8, 0.8, 0.76, 1)
+[sub_resource type="ShaderMaterial" id="Mat_ceiling"]
+shader = ExtResource("surface_shader")
+shader_parameter/floor_albedo = ExtResource("tex_floor_tiles_08_diff")
+shader_parameter/floor_normal = ExtResource("tex_floor_tiles_08_nor_gl")
+shader_parameter/floor_rough = ExtResource("tex_floor_tiles_08_rough")
+shader_parameter/floor_size = 2.4
+shader_parameter/floor_color = Color(0.8, 0.8, 0.76, 1)
+shader_parameter/floor_mean = Color(0.534, 0.4633, 0.394, 1)
+shader_parameter/wall_albedo = ExtResource("tex_concrete_wall_004_diff")
+shader_parameter/wall_normal = ExtResource("tex_concrete_wall_004_nor_gl")
+shader_parameter/wall_rough = ExtResource("tex_concrete_wall_004_rough")
+shader_parameter/wall_size = 2.0
+shader_parameter/wall_color = Color(0.8, 0.8, 0.76, 1)
+shader_parameter/wall_mean = Color(0.4625, 0.45, 0.3898, 1)
+shader_parameter/ceil_albedo = ExtResource("tex_painted_plaster_wall_diff")
+shader_parameter/ceil_normal = ExtResource("tex_painted_plaster_wall_nor_gl")
+shader_parameter/ceil_rough = ExtResource("tex_painted_plaster_wall_rough")
+shader_parameter/ceil_size = 2.0
+shader_parameter/ceil_color = Color(0.8, 0.8, 0.76, 1)
+shader_parameter/ceil_mean = Color(0.6702, 0.6386, 0.6266, 1)
 
 [sub_resource type="StandardMaterial3D" id="Mat_wood"]
 albedo_color = Color(0.45, 0.3, 0.18, 1)
 roughness = 0.6
+
+[sub_resource type="StandardMaterial3D" id="Mat_tape"]
+albedo_color = Color(0.98, 0.69, 0.12, 1)
+
+[sub_resource type="BoxMesh" id="Mesh_tape"]
+material = SubResource("Mat_tape")
+size = Vector3(16, 0.005, 0.13)
 
 [sub_resource type="StandardMaterial3D" id="Mat_panel"]
 albedo_color = Color(0.92, 0.96, 1, 1)
@@ -79,7 +148,7 @@ agent_max_climb = 0.25
 ;                 19 Echoes sit at them, the 20th stands by the chalkboard. The desk
 ;                 at x -1.5, z -10 is empty: Memory Fragment #4 (the phone) is on it.
 ;   Front         teacher's desk (z -18.5) with the key; the chalkboard on the
-;                 front wall; a lens-only calendar on the east wall.
+;                 front wall; an all-TEST calendar on the east wall.
 ;   DeskPile      spare desks piled along the back wall. Bent (hold E), they fly
 ;                 into a wall at x -6 from the back wall to z -17.2: a safe corridor
 ;                 down the west side (the optional stealth route).
@@ -90,6 +159,10 @@ script = ExtResource("1_area")
 
 [node name="WorldEnvironment" type="WorldEnvironment" parent="."]
 environment = SubResource("Env_classroom")
+
+[node name="EntryLine" type="MeshInstance3D" parent="."]
+position = Vector3(0, 0.009, -1.9)
+mesh = SubResource("Mesh_tape")
 
 [node name="NavigationRegion3D" type="NavigationRegion3D" parent="."]
 navigation_mesh = SubResource("NavMesh")
@@ -338,6 +411,7 @@ material = SubResource("Mat_window")
 [node name="Echo1" parent="Echoes" instance=ExtResource("3_echo")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4.5, 0, -3.88)
 seated = true
+resting_head_turn = 32.0
 
 [node name="Echo2" parent="Echoes" instance=ExtResource("3_echo")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.5, 0, -3.88)
@@ -346,6 +420,7 @@ seated = true
 [node name="Echo3" parent="Echoes" instance=ExtResource("3_echo")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.5, 0, -3.88)
 seated = true
+resting_head_turn = 78.0
 whisper_line = "ch2_echo_whisper_1"
 
 [node name="Echo4" parent="Echoes" instance=ExtResource("3_echo")]
@@ -363,6 +438,7 @@ seated = true
 [node name="Echo7" parent="Echoes" instance=ExtResource("3_echo")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.5, 0, -6.63)
 seated = true
+resting_head_turn = -42.0
 whisper_line = "ch2_echo_whisper_2"
 
 [node name="Echo8" parent="Echoes" instance=ExtResource("3_echo")]
@@ -467,3 +543,5 @@ script = ExtResource("13_hint")
 
 [node name="Player" parent="." instance=ExtResource("2_player")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -7, 0, 0.6)
+
+[editable path="WallCalendar"]

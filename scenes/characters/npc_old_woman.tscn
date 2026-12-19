@@ -1,0 +1,12 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://assets/characters/npc_old_woman.glb" id="1_model"]
+[ext_resource type="Script" path="res://scenes/characters/townsfolk_model.gd" id="2_script"]
+
+; Townsfolk: the 1-1 old woman, a little stooped (Tripo model, Mixamo-rigged by tools/rig_npc.py).
+; The model is 1 unit tall and faces +Z: scaled to 1.6 m and turned to face -Z like the NPCs.
+[node name="OldWoman" type="Node3D"]
+script = ExtResource("2_script")
+
+[node name="Model" parent="." instance=ExtResource("1_model")]
+transform = Transform3D(-1.6, 0, 0, 0, 1.6, 0, 0, 0, -1.6, 0, 0, 0)

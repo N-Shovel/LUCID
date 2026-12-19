@@ -1,0 +1,10 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://assets/dream_town/clock_surround.glb" id="1_model"]
+
+; Chapter 1 dream-town look (Tripo model). A clock's surround: the dial centre at the clock's origin, its front at z = 0.
+; Scaled and turned to fill the old part's place.
+[node name="ClockSurround" type="Node3D"]
+
+[node name="Model" parent="." instance=ExtResource("1_model")]
+transform = Transform3D(0, 0, -4.02464, 0, 4.02464, 0, 4.02464, 0, 0, 0, -1.96, -0.33405)

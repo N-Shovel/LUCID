@@ -1,7 +1,7 @@
 extends CanvasLayer
 ## F1 debug menu: jump to any chapter/area (or straight to a boss phase), toggle
 ## abilities, skip cutscenes, show placeholder labels, reset the Drowsiness floor,
-## and teleport to any checkpoint in the current area.
+## free-fly through walls, and teleport to any checkpoint in the current area.
 ##
 ## Autoloaded, so it exists on top of every scene. It deletes itself in
 ## release exports (OS.is_debug_build() is false there), so players never see it.
@@ -16,6 +16,7 @@ extends CanvasLayer
 @onready var close_button: Button = %CloseButton
 @onready var player_tools: GridContainer = %PlayerTools
 @onready var invincible_check: CheckBox = %InvincibleCheck
+@onready var freefly_check: CheckBox = %FreeflyCheck
 @onready var skip_cutscenes_check: CheckBox = %SkipCutscenesCheck
 @onready var debug_labels_check: CheckBox = %DebugLabelsCheck
 @onready var checkpoint_list: GridContainer = %CheckpointList
@@ -43,6 +44,7 @@ func _ready() -> void:
 		_with_player(func(p): p.fall_asleep()))
 	%ResetFloorButton.pressed.connect(func(): GameState.set_drowsiness_floor(0.0))
 	invincible_check.toggled.connect(func(on: bool): GameState.debug_invincible = on)
+	freefly_check.toggled.connect(func(on: bool): _with_player(func(p): p.set_freefly(on)))
 	skip_cutscenes_check.toggled.connect(func(on: bool): GameState.debug_skip_cutscenes = on)
 	debug_labels_check.toggled.connect(GameState.set_show_debug_labels)
 
@@ -71,6 +73,9 @@ func open() -> void:
 	for button in player_tools.get_children():
 		button.disabled = _get_player() == null
 	invincible_check.set_pressed_no_signal(GameState.debug_invincible)
+	# Free-fly belongs to the player (N toggles it too), so read it from there.
+	var player := _get_player()
+	freefly_check.set_pressed_no_signal(player != null and player.freefly)
 	skip_cutscenes_check.set_pressed_no_signal(GameState.debug_skip_cutscenes)
 	debug_labels_check.set_pressed_no_signal(GameState.show_debug_labels)
 	_build_checkpoint_buttons()

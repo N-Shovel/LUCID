@@ -12,41 +12,95 @@
 [ext_resource type="Script" path="res://scripts/systems/hint_marker.gd" id="10_hint_marke"]
 [ext_resource type="Script" path="res://scripts/systems/dream_error.gd" id="11_dream_erro"]
 [ext_resource type="Script" path="res://scripts/systems/bend_spin.gd" id="12_bend_spin"]
-[ext_resource type="Shader" path="res://scenes/props/materials/placeholder_grid.gdshader" id="13_placeholde"]
+[ext_resource type="Shader" path="res://scenes/props/materials/surface.gdshader" id="surface_shader"]
+[ext_resource type="Texture2D" path="res://assets/textures/stone_brick_wall_001/stone_brick_wall_001_diff.jpg" id="tex_stone_brick_wall_001_diff"]
+[ext_resource type="Texture2D" path="res://assets/textures/stone_brick_wall_001/stone_brick_wall_001_nor_gl.jpg" id="tex_stone_brick_wall_001_nor_gl"]
+[ext_resource type="Texture2D" path="res://assets/textures/stone_brick_wall_001/stone_brick_wall_001_rough.jpg" id="tex_stone_brick_wall_001_rough"]
+[ext_resource type="Texture2D" path="res://assets/textures/wood_planks/wood_planks_diff.jpg" id="tex_wood_planks_diff"]
+[ext_resource type="Texture2D" path="res://assets/textures/wood_planks/wood_planks_nor_gl.jpg" id="tex_wood_planks_nor_gl"]
+[ext_resource type="Texture2D" path="res://assets/textures/wood_planks/wood_planks_rough.jpg" id="tex_wood_planks_rough"]
+[ext_resource type="PackedScene" path="res://scenes/props/dream_town/clock_stone.tscn" id="dt_stone"]
 
 [sub_resource type="ShaderMaterial" id="Mat_stone"]
-render_priority = 0
-shader = ExtResource("13_placeholde")
-shader_parameter/base_color = Color(0.34, 0.29, 0.34, 1)
-shader_parameter/line_color = Color(0.41, 0.35, 0.41, 1)
-shader_parameter/cell_size = 1
-shader_parameter/line_width = 0.03
-
+shader = ExtResource("surface_shader")
+shader_parameter/floor_albedo = ExtResource("tex_stone_brick_wall_001_diff")
+shader_parameter/floor_normal = ExtResource("tex_stone_brick_wall_001_nor_gl")
+shader_parameter/floor_rough = ExtResource("tex_stone_brick_wall_001_rough")
+shader_parameter/floor_size = 2.5
+shader_parameter/floor_color = Color(0.34, 0.29, 0.34, 1)
+shader_parameter/floor_mean = Color(0.3037, 0.2587, 0.1897, 1)
+shader_parameter/wall_albedo = ExtResource("tex_stone_brick_wall_001_diff")
+shader_parameter/wall_normal = ExtResource("tex_stone_brick_wall_001_nor_gl")
+shader_parameter/wall_rough = ExtResource("tex_stone_brick_wall_001_rough")
+shader_parameter/wall_size = 2.5
+shader_parameter/wall_color = Color(0.34, 0.29, 0.34, 1)
+shader_parameter/wall_mean = Color(0.3037, 0.2587, 0.1897, 1)
+shader_parameter/ceil_albedo = ExtResource("tex_stone_brick_wall_001_diff")
+shader_parameter/ceil_normal = ExtResource("tex_stone_brick_wall_001_nor_gl")
+shader_parameter/ceil_rough = ExtResource("tex_stone_brick_wall_001_rough")
+shader_parameter/ceil_size = 2.5
+shader_parameter/ceil_color = Color(0.34, 0.29, 0.34, 1)
+shader_parameter/ceil_mean = Color(0.3037, 0.2587, 0.1897, 1)
 [sub_resource type="ShaderMaterial" id="Mat_floor"]
-render_priority = 0
-shader = ExtResource("13_placeholde")
-shader_parameter/base_color = Color(0.4, 0.3, 0.24, 1)
-shader_parameter/line_color = Color(0.48, 0.37, 0.3, 1)
-shader_parameter/cell_size = 1
-shader_parameter/line_width = 0.03
-
+shader = ExtResource("surface_shader")
+shader_parameter/floor_albedo = ExtResource("tex_wood_planks_diff")
+shader_parameter/floor_normal = ExtResource("tex_wood_planks_nor_gl")
+shader_parameter/floor_rough = ExtResource("tex_wood_planks_rough")
+shader_parameter/floor_size = 1.5
+shader_parameter/floor_color = Color(0.4, 0.3, 0.24, 1)
+shader_parameter/floor_mean = Color(0.4743, 0.3477, 0.2244, 1)
+shader_parameter/wall_albedo = ExtResource("tex_wood_planks_diff")
+shader_parameter/wall_normal = ExtResource("tex_wood_planks_nor_gl")
+shader_parameter/wall_rough = ExtResource("tex_wood_planks_rough")
+shader_parameter/wall_size = 1.5
+shader_parameter/wall_color = Color(0.4, 0.3, 0.24, 1)
+shader_parameter/wall_mean = Color(0.4743, 0.3477, 0.2244, 1)
+shader_parameter/ceil_albedo = ExtResource("tex_wood_planks_diff")
+shader_parameter/ceil_normal = ExtResource("tex_wood_planks_nor_gl")
+shader_parameter/ceil_rough = ExtResource("tex_wood_planks_rough")
+shader_parameter/ceil_size = 1.5
+shader_parameter/ceil_color = Color(0.4, 0.3, 0.24, 1)
+shader_parameter/ceil_mean = Color(0.4743, 0.3477, 0.2244, 1)
 [sub_resource type="ShaderMaterial" id="Mat_ledge"]
-render_priority = 0
-shader = ExtResource("13_placeholde")
-shader_parameter/base_color = Color(0.46, 0.34, 0.24, 1)
-shader_parameter/line_color = Color(0.56, 0.42, 0.3, 1)
-shader_parameter/cell_size = 1
-shader_parameter/line_width = 0.03
-
+shader = ExtResource("surface_shader")
+shader_parameter/floor_albedo = ExtResource("tex_wood_planks_diff")
+shader_parameter/floor_normal = ExtResource("tex_wood_planks_nor_gl")
+shader_parameter/floor_rough = ExtResource("tex_wood_planks_rough")
+shader_parameter/floor_size = 1.5
+shader_parameter/floor_color = Color(0.46, 0.34, 0.24, 1)
+shader_parameter/floor_mean = Color(0.4743, 0.3477, 0.2244, 1)
+shader_parameter/wall_albedo = ExtResource("tex_wood_planks_diff")
+shader_parameter/wall_normal = ExtResource("tex_wood_planks_nor_gl")
+shader_parameter/wall_rough = ExtResource("tex_wood_planks_rough")
+shader_parameter/wall_size = 1.5
+shader_parameter/wall_color = Color(0.46, 0.34, 0.24, 1)
+shader_parameter/wall_mean = Color(0.4743, 0.3477, 0.2244, 1)
+shader_parameter/ceil_albedo = ExtResource("tex_wood_planks_diff")
+shader_parameter/ceil_normal = ExtResource("tex_wood_planks_nor_gl")
+shader_parameter/ceil_rough = ExtResource("tex_wood_planks_rough")
+shader_parameter/ceil_size = 1.5
+shader_parameter/ceil_color = Color(0.46, 0.34, 0.24, 1)
+shader_parameter/ceil_mean = Color(0.4743, 0.3477, 0.2244, 1)
 [sub_resource type="ShaderMaterial" id="Mat_dark"]
-render_priority = 0
-shader = ExtResource("13_placeholde")
-shader_parameter/base_color = Color(0.08, 0.06, 0.1, 1)
-shader_parameter/line_color = Color(0.12, 0.09, 0.14, 1)
-shader_parameter/cell_size = 1
-shader_parameter/line_width = 0.03
-
-; Inside the tower: dark, warm, a little hazy.
+shader = ExtResource("surface_shader")
+shader_parameter/floor_albedo = ExtResource("tex_stone_brick_wall_001_diff")
+shader_parameter/floor_normal = ExtResource("tex_stone_brick_wall_001_nor_gl")
+shader_parameter/floor_rough = ExtResource("tex_stone_brick_wall_001_rough")
+shader_parameter/floor_size = 2.5
+shader_parameter/floor_color = Color(0.08, 0.06, 0.1, 1)
+shader_parameter/floor_mean = Color(0.3037, 0.2587, 0.1897, 1)
+shader_parameter/wall_albedo = ExtResource("tex_stone_brick_wall_001_diff")
+shader_parameter/wall_normal = ExtResource("tex_stone_brick_wall_001_nor_gl")
+shader_parameter/wall_rough = ExtResource("tex_stone_brick_wall_001_rough")
+shader_parameter/wall_size = 2.5
+shader_parameter/wall_color = Color(0.08, 0.06, 0.1, 1)
+shader_parameter/wall_mean = Color(0.3037, 0.2587, 0.1897, 1)
+shader_parameter/ceil_albedo = ExtResource("tex_stone_brick_wall_001_diff")
+shader_parameter/ceil_normal = ExtResource("tex_stone_brick_wall_001_nor_gl")
+shader_parameter/ceil_rough = ExtResource("tex_stone_brick_wall_001_rough")
+shader_parameter/ceil_size = 2.5
+shader_parameter/ceil_color = Color(0.08, 0.06, 0.1, 1)
+shader_parameter/ceil_mean = Color(0.3037, 0.2587, 0.1897, 1)
 [sub_resource type="Environment" id="Env_tower"]
 background_mode = 1
 background_color = Color(0.04, 0.03, 0.06, 1)
@@ -245,15 +299,17 @@ omni_range = 5
 [node name="GearA" parent="Gears" instance=ExtResource("3_gear_lift")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -5, 0, 1.5)
 
-; Backward: faces north, boarded from the L1 north walkway. Bend it, then ride up to L2.
+; Backward winds the axle down. Even the highest tooth is below L2 until reversed.
 [node name="GearB" parent="Gears" instance=ExtResource("3_gear_lift")]
-transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 2, 3.5, -7.5)
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 2, 0.7, -7.5)
+rise_on_reverse = 2.8
 backward = true
 grinder = true
 
 ; Backward: faces east, boarded from L3. Bend it, then ride up to L4.
 [node name="GearC" parent="Gears" instance=ExtResource("3_gear_lift")]
-transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 6.5, 8.55, 7.9)
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 6.5, 5.75, 7.9)
+rise_on_reverse = 2.8
 radius = 3
 backward = true
 grinder = true
@@ -281,6 +337,7 @@ phase = 0.25
 [node name="SteppingStones" type="Node3D" parent="."]
 
 [node name="Stone1" parent="SteppingStones" instance=ExtResource("5_clock_face")]
+frame = ExtResource("dt_stone")
 transform = Transform3D(1, 0, 0, 0, 0, 1, 0, -1, 0, 9.5, 7.25, -7.8)
 shown_time = 1.5
 
@@ -288,6 +345,7 @@ shown_time = 1.5
 visible = false
 
 [node name="Stone2" parent="SteppingStones" instance=ExtResource("5_clock_face")]
+frame = ExtResource("dt_stone")
 transform = Transform3D(1, 0, 0, 0, 0, 1, 0, -1, 0, 9.5, 7.6, -4.8)
 shown_time = 4.2
 
@@ -295,6 +353,7 @@ shown_time = 4.2
 visible = false
 
 [node name="Stone3" parent="SteppingStones" instance=ExtResource("5_clock_face")]
+frame = ExtResource("dt_stone")
 transform = Transform3D(1, 0, 0, 0, 0, 1, 0, -1, 0, 9.5, 7.95, -1.8)
 shown_time = 6.9
 
@@ -302,6 +361,7 @@ shown_time = 6.9
 visible = false
 
 [node name="Stone4" parent="SteppingStones" instance=ExtResource("5_clock_face")]
+frame = ExtResource("dt_stone")
 transform = Transform3D(1, 0, 0, 0, 0, 1, 0, -1, 0, 9.5, 8.3, 1.2)
 shown_time = 9.6
 
@@ -321,7 +381,7 @@ script = ExtResource("11_dream_erro")
 mote_line = "ch1_noticed_backward_clock"
 
 [node name="TowerSign" parent="." instance=ExtResource("6_scramble_s")]
-transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 11.3, 7.15, -11)
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 11.3, 7.15, -10.65)
 text = "THIS WAY UP"
 
 [node name="DreamError" parent="TowerSign"]
@@ -505,3 +565,13 @@ ambient_conversation = "ch1_tower_top"
 
 [node name="Player" parent="." instance=ExtResource("2_player")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 10)
+
+[editable path="SteppingStones/Stone1"]
+[editable path="SteppingStones/Stone2"]
+[editable path="SteppingStones/Stone3"]
+[editable path="SteppingStones/Stone4"]
+[editable path="BackwardClock"]
+[editable path="TowerSign"]
+[editable path="TimePuzzle/Clocks/ClockSouth"]
+[editable path="TimePuzzle/Clocks/ClockWest"]
+[editable path="TimePuzzle/Clocks/ClockShaft"]

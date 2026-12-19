@@ -1,0 +1,10 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://assets/dream_town/fountain_ring_paving.glb" id="1_model"]
+
+; Chapter 1 dream-town look (Tripo model). A quarter of the paving ring around the 1-1 fountain (ring centre at the origin, top 2 cm above the ground).
+; Scaled and turned to fill the old part's place.
+[node name="PlazaPaving" type="Node3D"]
+
+[node name="Model" parent="." instance=ExtResource("1_model")]
+transform = Transform3D(3.36735, 0, 0, 0, 3.36735, 0, -0, 0, 3.36735, -1.65, -0.17867, -1.65)
